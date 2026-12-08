@@ -8,6 +8,11 @@ import com.openblocks.core.registry.ModItems;
 import com.openblocks.feature.beartrap.BearTrapBlock;
 import com.openblocks.feature.elevator.ElevatorBlock;
 import com.openblocks.feature.skyblock.SkyBlock;
+import com.openblocks.feature.utility.BigButtonBlock;
+import com.openblocks.feature.utility.BlockBreakerBlock;
+import com.openblocks.feature.utility.BlockPlacerBlock;
+import com.openblocks.feature.utility.SlimalizerBlock;
+import com.openblocks.feature.utility.TargetBlock;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider;
 import net.minecraft.core.Direction;
@@ -23,6 +28,7 @@ import net.minecraft.data.models.model.TextureMapping;
 import net.minecraft.data.models.model.TextureSlot;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 
 /**
  * Generates blockstate, block model, and item model JSON files for Stages 1–3.
@@ -196,6 +202,217 @@ public class ModModelProvider extends FabricModelProvider {
             ).with(BlockModelGenerators.createHorizontalFacingDispatch())
         );
         generators.delegateItemModel(ModBlocks.TROPHY, trophyModel);
+
+        // === Stage 5 ===
+        ResourceLocation xpBottlerModel = ModelTemplates.CUBE_ORIENTABLE_TOP_BOTTOM.create(
+            ModBlocks.XP_BOTTLER,
+            new TextureMapping()
+                .put(TextureSlot.FRONT, OpenBlocks.id("block/xp_bottler_front"))
+                .put(TextureSlot.SIDE, OpenBlocks.id("block/xp_bottler_sides"))
+                .put(TextureSlot.TOP, OpenBlocks.id("block/xp_bottler_top"))
+                .put(TextureSlot.BOTTOM, OpenBlocks.id("block/xp_bottler_bottom")),
+            generators.modelOutput
+        );
+        generators.blockStateOutput.accept(
+            MultiVariantGenerator.multiVariant(
+                ModBlocks.XP_BOTTLER,
+                Variant.variant().with(VariantProperties.MODEL, xpBottlerModel)
+            ).with(BlockModelGenerators.createHorizontalFacingDispatch())
+        );
+        generators.delegateItemModel(ModBlocks.XP_BOTTLER, xpBottlerModel);
+
+        ResourceLocation autoAnvilModel = ModelTemplates.CUBE_ALL.create(
+            ModBlocks.AUTO_ANVIL,
+            TextureMapping.cube(OpenBlocks.id("block/auto_anvil")),
+            generators.modelOutput
+        );
+        generators.blockStateOutput.accept(
+            MultiVariantGenerator.multiVariant(
+                ModBlocks.AUTO_ANVIL,
+                Variant.variant().with(VariantProperties.MODEL, autoAnvilModel)
+            ).with(BlockModelGenerators.createHorizontalFacingDispatch())
+        );
+        generators.delegateItemModel(ModBlocks.AUTO_ANVIL, autoAnvilModel);
+
+        ResourceLocation autoEnchantModel = OpenBlocks.id("block/auto_enchantment_table");
+        generators.modelOutput.accept(autoEnchantModel, ModModelProvider::createAutoEnchantmentTableModel);
+        generators.blockStateOutput.accept(
+            BlockModelGenerators.createSimpleBlock(ModBlocks.AUTO_ENCHANTMENT_TABLE, autoEnchantModel)
+        );
+        generators.delegateItemModel(ModBlocks.AUTO_ENCHANTMENT_TABLE, autoEnchantModel);
+
+        ResourceLocation sprinklerModel = OpenBlocks.id("block/sprinkler");
+        generators.modelOutput.accept(
+            sprinklerModel,
+            () -> createSingleBoxBlockModel(2, 0, 2, 14, 6, 14, "openblocks:block/sprinkler")
+        );
+        generators.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(ModBlocks.SPRINKLER, sprinklerModel));
+        generators.delegateItemModel(ModBlocks.SPRINKLER, sprinklerModel);
+
+        ResourceLocation breakerInactive = ModelTemplates.CUBE_ORIENTABLE.createWithSuffix(
+            ModBlocks.BLOCK_BREAKER,
+            "_inactive",
+            new TextureMapping()
+                .put(TextureSlot.FRONT, OpenBlocks.id("block/block_breaker_inactive"))
+                .put(TextureSlot.SIDE, OpenBlocks.id("block/block_breaker_side"))
+                .put(TextureSlot.TOP, OpenBlocks.id("block/block_breaker_back")),
+            generators.modelOutput
+        );
+        ResourceLocation breakerActive = ModelTemplates.CUBE_ORIENTABLE.createWithSuffix(
+            ModBlocks.BLOCK_BREAKER,
+            "_active",
+            new TextureMapping()
+                .put(TextureSlot.FRONT, OpenBlocks.id("block/block_breaker_active"))
+                .put(TextureSlot.SIDE, OpenBlocks.id("block/block_breaker_side"))
+                .put(TextureSlot.TOP, OpenBlocks.id("block/block_breaker_back")),
+            generators.modelOutput
+        );
+        PropertyDispatch.C2<Direction, Boolean> breakerDispatch =
+            PropertyDispatch.properties(BlockBreakerBlock.FACING, BlockBreakerBlock.POWERED);
+        for (Direction dir : Direction.values()) {
+            breakerDispatch.select(dir, Boolean.FALSE, applyDirectionalRotation(Variant.variant().with(VariantProperties.MODEL, breakerInactive), dir));
+            breakerDispatch.select(dir, Boolean.TRUE, applyDirectionalRotation(Variant.variant().with(VariantProperties.MODEL, breakerActive), dir));
+        }
+        generators.blockStateOutput.accept(
+            MultiVariantGenerator.multiVariant(ModBlocks.BLOCK_BREAKER).with(breakerDispatch)
+        );
+        generators.delegateItemModel(ModBlocks.BLOCK_BREAKER, breakerInactive);
+
+        ResourceLocation placerModel = ModelTemplates.CUBE_ORIENTABLE.create(
+            ModBlocks.BLOCK_PLACER,
+            new TextureMapping()
+                .put(TextureSlot.FRONT, OpenBlocks.id("block/block_placer_front"))
+                .put(TextureSlot.SIDE, OpenBlocks.id("block/block_placer_side"))
+                .put(TextureSlot.TOP, OpenBlocks.id("block/block_placer_back")),
+            generators.modelOutput
+        );
+        PropertyDispatch.C2<Direction, Boolean> placerDispatch =
+            PropertyDispatch.properties(BlockPlacerBlock.FACING, BlockPlacerBlock.POWERED);
+        for (Direction dir : Direction.values()) {
+            placerDispatch.select(dir, Boolean.FALSE, applyDirectionalRotation(Variant.variant().with(VariantProperties.MODEL, placerModel), dir));
+            placerDispatch.select(dir, Boolean.TRUE, applyDirectionalRotation(Variant.variant().with(VariantProperties.MODEL, placerModel), dir));
+        }
+        generators.blockStateOutput.accept(
+            MultiVariantGenerator.multiVariant(ModBlocks.BLOCK_PLACER).with(placerDispatch)
+        );
+        generators.delegateItemModel(ModBlocks.BLOCK_PLACER, placerModel);
+
+        ResourceLocation cannonModel = ModelTemplates.CUBE_ALL.create(
+            ModBlocks.ITEM_CANNON,
+            TextureMapping.cube(OpenBlocks.id("block/cannon")),
+            generators.modelOutput
+        );
+        generators.blockStateOutput.accept(
+            MultiVariantGenerator.multiVariant(ModBlocks.ITEM_CANNON).with(
+                PropertyDispatch.property(com.openblocks.feature.utility.ItemCannonBlock.POWERED)
+                    .select(Boolean.FALSE, Variant.variant().with(VariantProperties.MODEL, cannonModel))
+                    .select(Boolean.TRUE, Variant.variant().with(VariantProperties.MODEL, cannonModel))
+            )
+        );
+        generators.delegateItemModel(ModBlocks.ITEM_CANNON, cannonModel);
+
+        ResourceLocation bigButtonModel = OpenBlocks.id("block/big_button");
+        generators.modelOutput.accept(
+            bigButtonModel,
+            () -> createSingleBoxBlockModel(2, 0, 2, 14, 3, 14, "openblocks:block/path")
+        );
+        PropertyDispatch.C3<AttachFace, Direction, Boolean> bigButtonDispatch =
+            PropertyDispatch.properties(BigButtonBlock.FACE, BigButtonBlock.FACING, BigButtonBlock.POWERED);
+        for (AttachFace face : AttachFace.values()) {
+            for (Direction dir : Direction.Plane.HORIZONTAL) {
+                bigButtonDispatch.select(face, dir, Boolean.FALSE, Variant.variant().with(VariantProperties.MODEL, bigButtonModel));
+                bigButtonDispatch.select(face, dir, Boolean.TRUE, Variant.variant().with(VariantProperties.MODEL, bigButtonModel));
+            }
+        }
+        generators.blockStateOutput.accept(
+            MultiVariantGenerator.multiVariant(ModBlocks.BIG_BUTTON).with(bigButtonDispatch)
+        );
+        generators.delegateItemModel(ModBlocks.BIG_BUTTON, bigButtonModel);
+
+        ResourceLocation targetModel = ModelTemplates.CUBE_ORIENTABLE.create(
+            ModBlocks.TARGET,
+            new TextureMapping()
+                .put(TextureSlot.FRONT, OpenBlocks.id("block/target_front"))
+                .put(TextureSlot.SIDE, OpenBlocks.id("block/target_leg"))
+                .put(TextureSlot.TOP, OpenBlocks.id("block/target_back")),
+            generators.modelOutput
+        );
+        PropertyDispatch.C2<Direction, Integer> targetDispatch =
+            PropertyDispatch.properties(TargetBlock.FACING, TargetBlock.POWER);
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            VariantProperties.Rotation rot = rotationFor(dir);
+            for (int power = 0; power <= 15; power++) {
+                targetDispatch.select(
+                    dir,
+                    power,
+                    Variant.variant()
+                        .with(VariantProperties.MODEL, targetModel)
+                        .with(VariantProperties.Y_ROT, rot)
+                );
+            }
+        }
+        generators.blockStateOutput.accept(
+            MultiVariantGenerator.multiVariant(ModBlocks.TARGET).with(targetDispatch)
+        );
+        generators.delegateItemModel(ModBlocks.TARGET, targetModel);
+
+        ResourceLocation pathModel = OpenBlocks.id("block/path");
+        generators.modelOutput.accept(
+            pathModel,
+            () -> createSingleBoxBlockModel(0, 0, 0, 16, 1.5, 16, "openblocks:block/path")
+        );
+        generators.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(ModBlocks.PATH, pathModel));
+        generators.delegateItemModel(ModBlocks.PATH, pathModel);
+
+        ResourceLocation ropeLadderModel = OpenBlocks.id("block/rope_ladder");
+        generators.modelOutput.accept(
+            ropeLadderModel,
+            () -> createSingleBoxBlockModel(0, 0, 13, 16, 16, 16, "openblocks:block/rope_ladder")
+        );
+        generators.blockStateOutput.accept(
+            MultiVariantGenerator.multiVariant(
+                ModBlocks.ROPE_LADDER,
+                Variant.variant().with(VariantProperties.MODEL, ropeLadderModel)
+            ).with(BlockModelGenerators.createHorizontalFacingDispatch())
+        );
+        generators.delegateItemModel(ModBlocks.ROPE_LADDER, ropeLadderModel);
+
+        ResourceLocation slimalizerOff = ModelTemplates.CUBE_ALL.createWithSuffix(
+            ModBlocks.SLIMALIZER,
+            "_off",
+            TextureMapping.cube(OpenBlocks.id("item/slimeoff")),
+            generators.modelOutput
+        );
+        ResourceLocation slimalizerOn = ModelTemplates.CUBE_ALL.createWithSuffix(
+            ModBlocks.SLIMALIZER,
+            "_on",
+            TextureMapping.cube(OpenBlocks.id("item/slimeon")),
+            generators.modelOutput
+        );
+        generators.blockStateOutput.accept(
+            MultiVariantGenerator.multiVariant(ModBlocks.SLIMALIZER).with(
+                PropertyDispatch.property(SlimalizerBlock.POWERED)
+                    .select(Boolean.FALSE, Variant.variant().with(VariantProperties.MODEL, slimalizerOff))
+                    .select(Boolean.TRUE, Variant.variant().with(VariantProperties.MODEL, slimalizerOn))
+            )
+        );
+        generators.delegateItemModel(ModBlocks.SLIMALIZER, slimalizerOff);
+
+        ResourceLocation healModel = ModelTemplates.CUBE_ALL.create(
+            ModBlocks.HEAL_BLOCK,
+            TextureMapping.cube(OpenBlocks.id("block/heal")),
+            generators.modelOutput
+        );
+        generators.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(ModBlocks.HEAL_BLOCK, healModel));
+        generators.delegateItemModel(ModBlocks.HEAL_BLOCK, healModel);
+
+        ResourceLocation projectorModel = OpenBlocks.id("block/projector");
+        generators.modelOutput.accept(
+            projectorModel,
+            () -> createSingleBoxBlockModel(0, 0, 0, 16, 8, 16, "openblocks:block/projector")
+        );
+        generators.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(ModBlocks.PROJECTOR, projectorModel));
+        generators.delegateItemModel(ModBlocks.PROJECTOR, projectorModel);
     }
 
     @Override
@@ -224,6 +441,20 @@ public class ModModelProvider extends FabricModelProvider {
             generators.output
         );
         generators.generateFlatItem(ModItems.SQUEEGEE, ModelTemplates.FLAT_ITEM);
+
+        generators.generateFlatItem(ModItems.POINTER, ModelTemplates.FLAT_ITEM);
+        generators.generateFlatItem(ModItems.CURSOR, ModelTemplates.FLAT_ITEM);
+        generators.generateFlatItem(ModItems.SONIC_GLASSES, ModelTemplates.FLAT_ITEM);
+        ModelTemplates.FLAT_ITEM.create(
+            ModelLocationUtils.getModelLocation(ModItems.GOLDEN_EGG),
+            TextureMapping.layer0(OpenBlocks.id("block/egg")),
+            generators.output
+        );
+        ModelTemplates.FLAT_ITEM.create(
+            ModelLocationUtils.getModelLocation(ModItems.CARTOGRAPHER),
+            TextureMapping.layer0(OpenBlocks.id("item/assistant_cartographer")),
+            generators.output
+        );
     }
 
     private static VariantProperties.Rotation rotationFor(Direction dir) {
@@ -234,6 +465,53 @@ public class ModModelProvider extends FabricModelProvider {
             case WEST -> VariantProperties.Rotation.R270;
             default -> VariantProperties.Rotation.R0;
         };
+    }
+
+    private static Variant applyDirectionalRotation(Variant variant, Direction dir) {
+        return switch (dir) {
+            case UP -> variant;
+            case DOWN -> variant.with(VariantProperties.X_ROT, VariantProperties.Rotation.R180);
+            case NORTH -> variant.with(VariantProperties.X_ROT, VariantProperties.Rotation.R90);
+            case EAST -> variant.with(VariantProperties.X_ROT, VariantProperties.Rotation.R90)
+                .with(VariantProperties.Y_ROT, VariantProperties.Rotation.R90);
+            case SOUTH -> variant.with(VariantProperties.X_ROT, VariantProperties.Rotation.R90)
+                .with(VariantProperties.Y_ROT, VariantProperties.Rotation.R180);
+            case WEST -> variant.with(VariantProperties.X_ROT, VariantProperties.Rotation.R90)
+                .with(VariantProperties.Y_ROT, VariantProperties.Rotation.R270);
+        };
+    }
+
+    private static JsonObject createAutoEnchantmentTableModel() {
+        JsonObject root = new JsonObject();
+        root.addProperty("parent", "minecraft:block/block");
+
+        JsonObject textures = new JsonObject();
+        textures.addProperty("bottom", "openblocks:block/auto_enchantment_table_bottom");
+        textures.addProperty("side", "openblocks:block/auto_enchantment_table");
+        textures.addProperty("top", "openblocks:block/auto_enchantment_table_top");
+        textures.addProperty("particle", "#side");
+        root.add("textures", textures);
+
+        JsonObject element = new JsonObject();
+        element.add("from", toVecArray(0, 0, 0));
+        element.add("to", toVecArray(16, 12, 16));
+        JsonObject faces = new JsonObject();
+        for (Direction dir : Direction.values()) {
+            JsonObject face = new JsonObject();
+            String tex = switch (dir) {
+                case DOWN -> "#bottom";
+                case UP -> "#top";
+                default -> "#side";
+            };
+            face.addProperty("texture", tex);
+            faces.add(dir.getName(), face);
+        }
+        element.add("faces", faces);
+
+        JsonArray elements = new JsonArray();
+        elements.add(element);
+        root.add("elements", elements);
+        return root;
     }
 
     private static JsonObject createParentedModel(ResourceLocation parent) {

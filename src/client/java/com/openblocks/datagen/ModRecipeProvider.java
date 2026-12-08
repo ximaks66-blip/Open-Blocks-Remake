@@ -276,6 +276,184 @@ public class ModRecipeProvider extends FabricRecipeProvider {
             .define('g', Items.GOLD_INGOT)
             .unlockedBy("has_gold_ingot", has(Items.GOLD_INGOT))
             .save(trophyOut, OpenBlocks.id("trophy"));
+
+        // === Stage 5 ===
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.XP_BOTTLER)
+            .pattern("iii")
+            .pattern("ibi")
+            .pattern("igi")
+            .define('i', ConventionalItemTags.IRON_INGOTS)
+            .define('b', Items.BUCKET)
+            .define('g', Items.GLASS_BOTTLE)
+            .unlockedBy("has_glass_bottle", has(Items.GLASS_BOTTLE))
+            .save(withConditions(exporter, new FeatureEnabledResourceCondition("xp_bottler")), OpenBlocks.id("xp_bottler"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.AUTO_ANVIL)
+            .pattern("iii")
+            .pattern(" a ")
+            .pattern("rbr")
+            .define('i', ConventionalItemTags.IRON_INGOTS)
+            .define('a', Items.ANVIL)
+            .define('r', Items.REDSTONE)
+            .define('b', Items.IRON_BLOCK)
+            .unlockedBy("has_anvil", has(Items.ANVIL))
+            .save(withConditions(exporter, new FeatureEnabledResourceCondition("auto_anvil")), OpenBlocks.id("auto_anvil"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.AUTO_ENCHANTMENT_TABLE)
+            .pattern(" o ")
+            .pattern("iei")
+            .pattern("rbr")
+            .define('o', ConventionalItemTags.OBSIDIANS)
+            .define('i', ConventionalItemTags.IRON_INGOTS)
+            .define('e', Items.ENCHANTING_TABLE)
+            .define('r', Items.REDSTONE)
+            .define('b', Items.BOOK)
+            .unlockedBy("has_enchanting_table", has(Items.ENCHANTING_TABLE))
+            .save(
+                withConditions(exporter, new FeatureEnabledResourceCondition("auto_enchantment_table")),
+                OpenBlocks.id("auto_enchantment_table")
+            );
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.SPRINKLER)
+            .pattern("ibi")
+            .pattern("iii")
+            .define('i', ConventionalItemTags.IRON_INGOTS)
+            .define('b', Items.IRON_BARS)
+            .unlockedBy("has_iron_bars", has(Items.IRON_BARS))
+            .save(withConditions(exporter, new FeatureEnabledResourceCondition("sprinkler")), OpenBlocks.id("sprinkler"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.BLOCK_BREAKER)
+            .pattern("ccc")
+            .pattern("cpc")
+            .pattern("crc")
+            .define('c', ConventionalItemTags.COBBLESTONES)
+            .define('p', Items.DIAMOND_PICKAXE)
+            .define('r', Items.REDSTONE)
+            .unlockedBy("has_redstone", has(Items.REDSTONE))
+            .save(withConditions(exporter, new FeatureEnabledResourceCondition("block_breaker")), OpenBlocks.id("block_breaker"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.BLOCK_PLACER)
+            .pattern("ccc")
+            .pattern("cpc")
+            .pattern("crc")
+            .define('c', ConventionalItemTags.COBBLESTONES)
+            .define('p', Items.PISTON)
+            .define('r', Items.REDSTONE)
+            .unlockedBy("has_piston", has(Items.PISTON))
+            .save(withConditions(exporter, new FeatureEnabledResourceCondition("block_placer")), OpenBlocks.id("block_placer"));
+
+        RecipeOutput cannonOut = withConditions(exporter, new FeatureEnabledResourceCondition("item_cannon"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.ITEM_CANNON)
+            .pattern("iii")
+            .pattern(" d ")
+            .pattern("iri")
+            .define('i', ConventionalItemTags.IRON_INGOTS)
+            .define('d', Items.DISPENSER)
+            .define('r', Items.REDSTONE)
+            .unlockedBy("has_dispenser", has(Items.DISPENSER))
+            .save(cannonOut, OpenBlocks.id("item_cannon"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.POINTER)
+            .pattern("  i")
+            .pattern(" r ")
+            .pattern("s  ")
+            .define('i', ConventionalItemTags.IRON_INGOTS)
+            .define('r', Items.REDSTONE)
+            .define('s', ConventionalItemTags.WOODEN_RODS)
+            .unlockedBy("has_redstone", has(Items.REDSTONE))
+            .save(cannonOut, OpenBlocks.id("pointer"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.BIG_BUTTON)
+            .pattern("ss")
+            .pattern("ss")
+            .define('s', Items.STONE_BUTTON)
+            .unlockedBy("has_stone_button", has(Items.STONE_BUTTON))
+            .save(withConditions(exporter, new FeatureEnabledResourceCondition("big_button")), OpenBlocks.id("big_button"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.TARGET)
+            .pattern("iii")
+            .pattern("iwi")
+            .pattern("iii")
+            .define('i', ConventionalItemTags.IRON_INGOTS)
+            .define('w', Items.RED_WOOL)
+            .unlockedBy("has_red_wool", has(Items.RED_WOOL))
+            .save(withConditions(exporter, new FeatureEnabledResourceCondition("target")), OpenBlocks.id("target"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModItems.PATH, 4)
+            .pattern("scs")
+            .define('s', Items.STONE)
+            .define('c', ConventionalItemTags.COBBLESTONES)
+            .unlockedBy("has_stone", has(Items.STONE))
+            .save(withConditions(exporter, new FeatureEnabledResourceCondition("path")), OpenBlocks.id("path"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ROPE_LADDER, 4)
+            .pattern("s s")
+            .pattern("tlt")
+            .pattern("s s")
+            .define('s', Items.STRING)
+            .define('t', ConventionalItemTags.WOODEN_RODS)
+            .define('l', Items.LADDER)
+            .unlockedBy("has_ladder", has(Items.LADDER))
+            .save(withConditions(exporter, new FeatureEnabledResourceCondition("rope_ladder")), OpenBlocks.id("rope_ladder"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.SLIMALIZER)
+            .pattern("isi")
+            .pattern("srs")
+            .pattern("isi")
+            .define('i', ConventionalItemTags.IRON_INGOTS)
+            .define('s', Items.SLIME_BALL)
+            .define('r', Items.REDSTONE)
+            .unlockedBy("has_slime_ball", has(Items.SLIME_BALL))
+            .save(withConditions(exporter, new FeatureEnabledResourceCondition("slimalizer")), OpenBlocks.id("slimalizer"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.GOLDEN_EGG)
+            .pattern("ggg")
+            .pattern("geg")
+            .pattern("ggg")
+            .define('g', ConventionalItemTags.GOLD_INGOTS)
+            .define('e', Items.EGG)
+            .unlockedBy("has_egg", has(Items.EGG))
+            .save(withConditions(exporter, new FeatureEnabledResourceCondition("golden_egg")), OpenBlocks.id("golden_egg"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.CURSOR)
+            .pattern(" w ")
+            .pattern("wpw")
+            .pattern(" s ")
+            .define('w', Items.WHITE_WOOL)
+            .define('p', Items.ENDER_PEARL)
+            .define('s', ConventionalItemTags.WOODEN_RODS)
+            .unlockedBy("has_ender_pearl", has(Items.ENDER_PEARL))
+            .save(withConditions(exporter, new FeatureEnabledResourceCondition("cursor")), OpenBlocks.id("cursor"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.SONIC_GLASSES)
+            .pattern("ini")
+            .pattern("g g")
+            .define('i', ConventionalItemTags.IRON_INGOTS)
+            .define('n', Items.NOTE_BLOCK)
+            .define('g', ConventionalItemTags.GLASS_PANES)
+            .unlockedBy("has_note_block", has(Items.NOTE_BLOCK))
+            .save(withConditions(exporter, new FeatureEnabledResourceCondition("sonic_glasses")), OpenBlocks.id("sonic_glasses"));
+
+        RecipeOutput heightMapOut = withConditions(exporter, new FeatureEnabledResourceCondition("height_map"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.CARTOGRAPHER)
+            .pattern("igi")
+            .pattern("imi")
+            .pattern("iii")
+            .define('i', ConventionalItemTags.IRON_INGOTS)
+            .define('g', ConventionalItemTags.GLASS_PANES)
+            .define('m', Items.MAP)
+            .unlockedBy("has_map", has(Items.MAP))
+            .save(heightMapOut, OpenBlocks.id("cartographer"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.PROJECTOR)
+            .pattern("igi")
+            .pattern("iri")
+            .pattern("iii")
+            .define('i', ConventionalItemTags.IRON_INGOTS)
+            .define('g', Items.GLOWSTONE_DUST)
+            .define('r', Items.REDSTONE)
+            .unlockedBy("has_glowstone", has(Items.GLOWSTONE_DUST))
+            .save(heightMapOut, OpenBlocks.id("projector"));
     }
 
     private static Item woolForColor(DyeColor color) {

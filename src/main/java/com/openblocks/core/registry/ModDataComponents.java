@@ -2,11 +2,14 @@ package com.openblocks.core.registry;
 
 import com.openblocks.OpenBlocks;
 import com.openblocks.feature.devnull.DevNullData;
+import com.openblocks.feature.gadgets.CursorTargetData;
+import com.openblocks.feature.gadgets.HeightMapData;
 import com.openblocks.feature.luggage.LuggageData;
 import com.openblocks.feature.paint.PaintBrushData;
 import com.openblocks.feature.paint.PaintCanData;
 import com.openblocks.feature.tank.TankData;
 import com.openblocks.feature.trophy.TrophyData;
+import com.openblocks.feature.utility.CannonTargetData;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -66,6 +69,33 @@ public final class ModDataComponents {
         DataComponentType.<TrophyData>builder()
             .persistent(TrophyData.CODEC)
             .networkSynchronized(TrophyData.STREAM_CODEC)
+            .build()
+    );
+
+    public static final DataComponentType<CannonTargetData> CANNON_TARGET_DATA = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE,
+        OpenBlocks.id("cannon_target_data"),
+        DataComponentType.<CannonTargetData>builder()
+            .persistent(CannonTargetData.CODEC)
+            .networkSynchronized(CannonTargetData.STREAM_CODEC)
+            .build()
+    );
+
+    public static final DataComponentType<CursorTargetData> CURSOR_TARGET_DATA = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE,
+        OpenBlocks.id("cursor_target_data"),
+        DataComponentType.<CursorTargetData>builder()
+            .persistent(CursorTargetData.CODEC)
+            .networkSynchronized(CursorTargetData.STREAM_CODEC)
+            .build()
+    );
+
+    public static final DataComponentType<HeightMapData> HEIGHT_MAP_DATA = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE,
+        OpenBlocks.id("height_map_data"),
+        DataComponentType.<HeightMapData>builder()
+            .persistent(HeightMapData.CODEC)
+            .networkSynchronized(HeightMapData.STREAM_CODEC)
             .build()
     );
 

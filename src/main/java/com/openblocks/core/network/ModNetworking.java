@@ -5,6 +5,7 @@ import com.openblocks.feature.glider.GliderSyncPayload;
 import com.openblocks.feature.guide.GuideConfigPayload;
 import com.openblocks.feature.paint.PaintMixerMixPayload;
 import com.openblocks.feature.vacuum.VacuumHopperSidePayload;
+import com.openblocks.feature.xp.AutoEnchantmentSelectPayload;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
@@ -28,5 +29,8 @@ public final class ModNetworking {
 
         PayloadTypeRegistry.playC2S().register(PaintMixerMixPayload.TYPE, PaintMixerMixPayload.STREAM_CODEC);
         ServerPlayNetworking.registerGlobalReceiver(PaintMixerMixPayload.TYPE, PaintMixerMixPayload::handleOnServer);
+
+        PayloadTypeRegistry.playC2S().register(AutoEnchantmentSelectPayload.TYPE, AutoEnchantmentSelectPayload.STREAM_CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(AutoEnchantmentSelectPayload.TYPE, AutoEnchantmentSelectPayload::handleOnServer);
     }
 }

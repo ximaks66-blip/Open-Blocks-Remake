@@ -7,6 +7,10 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -25,5 +29,10 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
     protected void addTags(HolderLookup.Provider wrapperLookup) {
         copy(ModTags.Blocks.ELEVATORS, ModTags.Items.ELEVATORS);
         getOrCreateTagBuilder(ConventionalItemTags.BUCKETS).add(ModItems.LIQUID_XP_BUCKET);
+
+        TagKey<Item> trinketsBack = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("trinkets", "chest/back"));
+        TagKey<Item> trinketsHat = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("trinkets", "head/hat"));
+        getOrCreateTagBuilder(trinketsBack).add(ModItems.HANG_GLIDER);
+        getOrCreateTagBuilder(trinketsHat).add(ModItems.SONIC_GLASSES);
     }
 }

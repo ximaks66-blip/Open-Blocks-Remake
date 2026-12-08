@@ -3,6 +3,7 @@ package com.openblocks.core.registry;
 import com.openblocks.OpenBlocks;
 import com.openblocks.feature.beartrap.BearTrapBlockEntity;
 import com.openblocks.feature.fan.FanBlockEntity;
+import com.openblocks.feature.gadgets.ProjectorBlockEntity;
 import com.openblocks.feature.grave.GraveBlockEntity;
 import com.openblocks.feature.guide.GuideBlockEntity;
 import com.openblocks.feature.paint.CanvasBlockEntity;
@@ -10,7 +11,14 @@ import com.openblocks.feature.paint.PaintMixerBlockEntity;
 import com.openblocks.feature.skyblock.SkyBlockEntity;
 import com.openblocks.feature.tank.TankBlockEntity;
 import com.openblocks.feature.trophy.TrophyBlockEntity;
+import com.openblocks.feature.utility.BigButtonBlockEntity;
+import com.openblocks.feature.utility.BlockPlacerBlockEntity;
+import com.openblocks.feature.utility.ItemCannonBlockEntity;
+import com.openblocks.feature.utility.SprinklerBlockEntity;
 import com.openblocks.feature.vacuum.VacuumHopperBlockEntity;
+import com.openblocks.feature.xp.AutoAnvilBlockEntity;
+import com.openblocks.feature.xp.AutoEnchantmentTableBlockEntity;
+import com.openblocks.feature.xp.XpBottlerBlockEntity;
 import com.openblocks.feature.xp.XpShowerBlockEntity;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
@@ -57,6 +65,30 @@ public final class ModBlockEntities {
     public static final BlockEntityType<TrophyBlockEntity> TROPHY =
         register("trophy", TrophyBlockEntity::new, ModBlocks.TROPHY);
 
+    public static final BlockEntityType<XpBottlerBlockEntity> XP_BOTTLER =
+        register("xp_bottler", XpBottlerBlockEntity::new, ModBlocks.XP_BOTTLER);
+
+    public static final BlockEntityType<AutoAnvilBlockEntity> AUTO_ANVIL =
+        register("auto_anvil", AutoAnvilBlockEntity::new, ModBlocks.AUTO_ANVIL);
+
+    public static final BlockEntityType<AutoEnchantmentTableBlockEntity> AUTO_ENCHANTMENT_TABLE =
+        register("auto_enchantment_table", AutoEnchantmentTableBlockEntity::new, ModBlocks.AUTO_ENCHANTMENT_TABLE);
+
+    public static final BlockEntityType<SprinklerBlockEntity> SPRINKLER =
+        register("sprinkler", SprinklerBlockEntity::new, ModBlocks.SPRINKLER);
+
+    public static final BlockEntityType<BlockPlacerBlockEntity> BLOCK_PLACER =
+        register("block_placer", BlockPlacerBlockEntity::new, ModBlocks.BLOCK_PLACER);
+
+    public static final BlockEntityType<ItemCannonBlockEntity> ITEM_CANNON =
+        register("item_cannon", ItemCannonBlockEntity::new, ModBlocks.ITEM_CANNON);
+
+    public static final BlockEntityType<BigButtonBlockEntity> BIG_BUTTON =
+        register("big_button", BigButtonBlockEntity::new, ModBlocks.BIG_BUTTON);
+
+    public static final BlockEntityType<ProjectorBlockEntity> PROJECTOR =
+        register("projector", ProjectorBlockEntity::new, ModBlocks.PROJECTOR);
+
     private ModBlockEntities() {}
 
     private static <T extends BlockEntity> BlockEntityType<T> register(
@@ -77,5 +109,15 @@ public final class ModBlockEntities {
         FluidStorage.SIDED.registerForBlockEntity((hopper, side) -> hopper.getFluidStorage(), VACUUM_HOPPER);
         ItemStorage.SIDED.registerForBlockEntity(PaintMixerBlockEntity::getItemStorage, PAINT_MIXER);
         FluidStorage.SIDED.registerForBlockEntity(PaintMixerBlockEntity::getFluidStorage, PAINT_MIXER);
+        ItemStorage.SIDED.registerForBlockEntity(XpBottlerBlockEntity::getItemStorage, XP_BOTTLER);
+        FluidStorage.SIDED.registerForBlockEntity(XpBottlerBlockEntity::getFluidStorage, XP_BOTTLER);
+        ItemStorage.SIDED.registerForBlockEntity(AutoAnvilBlockEntity::getItemStorage, AUTO_ANVIL);
+        FluidStorage.SIDED.registerForBlockEntity(AutoAnvilBlockEntity::getFluidStorage, AUTO_ANVIL);
+        ItemStorage.SIDED.registerForBlockEntity(AutoEnchantmentTableBlockEntity::getItemStorage, AUTO_ENCHANTMENT_TABLE);
+        FluidStorage.SIDED.registerForBlockEntity(AutoEnchantmentTableBlockEntity::getFluidStorage, AUTO_ENCHANTMENT_TABLE);
+        ItemStorage.SIDED.registerForBlockEntity(SprinklerBlockEntity::getItemStorage, SPRINKLER);
+        FluidStorage.SIDED.registerForBlockEntity(SprinklerBlockEntity::getFluidStorage, SPRINKLER);
+        ItemStorage.SIDED.registerForBlockEntity(BlockPlacerBlockEntity::getItemStorage, BLOCK_PLACER);
+        ItemStorage.SIDED.registerForBlockEntity(ItemCannonBlockEntity::getItemStorage, ITEM_CANNON);
     }
 }

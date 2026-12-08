@@ -4,6 +4,7 @@ import com.openblocks.OpenBlocks;
 import com.openblocks.feature.beartrap.BearTrapBlock;
 import com.openblocks.feature.elevator.ElevatorBlock;
 import com.openblocks.feature.fan.FanBlock;
+import com.openblocks.feature.gadgets.ProjectorBlock;
 import com.openblocks.feature.grave.GraveBlock;
 import com.openblocks.feature.guide.GuideBlock;
 import com.openblocks.feature.paint.CanvasBlock;
@@ -12,7 +13,20 @@ import com.openblocks.feature.skyblock.SkyBlock;
 import com.openblocks.feature.sponge.SpongeBlock;
 import com.openblocks.feature.tank.TankBlock;
 import com.openblocks.feature.trophy.TrophyBlock;
+import com.openblocks.feature.utility.BigButtonBlock;
+import com.openblocks.feature.utility.BlockBreakerBlock;
+import com.openblocks.feature.utility.BlockPlacerBlock;
+import com.openblocks.feature.utility.HealBlock;
+import com.openblocks.feature.utility.ItemCannonBlock;
+import com.openblocks.feature.utility.PathBlock;
+import com.openblocks.feature.utility.RopeLadderBlock;
+import com.openblocks.feature.utility.SlimalizerBlock;
+import com.openblocks.feature.utility.SprinklerBlock;
+import com.openblocks.feature.utility.TargetBlock;
 import com.openblocks.feature.vacuum.VacuumHopperBlock;
+import com.openblocks.feature.xp.AutoAnvilBlock;
+import com.openblocks.feature.xp.AutoEnchantmentTableBlock;
+import com.openblocks.feature.xp.XpBottlerBlock;
 import com.openblocks.feature.xp.XpDrainBlock;
 import com.openblocks.feature.xp.XpShowerBlock;
 import java.util.Collections;
@@ -51,6 +65,21 @@ public final class ModBlocks {
     public static final SkyBlock INVERTED_SKY_BLOCK;
     public static final TrophyBlock TROPHY;
 
+    public static final XpBottlerBlock XP_BOTTLER;
+    public static final AutoAnvilBlock AUTO_ANVIL;
+    public static final AutoEnchantmentTableBlock AUTO_ENCHANTMENT_TABLE;
+    public static final SprinklerBlock SPRINKLER;
+    public static final BlockBreakerBlock BLOCK_BREAKER;
+    public static final BlockPlacerBlock BLOCK_PLACER;
+    public static final ItemCannonBlock ITEM_CANNON;
+    public static final BigButtonBlock BIG_BUTTON;
+    public static final TargetBlock TARGET;
+    public static final PathBlock PATH;
+    public static final RopeLadderBlock ROPE_LADDER;
+    public static final SlimalizerBlock SLIMALIZER;
+    public static final HealBlock HEAL_BLOCK;
+    public static final ProjectorBlock PROJECTOR;
+
     static {
         EnumMap<DyeColor, ElevatorBlock> elevators = new EnumMap<>(DyeColor.class);
         for (DyeColor color : DyeColor.values()) {
@@ -80,6 +109,21 @@ public final class ModBlocks {
         SKY_BLOCK = register("sky_block", new SkyBlock(false));
         INVERTED_SKY_BLOCK = register("inverted_sky_block", new SkyBlock(true));
         TROPHY = register("trophy", new TrophyBlock());
+
+        XP_BOTTLER = register("xp_bottler", new XpBottlerBlock());
+        AUTO_ANVIL = register("auto_anvil", new AutoAnvilBlock());
+        AUTO_ENCHANTMENT_TABLE = register("auto_enchantment_table", new AutoEnchantmentTableBlock());
+        SPRINKLER = register("sprinkler", new SprinklerBlock());
+        BLOCK_BREAKER = register("block_breaker", new BlockBreakerBlock());
+        BLOCK_PLACER = register("block_placer", new BlockPlacerBlock());
+        ITEM_CANNON = register("item_cannon", new ItemCannonBlock());
+        BIG_BUTTON = register("big_button", new BigButtonBlock());
+        TARGET = register("target", new TargetBlock());
+        PATH = register("path", new PathBlock());
+        ROPE_LADDER = register("rope_ladder", new RopeLadderBlock());
+        SLIMALIZER = register("slimalizer", new SlimalizerBlock());
+        HEAL_BLOCK = register("heal_block", new HealBlock());
+        PROJECTOR = register("projector", new ProjectorBlock());
     }
 
     private ModBlocks() {}

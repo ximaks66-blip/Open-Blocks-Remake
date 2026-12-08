@@ -27,7 +27,14 @@
       "com.openblocks.gametest.Stage1GameTests",
       "com.openblocks.gametest.Stage2GameTests",
       "com.openblocks.gametest.Stage3GameTests",
-      "com.openblocks.gametest.Stage4GameTests"
+      "com.openblocks.gametest.Stage4GameTests",
+      "com.openblocks.gametest.Stage5GameTests"
+    ],
+    "jei_mod_plugin": [
+      "com.openblocks.compat.jei.OpenBlocksJeiPlugin"
+    ],
+    "jade": [
+      "com.openblocks.compat.jade.OpenBlocksJadePlugin"
     ]
   },
   "mixins": [

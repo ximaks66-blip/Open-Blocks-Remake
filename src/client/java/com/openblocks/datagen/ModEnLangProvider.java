@@ -77,6 +77,49 @@ public class ModEnLangProvider extends FabricLanguageProvider {
         builder.add("tooltip.openblocks.paint_can", "Color %s · Paint %s");
         builder.add("tooltip.openblocks.paint_brush", "Color %s · Charges %s");
         builder.add("message.openblocks.guide.status", "%s · X %s Y %s Z %s");
+
+        // Stage 5
+        builder.add(ModBlocks.XP_BOTTLER, "XP Bottler");
+        builder.add(ModBlocks.AUTO_ANVIL, "Auto Anvil");
+        builder.add(ModBlocks.AUTO_ENCHANTMENT_TABLE, "Auto Enchantment Table");
+        builder.add(ModBlocks.SPRINKLER, "Sprinkler");
+        builder.add(ModBlocks.BLOCK_BREAKER, "Block Breaker");
+        builder.add(ModBlocks.BLOCK_PLACER, "Block Placer");
+        builder.add(ModBlocks.ITEM_CANNON, "Item Cannon");
+        builder.add(ModItems.POINTER, "Pointer");
+        builder.add(ModBlocks.BIG_BUTTON, "Big Button");
+        builder.add(ModBlocks.TARGET, "Target");
+        builder.add(ModBlocks.PATH, "Path");
+        builder.add(ModBlocks.ROPE_LADDER, "Rope Ladder");
+        builder.add(ModBlocks.SLIMALIZER, "Slimalizer");
+        builder.add(ModBlocks.HEAL_BLOCK, "Heal Block");
+        builder.add(ModItems.GOLDEN_EGG, "Golden Egg");
+        builder.add(ModEntities.MINI_ME, "Mini-Me");
+        builder.add(ModItems.CURSOR, "Cursor");
+        builder.add(ModItems.SONIC_GLASSES, "Sonic Glasses");
+        builder.add(ModItems.CARTOGRAPHER, "Cartographer");
+        builder.add(ModBlocks.PROJECTOR, "Map Projector");
+        builder.add("container.openblocks.xp_bottler", "XP Bottler");
+        builder.add("container.openblocks.auto_anvil", "Auto Anvil");
+        builder.add("container.openblocks.auto_enchantment_table", "Auto Enchantment Table");
+        builder.add("message.openblocks.pointer.saved", "Saved target (%s, %s, %s)");
+        builder.add("message.openblocks.pointer.linked", "Linked Item Cannon to (%s, %s, %s)");
+        builder.add("tooltip.openblocks.pointer.target", "Target: %s, %s, %s");
+        builder.add("message.openblocks.big_button.duration", "Pulse duration: %s ticks");
+        builder.add("message.openblocks.cursor.bound", "Cursor bound to (%s, %s, %s)");
+        builder.add("message.openblocks.cursor.too_far", "Target block is too far away");
+        builder.add("message.openblocks.cursor.unloaded", "Target chunk is not loaded");
+        builder.add("tooltip.openblocks.cursor.target", "Bound: %s, %s, %s");
+        builder.add("message.openblocks.cartographer.recorded", "Height map recorded");
+        builder.add("tooltip.openblocks.cartographer.recorded", "Recorded around (%s, %s)");
+        builder.add("tooltip.openblocks.jade.grave_owner", "Owner: %s");
+        builder.add("tooltip.openblocks.jade.grave_items", "Items: %s");
+        builder.add("jei.openblocks.info.paint_mixer", "Mixes Milk and CMYK dyes into colored Paint Cans.");
+        builder.add("jei.openblocks.info.xp_bottler", "Fills Glass Bottles using Liquid XP (c:experience).");
+        builder.add("jei.openblocks.info.auto_anvil", "Repairs and combines items using Liquid XP.");
+        builder.add("jei.openblocks.info.auto_enchantment_table", "Enchants items using Liquid XP and nearby bookshelves.");
+        builder.add("jei.openblocks.info.cursor", "Shift+Right-Click to bind a block, Right-Click to interact remotely.");
+        builder.add("jei.openblocks.info.item_cannon", "Launches items toward target coordinates set by a Pointer.");
     }
 
     private static String formatColorEn(DyeColor color) {

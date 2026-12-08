@@ -76,5 +76,20 @@ public class ModLootTableProvider extends FabricBlockLootTableProvider {
                 )
             )
         );
+
+        dropSelf(ModBlocks.XP_BOTTLER);
+        dropSelf(ModBlocks.AUTO_ANVIL);
+        dropSelf(ModBlocks.AUTO_ENCHANTMENT_TABLE);
+        dropSelf(ModBlocks.SPRINKLER);
+        dropSelf(ModBlocks.BLOCK_BREAKER);
+        dropSelf(ModBlocks.BLOCK_PLACER);
+        dropSelf(ModBlocks.ITEM_CANNON);
+        dropSelf(ModBlocks.BIG_BUTTON);
+        dropSelf(ModBlocks.TARGET);
+        dropSelf(ModBlocks.PATH);
+        dropSelf(ModBlocks.ROPE_LADDER);
+        dropSelf(ModBlocks.SLIMALIZER);
+        dropSelf(ModBlocks.HEAL_BLOCK);
+        dropSelf(ModBlocks.PROJECTOR);
     }
 }

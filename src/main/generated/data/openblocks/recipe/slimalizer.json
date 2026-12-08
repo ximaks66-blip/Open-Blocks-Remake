@@ -1,0 +1,30 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "openblocks:feature_enabled",
+      "feature": "slimalizer"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "i": {
+      "tag": "c:ingots/iron"
+    },
+    "r": {
+      "item": "minecraft:redstone"
+    },
+    "s": {
+      "item": "minecraft:slime_ball"
+    }
+  },
+  "pattern": [
+    "isi",
+    "srs",
+    "isi"
+  ],
+  "result": {
+    "count": 1,
+    "id": "openblocks:slimalizer"
+  }
+}

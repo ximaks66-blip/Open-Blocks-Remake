@@ -1,6 +1,7 @@
 package com.openblocks.core.registry;
 
 import com.openblocks.OpenBlocks;
+import com.openblocks.feature.gadgets.MiniMeEntity;
 import com.openblocks.feature.luggage.LuggageEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
@@ -21,9 +22,19 @@ public final class ModEntities {
             .build("luggage")
     );
 
+    public static final EntityType<MiniMeEntity> MINI_ME = Registry.register(
+        BuiltInRegistries.ENTITY_TYPE,
+        OpenBlocks.id("mini_me"),
+        EntityType.Builder.of(MiniMeEntity::new, MobCategory.CREATURE)
+            .sized(0.45F, 0.9F)
+            .clientTrackingRange(8)
+            .build("mini_me")
+    );
+
     private ModEntities() {}
 
     public static void init() {
         FabricDefaultAttributeRegistry.register(LUGGAGE, LuggageEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(MINI_ME, MiniMeEntity.createAttributes());
     }
 }

@@ -1,5 +1,6 @@
 package com.openblocks;
 
+import com.openblocks.compat.CompatBootstrap;
 import com.openblocks.core.condition.FeatureEnabledResourceCondition;
 import com.openblocks.core.network.ModNetworking;
 import com.openblocks.core.registry.ModAttachments;
@@ -49,8 +50,9 @@ public class OpenBlocks implements ModInitializer {
         GliderHandler.init();
         SleepingBagEvents.init();
         GraveCommands.init();
+        CompatBootstrap.init();
 
-        LOGGER.info("OpenBlocks Modern (Fabric) Stage 4 initialized");
+        LOGGER.info("OpenBlocks Modern (Fabric) Stage 5 initialized");
     }
 
     /**

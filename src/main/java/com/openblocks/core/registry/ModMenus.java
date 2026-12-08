@@ -5,6 +5,9 @@ import com.openblocks.feature.devnull.DevNullMenu;
 import com.openblocks.feature.luggage.LuggageMenu;
 import com.openblocks.feature.paint.PaintMixerMenu;
 import com.openblocks.feature.vacuum.VacuumHopperMenu;
+import com.openblocks.feature.xp.AutoAnvilMenu;
+import com.openblocks.feature.xp.AutoEnchantmentTableMenu;
+import com.openblocks.feature.xp.XpBottlerMenu;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -38,6 +41,24 @@ public final class ModMenus {
         BuiltInRegistries.MENU,
         OpenBlocks.id("paint_mixer"),
         new ExtendedScreenHandlerType<>(PaintMixerMenu::new, BlockPos.STREAM_CODEC)
+    );
+
+    public static final MenuType<XpBottlerMenu> XP_BOTTLER = Registry.register(
+        BuiltInRegistries.MENU,
+        OpenBlocks.id("xp_bottler"),
+        new ExtendedScreenHandlerType<>(XpBottlerMenu::new, BlockPos.STREAM_CODEC)
+    );
+
+    public static final MenuType<AutoAnvilMenu> AUTO_ANVIL = Registry.register(
+        BuiltInRegistries.MENU,
+        OpenBlocks.id("auto_anvil"),
+        new ExtendedScreenHandlerType<>(AutoAnvilMenu::new, BlockPos.STREAM_CODEC)
+    );
+
+    public static final MenuType<AutoEnchantmentTableMenu> AUTO_ENCHANTMENT_TABLE = Registry.register(
+        BuiltInRegistries.MENU,
+        OpenBlocks.id("auto_enchantment_table"),
+        new ExtendedScreenHandlerType<>(AutoEnchantmentTableMenu::new, BlockPos.STREAM_CODEC)
     );
 
     private ModMenus() {}

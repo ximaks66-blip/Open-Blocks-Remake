@@ -2,6 +2,10 @@ package com.openblocks.core.registry;
 
 import com.openblocks.OpenBlocks;
 import com.openblocks.feature.devnull.DevNullItem;
+import com.openblocks.feature.gadgets.CartographerItem;
+import com.openblocks.feature.gadgets.CursorItem;
+import com.openblocks.feature.gadgets.GoldenEggItem;
+import com.openblocks.feature.gadgets.SonicGlassesItem;
 import com.openblocks.feature.glider.HangGliderItem;
 import com.openblocks.feature.luggage.LuggageItem;
 import com.openblocks.feature.paint.PaintBrushItem;
@@ -11,6 +15,7 @@ import com.openblocks.feature.sleepingbag.SleepingBagItem;
 import com.openblocks.feature.sponge.SpongeOnAStickItem;
 import com.openblocks.feature.tank.TankBlockItem;
 import com.openblocks.feature.trophy.TrophyBlockItem;
+import com.openblocks.feature.utility.PointerItem;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
@@ -57,6 +62,26 @@ public final class ModItems {
     public static final BlockItem INVERTED_SKY_BLOCK;
     public static final TrophyBlockItem TROPHY;
 
+    public static final BlockItem XP_BOTTLER;
+    public static final BlockItem AUTO_ANVIL;
+    public static final BlockItem AUTO_ENCHANTMENT_TABLE;
+    public static final BlockItem SPRINKLER;
+    public static final BlockItem BLOCK_BREAKER;
+    public static final BlockItem BLOCK_PLACER;
+    public static final BlockItem ITEM_CANNON;
+    public static final Item POINTER;
+    public static final BlockItem BIG_BUTTON;
+    public static final BlockItem TARGET;
+    public static final BlockItem PATH;
+    public static final BlockItem ROPE_LADDER;
+    public static final BlockItem SLIMALIZER;
+    public static final BlockItem HEAL_BLOCK;
+    public static final Item GOLDEN_EGG;
+    public static final Item CURSOR;
+    public static final Item SONIC_GLASSES;
+    public static final Item CARTOGRAPHER;
+    public static final BlockItem PROJECTOR;
+
     static {
         EnumMap<DyeColor, BlockItem> elevatorItems = new EnumMap<>(DyeColor.class);
         for (DyeColor color : DyeColor.values()) {
@@ -95,6 +120,26 @@ public final class ModItems {
         SKY_BLOCK = registerBlockItem("sky_block", ModBlocks.SKY_BLOCK);
         INVERTED_SKY_BLOCK = registerBlockItem("inverted_sky_block", ModBlocks.INVERTED_SKY_BLOCK);
         TROPHY = register("trophy", new TrophyBlockItem(ModBlocks.TROPHY, new Item.Properties()));
+
+        XP_BOTTLER = registerBlockItem("xp_bottler", ModBlocks.XP_BOTTLER);
+        AUTO_ANVIL = registerBlockItem("auto_anvil", ModBlocks.AUTO_ANVIL);
+        AUTO_ENCHANTMENT_TABLE = registerBlockItem("auto_enchantment_table", ModBlocks.AUTO_ENCHANTMENT_TABLE);
+        SPRINKLER = registerBlockItem("sprinkler", ModBlocks.SPRINKLER);
+        BLOCK_BREAKER = registerBlockItem("block_breaker", ModBlocks.BLOCK_BREAKER);
+        BLOCK_PLACER = registerBlockItem("block_placer", ModBlocks.BLOCK_PLACER);
+        ITEM_CANNON = registerBlockItem("item_cannon", ModBlocks.ITEM_CANNON);
+        POINTER = register("pointer", new PointerItem(new Item.Properties().stacksTo(1)));
+        BIG_BUTTON = registerBlockItem("big_button", ModBlocks.BIG_BUTTON);
+        TARGET = registerBlockItem("target", ModBlocks.TARGET);
+        PATH = registerBlockItem("path", ModBlocks.PATH);
+        ROPE_LADDER = registerBlockItem("rope_ladder", ModBlocks.ROPE_LADDER);
+        SLIMALIZER = registerBlockItem("slimalizer", ModBlocks.SLIMALIZER);
+        HEAL_BLOCK = registerBlockItem("heal_block", ModBlocks.HEAL_BLOCK);
+        GOLDEN_EGG = register("golden_egg", new GoldenEggItem(new Item.Properties().stacksTo(16)));
+        CURSOR = register("cursor", new CursorItem(new Item.Properties().stacksTo(1)));
+        SONIC_GLASSES = register("sonic_glasses", new SonicGlassesItem(new Item.Properties().stacksTo(1)));
+        CARTOGRAPHER = register("cartographer", new CartographerItem(new Item.Properties().stacksTo(1)));
+        PROJECTOR = registerBlockItem("projector", ModBlocks.PROJECTOR);
     }
 
     private ModItems() {}

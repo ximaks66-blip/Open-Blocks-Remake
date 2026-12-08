@@ -89,3 +89,13 @@
   3. **Building Guide VBOs (`GuideVboManager`):** Strictly call `VertexBuffer#close()` on geometry version rebuild, `GuideBlockEntity#setRemoved()`, `ClientChunkEvents.CHUNK_UNLOAD`, `ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE`, and `ClientPlayConnectionEvents.DISCONNECT`.
   4. **Zero New Mixins:** Stage 4 introduces no Mixins to `openblocks.mixins.json`.
 - **Consequences:** Full Dist Safety (`0` client imports in `src/main/java/`), native Fabric Rendering API compatibility, and deterministic native GPU buffer cleanup.
+
+## ADR-012: Stage 5 Soft Compat Isolation, Droplets Machines & Audio Policy (Fabric 1.21.1)
+
+- **Context:** Stage 5 completes the remaining XP machines, automation utilities, gadgets, and optional integrations (`Trinkets`, `JEI`, `Jade`).
+- **Decision:**
+  1. **`modCompileOnly` Soft Compat:** Declared `dev.emi:trinkets:3.10.0`, `mezz.jei:jei-1.21.1-fabric-api:19.27.0.350`, and `maven.modrinth:jade:15.10.6+fabric` strictly as `modCompileOnly` in `build.gradle`. `CompatBootstrap` guards `TrinketsCompat` behind `FabricLoader.getInstance().isModLoaded("trinkets")`, while JEI (`jei_mod_plugin`) and Jade (`jade`) plugins are registered cleanly via optional `fabric.mod.json` entrypoints so the mod and all automated tests run in clean environments without these mods installed.
+  2. **Zero-Mixin Sonic Glasses:** `GadgetsClientHandler` attaches a `SoundEventListener` via `ClientLifecycleEvents.CLIENT_STARTED -> Minecraft.getInstance().getSoundManager().addListener(...)` inside `src/client/java/`, visualizing sound origins with `ParticleTypes.NOTE` when worn in the helmet slot or Trinkets `head/hat` slot.
+  3. **Droplets Transfer API:** `XpBottlerBlockEntity`, `AutoAnvilBlockEntity`, `AutoEnchantmentTableBlockEntity`, and `SprinklerBlockEntity` operate internally in droplets (`long`) using `SingleFluidStorage` and `InventoryStorage`, exposing `FluidStorage.SIDED` / `ItemStorage.SIDED` and converting to mB solely for GUI `ContainerData` and Jade display via `XpUtils.dropletsToMb(long)`.
+  4. **Audio Hygiene:** Zero `.ogg` sound assets added; all feedback uses vanilla `SoundEvents`.
+- **Consequences:** Runtime-optional mod compat with zero hard dependencies, zero new Mixins beyond ADR-010, and clean Fabric Transfer API compliance.

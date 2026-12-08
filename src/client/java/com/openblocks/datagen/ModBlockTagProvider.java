@@ -36,7 +36,21 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
             .add(ModBlocks.PAINT_MIXER)
             .add(ModBlocks.SKY_BLOCK)
             .add(ModBlocks.INVERTED_SKY_BLOCK)
-            .add(ModBlocks.TROPHY);
+            .add(ModBlocks.TROPHY)
+            .add(ModBlocks.XP_BOTTLER)
+            .add(ModBlocks.AUTO_ANVIL)
+            .add(ModBlocks.AUTO_ENCHANTMENT_TABLE)
+            .add(ModBlocks.SPRINKLER)
+            .add(ModBlocks.BLOCK_BREAKER)
+            .add(ModBlocks.BLOCK_PLACER)
+            .add(ModBlocks.ITEM_CANNON)
+            .add(ModBlocks.TARGET)
+            .add(ModBlocks.PATH)
+            .add(ModBlocks.SLIMALIZER)
+            .add(ModBlocks.HEAL_BLOCK)
+            .add(ModBlocks.PROJECTOR);
+
+        getOrCreateTagBuilder(BlockTags.CLIMBABLE).add(ModBlocks.ROPE_LADDER);
 
         getOrCreateTagBuilder(BlockTags.WITHER_IMMUNE).add(ModBlocks.GRAVE);
         getOrCreateTagBuilder(BlockTags.DRAGON_IMMUNE).add(ModBlocks.GRAVE);

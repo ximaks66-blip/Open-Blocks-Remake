@@ -21,14 +21,15 @@ repositories {
     }
     mavenCentral()
 
-    // Future compileOnly soft-integration repositories (uncomment when implementing compat/):
-    // Trinkets (TerraformersMC / Ladysnake)
-    // maven { name = 'TerraformersMC'; url = 'https://maven.terraformersmc.com/' }
-    // maven { name = 'Ladysnake Libs'; url = 'https://maven.ladysnake.org/releases' }
-    // JEI
-    // maven { name = 'Jared'; url = 'https://maven.blamejared.com/' }
-    // Jade
-    // maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' }
+    // Soft-integration repositories (compileOnly only; runtime clean without them)
+    maven { name = 'TerraformersMC'; url = 'https://maven.terraformersmc.com/' }
+    maven { name = 'Ladysnake Libs'; url = 'https://maven.ladysnake.org/releases' }
+    maven { name = 'Jared'; url = 'https://maven.blamejared.com/' }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
 }
 
 loom {
@@ -67,6 +68,10 @@ dependencies {
 
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    modCompileOnly "dev.emi:trinkets:3.10.0"
+    modCompileOnly "mezz.jei:jei-1.21.1-fabric-api:19.27.0.350"
+    modCompileOnly "maven.modrinth:jade:15.10.6+fabric"
 
     testImplementation platform("org.junit:junit-bom:5.11.4")
     testImplementation "org.junit.jupiter:junit-jupiter"

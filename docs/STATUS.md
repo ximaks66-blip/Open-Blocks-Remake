@@ -16,37 +16,37 @@
 | Sponge on a Stick | Этап 1 | Done | Done | `Stage1GameTests` | Прочность 256, без траты в креативе |
 | Fan | Этап 1 | Done | Done | `FanMathTest` + `Stage1GameTests` | `FACING` + `POWERED`, быстрый выход без сигнала, `FanMath` |
 | Bear Trap | Этап 1 | Done | Done | `Stage1GameTests` | `entityInside`, удержание, ПКМ / редстоун, компаратор |
-| Big Button | Этап 1 | Not Started | — | — | — |
-| Target | Этап 1 | Not Started | — | — | — |
-| Path | Этап 1 | Not Started | — | — | — |
-| Rope Ladder | Этап 1 | Not Started | — | — | — |
+| Big Button | Этап 1 | Done | Done | `Stage5GameTests` | Настраиваемая длительность импульса (20–200 тиков) |
+| Target | Этап 1 | Done | Done | — | Редстоун-сигнал по точности попадания снаряда |
+| Path | Этап 1 | Done | Done | — | Низкопрофильный декоративный блок дорожки |
+| Rope Ladder | Этап 1 | Done | Done | `Stage5GameTests` | `minecraft:climbable`, авто-развёртывание вниз, каскадное разрушение |
 | Vacuum Hopper | Этап 2 | Done | Done | `Stage2GameTests` | 9 слотов (`InventoryStorage`), `SingleFluidStorage` (droplets), стороны, Menu/Screen, `VacuumHopperSidePayload` |
 | Liquid XP (`c:experience`, ведро, droplets) | Этап 2 | Done | Done | `Stage2GameTests` | `1 XP = 20 mB = 1 620 droplets`, `c:experience`, `c:buckets`, `SimpleFluidRenderHandler` |
 | Tank | Этап 2 | Done | Done | `Stage2GameTests` | `TankData` + `copy_components`, троттлинг выравнивания, BER (`FluidVariantRendering`) |
 | XP Drain | Этап 2 | Done | Done | `Stage2GameTests` | Без `BlockEntityTicker` (`entityInside`), слив XP игрока и сфер в `FluidStorage.SIDED` снизу |
 | XP Shower | Этап 2 | Done | Done | `Stage2GameTests` | Любой `c:experience` флюид с тыла через `FluidStorage.SIDED`, пауза по редстоуну |
-| XP Bottler | Этап 2 | Not Started | — | — | — |
-| Auto Anvil | Этап 2 | Not Started | — | — | — |
-| Auto Enchantment Table | Этап 2 | Not Started | — | — | — |
+| XP Bottler | Этап 2 | Done | Done | `Stage5GameTests` | `SingleFluidStorage` (`324,000` droplets), `12,960` droplets за пузырёк, Menu/Screen |
+| Auto Anvil | Этап 2 | Done | Done | `XpMachineMathTest` | Ремонт/объединение чар за `c:experience` (droplets), Menu/Screen |
+| Auto Enchantment Table | Этап 2 | Done | Done | `XpMachineMathTest` | Книжные полки, `AutoEnchantmentSelectPayload`, Menu/Screen |
 | Grave | Этап 3 | Done | Done | Done | Done |
 | Hang Glider | Этап 3 | Done | Done | Done | Done |
 | Luggage | Этап 3 | Done | Done | Done | Done |
 | Sleeping Bag | Этап 3 | Done | Done | Done | Done |
 | Dev Null | Этап 3 | Done | Done | Done | Done |
-| Cursor | Этап 3 | Not Started | — | — | — |
-| Golden Egg | Этап 3 | Not Started | — | — | — |
+| Cursor | Этап 3 | Done | Done | `Stage5GameTests` | `CursorTargetData`, проверка `cursorMaxDistance` и `level.isLoaded(...)` |
+| Golden Egg | Этап 3 | Done | Done | — | Призыв `MiniMeEntity` с рендером скина владельца |
 | Building Guide | Этап 4 | Done | Done | `GuideShapeTest` + `Stage4GameTests` | `GuideVboManager` (`VertexBuffer#close()`), `GuideConfigPayload`, 8 фигур |
 | Canvas / Paint system | Этап 4 | Done | Done | `PaintColorMathTest` + `Stage4GameTests` | FRAPI `CanvasBakedModel`, `RenderDataBlockEntity`, `PaintMixer` (324,000 droplets / `c:milk`) |
 | Sky Blocks | Этап 4 | Done | Done | `Stage4GameTests` | `RenderType.endPortal()` без Stencil Buffer, `POWERED` + `isActive` |
 | Trophy | Этап 4 | Done | Done | `Stage4GameTests` | 12 мобов (`TrophyData` + `copy_components`), кулдаун, try/catch BER + очистка кэша |
-| Sonic Glasses | Этап 5 | Not Started | — | — | — |
-| Height Map / Projector | Этап 5 | Not Started | — | — | — |
-| Item Cannon | Этап 5 | Not Started | — | — | — |
-| Sprinkler | Этап 5 | Not Started | — | — | — |
-| Block Breaker & Block Placer | Этап 5 | Not Started | — | — | — |
-| Slimalizer | Этап 5 | Not Started | — | — | — |
-| Heal Block | Этап 5 | Not Started | — | — | — |
-| Trinkets / JEI / Jade compatibility | Этап 5 | Not Started | — | — | — |
+| Sonic Glasses | Этап 5 | Done | Done | — | `SoundManager#addListener` (Zero-Mixin), слот шлема / Trinkets |
+| Height Map / Projector | Этап 5 | Done | Done | — | `CartographerItem`, `HeightMapData`, `ProjectorBlockEntityRenderer` |
+| Item Cannon | Этап 5 | Done | Done | `BallisticsMathTest` | `PointerItem`, `CannonTargetData`, выстрел по фронту редстоуна |
+| Sprinkler | Этап 5 | Done | Done | — | `SingleFluidStorage` (`81,000` droplets), костная мука, троттлинг |
+| Block Breaker & Block Placer | Этап 5 | Done | Done | `Stage5GameTests` | Фронт редстоуна (`false -> true`), выгрузка в тыльный `ItemStorage.SIDED` |
+| Slimalizer | Этап 5 | Done | Done | `Stage5GameTests` | `WorldgenRandom.seedSlimeChunk` |
+| Heal Block | Этап 5 | Done | Done | — | Без рецепта (креатив/карты) |
+| Trinkets / JEI / Jade compatibility | Этап 5 | Done | Done | `compileJava` (`modCompileOnly`) | `TrinketsCompat` (`IGraveExtraInventoryProvider`), `OpenBlocksJeiPlugin`, `OpenBlocksJadePlugin` |
 
 ## Stage 0 Verification (Fabric 1.21.1 Foundation)
 
@@ -87,3 +87,11 @@
 - `test`: exit 0 (`26` JUnit 5 tests passed: `XpUtilsTest`: `17`, `FanMathTest`: `2`, `GuideShapeTest`: `4`, `PaintColorMathTest`: `3`; `0` failures, `0` errors, `0` skipped).
 - `runGametest`: exit 0 (`23/23` Fabric GameTests passed in `1.908 s`: `2` Foundation + `6` `Stage1GameTests` + `5` `Stage2GameTests` + `5` `Stage3GameTests` + `5` `Stage4GameTests`).
 - `build`: exit 0 (`build/libs/openblocks-fabric-0.1.0-fabric.0.jar`, `519,131` bytes).
+
+## Stage 5 Verification (Final Mechanisms, Utilities & Compat)
+
+- `runDatagen`: exit 0 (`358` generated JSON files under `src/main/generated/`, including Stage 5 blockstates, models, loot tables, `minecraft:climbable` / `mineable/pickaxe` / `trinkets:*` tags, conditional recipes без `heal_block`, `en_us`/`ru_ru`).
+- `compileJava compileClientJava`: exit 0 (`modCompileOnly` API для Trinkets, JEI Fabric и Jade Fabric скомпилированы; `0` `net.minecraft.client` / `net.fabricmc.fabric.api.client` импортов в `src/main/java/`; `0` `.ogg` файлов в `src/main/resources/`).
+- `test`: exit 0 (`32` JUnit 5 теста пройдено: `XpUtilsTest` `17`, `FanMathTest` `2`, `GuideShapeTest` `4`, `PaintColorMathTest` `3`, `BallisticsMathTest` `3`, `XpMachineMathTest` `3`; `0` failures, `0` errors, `0` skipped).
+- `runGametest`: exit 0 (`28/28` Fabric GameTests пройдено за `1.932 s` в чистом рантайме без Trinkets/JEI/Jade: `2` Foundation + `6` `Stage1GameTests` + `5` `Stage2GameTests` + `5` `Stage3GameTests` + `5` `Stage4GameTests` + `5` `Stage5GameTests`).
+- `build`: exit 0 (`build/libs/openblocks-fabric-0.1.0-fabric.0.jar`, `777,317` bytes).

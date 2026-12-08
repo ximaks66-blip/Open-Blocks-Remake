@@ -77,6 +77,49 @@ public class ModRuLangProvider extends FabricLanguageProvider {
         builder.add("tooltip.openblocks.paint_can", "Цвет %s · Краска %s");
         builder.add("tooltip.openblocks.paint_brush", "Цвет %s · Заряды %s");
         builder.add("message.openblocks.guide.status", "%s · X %s Y %s Z %s");
+
+        // Stage 5
+        builder.add(ModBlocks.XP_BOTTLER, "Бутылировщик опыта");
+        builder.add(ModBlocks.AUTO_ANVIL, "Авто-наковальня");
+        builder.add(ModBlocks.AUTO_ENCHANTMENT_TABLE, "Авто-стол зачарований");
+        builder.add(ModBlocks.SPRINKLER, "Ороситель");
+        builder.add(ModBlocks.BLOCK_BREAKER, "Разрушитель блоков");
+        builder.add(ModBlocks.BLOCK_PLACER, "Установщик блоков");
+        builder.add(ModBlocks.ITEM_CANNON, "Предметная пушка");
+        builder.add(ModItems.POINTER, "Указатель");
+        builder.add(ModBlocks.BIG_BUTTON, "Большая кнопка");
+        builder.add(ModBlocks.TARGET, "Мишень");
+        builder.add(ModBlocks.PATH, "Дорожка");
+        builder.add(ModBlocks.ROPE_LADDER, "Верёвочная лестница");
+        builder.add(ModBlocks.SLIMALIZER, "Слизнеанализатор");
+        builder.add(ModBlocks.HEAL_BLOCK, "Блок исцеления");
+        builder.add(ModItems.GOLDEN_EGG, "Золотое яйцо");
+        builder.add(ModEntities.MINI_ME, "Мини-я");
+        builder.add(ModItems.CURSOR, "Курсор");
+        builder.add(ModItems.SONIC_GLASSES, "Звуковые очки");
+        builder.add(ModItems.CARTOGRAPHER, "Картограф");
+        builder.add(ModBlocks.PROJECTOR, "Проектор карты");
+        builder.add("container.openblocks.xp_bottler", "Бутылировщик опыта");
+        builder.add("container.openblocks.auto_anvil", "Авто-наковальня");
+        builder.add("container.openblocks.auto_enchantment_table", "Авто-стол зачарований");
+        builder.add("message.openblocks.pointer.saved", "Цель сохранена (%s, %s, %s)");
+        builder.add("message.openblocks.pointer.linked", "Пушка привязана к (%s, %s, %s)");
+        builder.add("tooltip.openblocks.pointer.target", "Цель: %s, %s, %s");
+        builder.add("message.openblocks.big_button.duration", "Длительность импульса: %s тиков");
+        builder.add("message.openblocks.cursor.bound", "Курсор привязан к (%s, %s, %s)");
+        builder.add("message.openblocks.cursor.too_far", "Целевой блок слишком далеко");
+        builder.add("message.openblocks.cursor.unloaded", "Целевой чанк не загружен");
+        builder.add("tooltip.openblocks.cursor.target", "Привязка: %s, %s, %s");
+        builder.add("message.openblocks.cartographer.recorded", "Карта высот записана");
+        builder.add("tooltip.openblocks.cartographer.recorded", "Записано вокруг (%s, %s)");
+        builder.add("tooltip.openblocks.jade.grave_owner", "Владелец: %s");
+        builder.add("tooltip.openblocks.jade.grave_items", "Предметов: %s");
+        builder.add("jei.openblocks.info.paint_mixer", "Смешивает молоко и CMYK-красители в банки краски.");
+        builder.add("jei.openblocks.info.xp_bottler", "Наполняет стеклянные пузырьки жидким опытом (c:experience).");
+        builder.add("jei.openblocks.info.auto_anvil", "Чинит и объединяет предметы с помощью жидкого опыта.");
+        builder.add("jei.openblocks.info.auto_enchantment_table", "Зачаровывает предметы за счёт жидкого опыта и книжных полок.");
+        builder.add("jei.openblocks.info.cursor", "Shift+ПКМ привязывает блок, ПКМ активирует его на расстоянии.");
+        builder.add("jei.openblocks.info.item_cannon", "Выстреливает предметы в точку, заданную Указателем.");
     }
 
     private static String formatColorRu(DyeColor color) {

@@ -11,6 +11,18 @@
     "openblocks:paint_mixer",
     "openblocks:sky_block",
     "openblocks:inverted_sky_block",
-    "openblocks:trophy"
+    "openblocks:trophy",
+    "openblocks:xp_bottler",
+    "openblocks:auto_anvil",
+    "openblocks:auto_enchantment_table",
+    "openblocks:sprinkler",
+    "openblocks:block_breaker",
+    "openblocks:block_placer",
+    "openblocks:item_cannon",
+    "openblocks:target",
+    "openblocks:path",
+    "openblocks:slimalizer",
+    "openblocks:heal_block",
+    "openblocks:projector"
   ]
 }

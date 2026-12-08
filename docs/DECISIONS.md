@@ -79,3 +79,13 @@
   - **Zero-Mixin Sleeping Bag:** Uses `ModAttachments.SLEEPING_IN_BAG` + `EntitySleepEvents` (`ALLOW_BED`, `ALLOW_SETTING_SPAWN`, `SET_BED_OCCUPATION_STATE`, `MODIFY_WAKE_UP_POSITION`, `STOP_SLEEPING`) to preserve existing bed spawn points.
   - **Luggage:** `LuggageEntity` uses `SimpleContainer(54)` (`27` active normally, `54` after `thunderHit`), `ExtendedScreenHandlerFactory<LuggageMenu.OpeningData>`, and `LuggageData` (`ItemContainerContents` + `special`).
 - **Consequences:** Minimal 2-Mixin bytecode footprint, zero `@Overwrite`/`@Redirect`, guaranteed inventory safety on death/void, and clean Zero-Mixin sleep & glider sync.
+
+## ADR-011: Stage 4 Fabric Rendering Architecture (FRAPI Canvas, Sky Blocks & VBO Lifecycle)
+
+- **Context:** NeoForge 1.21.1 implemented `Canvas` via `IDynamicBakedModel` + `ModelData` and released Building Guide VBOs via NeoForge level/chunk hooks. Fabric 1.21.1 replaces these with FRAPI (`fabric-renderer-api-v1`) and Fabric client lifecycle events.
+- **Decision:**
+  1. **Canvas (`CanvasBakedModel`):** Implement `FabricBakedModel` via `ForwardingBakedModel` (`isVanillaAdapter() == false`) registered with `ModelLoadingPlugin.register(...)` (`modifyModelAfterBake`) alongside `ColorProviderRegistry.BLOCK`. `CanvasBlockEntity` implements `RenderDataBlockEntity#getRenderData()` returning a defensive copy of its 6-face RGB array, read via `BlockAndTintGetter#getBlockEntityRenderData(pos)` and emitted via `QuadEmitter`.
+  2. **Sky Blocks (`SkyBlockEntityRenderer`):** Render exposed faces of active `SkyBlock` / `InvertedSkyBlock` using `RenderType.endPortal()` and `Block.shouldRenderFace(...)` with zero OpenGL Stencil Buffer usage, ensuring Sodium/Iris compatibility.
+  3. **Building Guide VBOs (`GuideVboManager`):** Strictly call `VertexBuffer#close()` on geometry version rebuild, `GuideBlockEntity#setRemoved()`, `ClientChunkEvents.CHUNK_UNLOAD`, `ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE`, and `ClientPlayConnectionEvents.DISCONNECT`.
+  4. **Zero New Mixins:** Stage 4 introduces no Mixins to `openblocks.mixins.json`.
+- **Consequences:** Full Dist Safety (`0` client imports in `src/main/java/`), native Fabric Rendering API compatibility, and deterministic native GPU buffer cleanup.

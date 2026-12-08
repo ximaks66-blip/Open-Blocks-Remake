@@ -4,9 +4,13 @@ import com.openblocks.OpenBlocks;
 import com.openblocks.feature.devnull.DevNullItem;
 import com.openblocks.feature.glider.HangGliderItem;
 import com.openblocks.feature.luggage.LuggageItem;
+import com.openblocks.feature.paint.PaintBrushItem;
+import com.openblocks.feature.paint.PaintCanItem;
+import com.openblocks.feature.paint.SqueegeeItem;
 import com.openblocks.feature.sleepingbag.SleepingBagItem;
 import com.openblocks.feature.sponge.SpongeOnAStickItem;
 import com.openblocks.feature.tank.TankBlockItem;
+import com.openblocks.feature.trophy.TrophyBlockItem;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
@@ -42,6 +46,17 @@ public final class ModItems {
     public static final Item SLEEPING_BAG;
     public static final Item DEV_NULL;
 
+    public static final BlockItem BUILDING_GUIDE;
+    public static final BlockItem ENHANCED_BUILDING_GUIDE;
+    public static final BlockItem CANVAS;
+    public static final BlockItem PAINT_MIXER;
+    public static final Item PAINT_CAN;
+    public static final Item PAINT_BRUSH;
+    public static final Item SQUEEGEE;
+    public static final BlockItem SKY_BLOCK;
+    public static final BlockItem INVERTED_SKY_BLOCK;
+    public static final TrophyBlockItem TROPHY;
+
     static {
         EnumMap<DyeColor, BlockItem> elevatorItems = new EnumMap<>(DyeColor.class);
         for (DyeColor color : DyeColor.values()) {
@@ -69,6 +84,17 @@ public final class ModItems {
         LUGGAGE = register("luggage", new LuggageItem(new Item.Properties().stacksTo(1)));
         SLEEPING_BAG = register("sleeping_bag", new SleepingBagItem(new Item.Properties().stacksTo(1)));
         DEV_NULL = register("dev_null", new DevNullItem(new Item.Properties().stacksTo(1)));
+
+        BUILDING_GUIDE = registerBlockItem("building_guide", ModBlocks.BUILDING_GUIDE);
+        ENHANCED_BUILDING_GUIDE = registerBlockItem("enhanced_building_guide", ModBlocks.ENHANCED_BUILDING_GUIDE);
+        CANVAS = registerBlockItem("canvas", ModBlocks.CANVAS);
+        PAINT_MIXER = registerBlockItem("paint_mixer", ModBlocks.PAINT_MIXER);
+        PAINT_CAN = register("paint_can", new PaintCanItem(new Item.Properties().stacksTo(1)));
+        PAINT_BRUSH = register("paint_brush", new PaintBrushItem(new Item.Properties().stacksTo(1)));
+        SQUEEGEE = register("squeegee", new SqueegeeItem(new Item.Properties().stacksTo(1)));
+        SKY_BLOCK = registerBlockItem("sky_block", ModBlocks.SKY_BLOCK);
+        INVERTED_SKY_BLOCK = registerBlockItem("inverted_sky_block", ModBlocks.INVERTED_SKY_BLOCK);
+        TROPHY = register("trophy", new TrophyBlockItem(ModBlocks.TROPHY, new Item.Properties()));
     }
 
     private ModItems() {}

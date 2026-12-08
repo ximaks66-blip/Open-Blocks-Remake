@@ -59,6 +59,24 @@ public class ModEnLangProvider extends FabricLanguageProvider {
         builder.add("command.openblocks.inventory.list.header", "Backups for %s (%s):");
         builder.add("command.openblocks.inventory.restore.failed", "Could not restore backup for %s.");
         builder.add("command.openblocks.inventory.restore.success", "Restored %s item stacks to %s.");
+
+        // Stage 4
+        builder.add(ModBlocks.BUILDING_GUIDE, "Building Guide");
+        builder.add(ModBlocks.ENHANCED_BUILDING_GUIDE, "Enhanced Building Guide");
+        builder.add(ModBlocks.CANVAS, "Canvas");
+        builder.add(ModBlocks.PAINT_MIXER, "Paint Mixer");
+        builder.add(ModBlocks.SKY_BLOCK, "Sky Block");
+        builder.add(ModBlocks.INVERTED_SKY_BLOCK, "Inverted Sky Block");
+        builder.add(ModBlocks.TROPHY, "Trophy");
+        builder.add("block.openblocks.trophy.named", "%s Trophy");
+        builder.add(ModItems.PAINT_CAN, "Paint Can");
+        builder.add(ModItems.PAINT_BRUSH, "Paint Brush");
+        builder.add(ModItems.SQUEEGEE, "Squeegee");
+        builder.add("container.openblocks.paint_mixer", "Paint Mixer");
+        builder.add("button.openblocks.paint_mixer.mix", "Mix Paint");
+        builder.add("tooltip.openblocks.paint_can", "Color %s · Paint %s");
+        builder.add("tooltip.openblocks.paint_brush", "Color %s · Charges %s");
+        builder.add("message.openblocks.guide.status", "%s · X %s Y %s Z %s");
     }
 
     private static String formatColorEn(DyeColor color) {

@@ -30,7 +30,13 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
             .add(ModBlocks.VACUUM_HOPPER)
             .add(ModBlocks.XP_DRAIN)
             .add(ModBlocks.XP_SHOWER)
-            .add(ModBlocks.GRAVE);
+            .add(ModBlocks.GRAVE)
+            .add(ModBlocks.BUILDING_GUIDE)
+            .add(ModBlocks.ENHANCED_BUILDING_GUIDE)
+            .add(ModBlocks.PAINT_MIXER)
+            .add(ModBlocks.SKY_BLOCK)
+            .add(ModBlocks.INVERTED_SKY_BLOCK)
+            .add(ModBlocks.TROPHY);
 
         getOrCreateTagBuilder(BlockTags.WITHER_IMMUNE).add(ModBlocks.GRAVE);
         getOrCreateTagBuilder(BlockTags.DRAGON_IMMUNE).add(ModBlocks.GRAVE);

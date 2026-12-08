@@ -35,10 +35,10 @@
 | Dev Null | Этап 3 | Done | Done | Done | Done |
 | Cursor | Этап 3 | Not Started | — | — | — |
 | Golden Egg | Этап 3 | Not Started | — | — | — |
-| Building Guide | Этап 4 | Not Started | — | — | — |
-| Canvas / Paint system | Этап 4 | Not Started | — | — | — |
-| Sky Blocks | Этап 4 | Not Started | — | — | — |
-| Trophy | Этап 4 | Not Started | — | — | — |
+| Building Guide | Этап 4 | Done | Done | `GuideShapeTest` + `Stage4GameTests` | `GuideVboManager` (`VertexBuffer#close()`), `GuideConfigPayload`, 8 фигур |
+| Canvas / Paint system | Этап 4 | Done | Done | `PaintColorMathTest` + `Stage4GameTests` | FRAPI `CanvasBakedModel`, `RenderDataBlockEntity`, `PaintMixer` (324,000 droplets / `c:milk`) |
+| Sky Blocks | Этап 4 | Done | Done | `Stage4GameTests` | `RenderType.endPortal()` без Stencil Buffer, `POWERED` + `isActive` |
+| Trophy | Этап 4 | Done | Done | `Stage4GameTests` | 12 мобов (`TrophyData` + `copy_components`), кулдаун, try/catch BER + очистка кэша |
 | Sonic Glasses | Этап 5 | Not Started | — | — | — |
 | Height Map / Projector | Этап 5 | Not Started | — | — | — |
 | Item Cannon | Этап 5 | Not Started | — | — | — |
@@ -79,3 +79,11 @@
 - `test`: exit 0 (`19` JUnit 5 tests passed, `0` failures, `0` errors, `0` skipped).
 - `runGametest`: exit 0 (`18/18` Fabric GameTests passed in `2.048 s`: `2` Foundation + `6` `Stage1GameTests` + `5` `Stage2GameTests` + `5` `Stage3GameTests`).
 - `build`: exit 0 (`build/libs/openblocks-fabric-0.1.0-fabric.0.jar`, `380,552` bytes).
+
+## Stage 4 Verification (Complex Rendering & Painting System)
+
+- `runDatagen`: exit 0 (`256` generated JSON files under `src/main/generated/`, including Stage 4 blockstates, models, `Trophy` `copy_components` loot table, `mineable/pickaxe` tags, conditional recipes, `en_us`/`ru_ru`).
+- `compileJava compileClientJava`: exit 0 (`0` `net.minecraft.client` / `net.fabricmc.fabric.api.client` imports in `src/main/java/`).
+- `test`: exit 0 (`26` JUnit 5 tests passed: `XpUtilsTest`: `17`, `FanMathTest`: `2`, `GuideShapeTest`: `4`, `PaintColorMathTest`: `3`; `0` failures, `0` errors, `0` skipped).
+- `runGametest`: exit 0 (`23/23` Fabric GameTests passed in `1.908 s`: `2` Foundation + `6` `Stage1GameTests` + `5` `Stage2GameTests` + `5` `Stage3GameTests` + `5` `Stage4GameTests`).
+- `build`: exit 0 (`build/libs/openblocks-fabric-0.1.0-fabric.0.jar`, `519,131` bytes).

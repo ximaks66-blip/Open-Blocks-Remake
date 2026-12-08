@@ -59,6 +59,24 @@ public class ModRuLangProvider extends FabricLanguageProvider {
         builder.add("command.openblocks.inventory.list.header", "Бэкапы для %s (%s):");
         builder.add("command.openblocks.inventory.restore.failed", "Не удалось восстановить бэкап для %s.");
         builder.add("command.openblocks.inventory.restore.success", "Восстановлено %s стаков предметов для %s.");
+
+        // Stage 4
+        builder.add(ModBlocks.BUILDING_GUIDE, "Строительный гид");
+        builder.add(ModBlocks.ENHANCED_BUILDING_GUIDE, "Улучшенный строительный гид");
+        builder.add(ModBlocks.CANVAS, "Холст");
+        builder.add(ModBlocks.PAINT_MIXER, "Смеситель краски");
+        builder.add(ModBlocks.SKY_BLOCK, "Небесный блок");
+        builder.add(ModBlocks.INVERTED_SKY_BLOCK, "Инвертированный небесный блок");
+        builder.add(ModBlocks.TROPHY, "Трофей");
+        builder.add("block.openblocks.trophy.named", "Трофей: %s");
+        builder.add(ModItems.PAINT_CAN, "Банка краски");
+        builder.add(ModItems.PAINT_BRUSH, "Кисть");
+        builder.add(ModItems.SQUEEGEE, "Скребок");
+        builder.add("container.openblocks.paint_mixer", "Смеситель краски");
+        builder.add("button.openblocks.paint_mixer.mix", "Смешать краску");
+        builder.add("tooltip.openblocks.paint_can", "Цвет %s · Краска %s");
+        builder.add("tooltip.openblocks.paint_brush", "Цвет %s · Заряды %s");
+        builder.add("message.openblocks.guide.status", "%s · X %s Y %s Z %s");
     }
 
     private static String formatColorRu(DyeColor color) {

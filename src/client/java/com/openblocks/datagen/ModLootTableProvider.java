@@ -52,5 +52,29 @@ public class ModLootTableProvider extends FabricBlockLootTableProvider {
         dropSelf(ModBlocks.XP_SHOWER);
 
         add(ModBlocks.GRAVE, LootTable.lootTable());
+
+        dropSelf(ModBlocks.BUILDING_GUIDE);
+        dropSelf(ModBlocks.ENHANCED_BUILDING_GUIDE);
+        dropSelf(ModBlocks.CANVAS);
+        dropSelf(ModBlocks.PAINT_MIXER);
+        dropSelf(ModBlocks.SKY_BLOCK);
+        dropSelf(ModBlocks.INVERTED_SKY_BLOCK);
+        add(
+            ModBlocks.TROPHY,
+            LootTable.lootTable().withPool(
+                applyExplosionCondition(
+                    ModBlocks.TROPHY,
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(
+                            LootItem.lootTableItem(ModBlocks.TROPHY)
+                                .apply(
+                                    CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                        .include(ModDataComponents.TROPHY_DATA)
+                                )
+                        )
+                )
+            )
+        );
     }
 }

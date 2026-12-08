@@ -3,6 +3,7 @@ package com.openblocks.core.registry;
 import com.openblocks.OpenBlocks;
 import com.openblocks.feature.devnull.DevNullMenu;
 import com.openblocks.feature.luggage.LuggageMenu;
+import com.openblocks.feature.paint.PaintMixerMenu;
 import com.openblocks.feature.vacuum.VacuumHopperMenu;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.minecraft.core.BlockPos;
@@ -31,6 +32,12 @@ public final class ModMenus {
         BuiltInRegistries.MENU,
         OpenBlocks.id("dev_null"),
         new ExtendedScreenHandlerType<>(DevNullMenu::new, ByteBufCodecs.VAR_INT)
+    );
+
+    public static final MenuType<PaintMixerMenu> PAINT_MIXER = Registry.register(
+        BuiltInRegistries.MENU,
+        OpenBlocks.id("paint_mixer"),
+        new ExtendedScreenHandlerType<>(PaintMixerMenu::new, BlockPos.STREAM_CODEC)
     );
 
     private ModMenus() {}

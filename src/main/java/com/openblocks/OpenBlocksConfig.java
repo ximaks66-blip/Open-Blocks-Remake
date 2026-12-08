@@ -155,6 +155,7 @@ public final class OpenBlocksConfig {
         // Stage 4 & 5: Rendering, Building, Paint & Gadgets
         flags.put("building_guide", true);
         flags.put("canvas", true);
+        flags.put("paint_mixer", true);
         flags.put("sky_blocks", true);
         flags.put("trophy", true);
         flags.put("sonic_glasses", true);

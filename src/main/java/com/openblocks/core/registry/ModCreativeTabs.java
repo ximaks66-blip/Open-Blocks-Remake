@@ -2,6 +2,7 @@ package com.openblocks.core.registry;
 
 import com.openblocks.OpenBlocks;
 import com.openblocks.OpenBlocksConfig;
+import com.openblocks.feature.trophy.TrophyBlockItem;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -74,6 +75,28 @@ public final class ModCreativeTabs {
                 }
                 if (OpenBlocksConfig.isFeatureEnabled("dev_null")) {
                     output.accept(ModItems.DEV_NULL);
+                }
+                if (OpenBlocksConfig.isFeatureEnabled("building_guide")) {
+                    output.accept(ModItems.BUILDING_GUIDE);
+                    output.accept(ModItems.ENHANCED_BUILDING_GUIDE);
+                }
+                if (OpenBlocksConfig.isFeatureEnabled("canvas")) {
+                    output.accept(ModItems.CANVAS);
+                    output.accept(ModItems.PAINT_CAN);
+                    output.accept(ModItems.PAINT_BRUSH);
+                    output.accept(ModItems.SQUEEGEE);
+                }
+                if (OpenBlocksConfig.isFeatureEnabled("paint_mixer")) {
+                    output.accept(ModItems.PAINT_MIXER);
+                }
+                if (OpenBlocksConfig.isFeatureEnabled("sky_blocks")) {
+                    output.accept(ModItems.SKY_BLOCK);
+                    output.accept(ModItems.INVERTED_SKY_BLOCK);
+                }
+                if (OpenBlocksConfig.isFeatureEnabled("trophy")) {
+                    for (var entityId : TrophyBlockItem.CLASSIC_TROPHIES) {
+                        output.accept(TrophyBlockItem.createStack(entityId));
+                    }
                 }
             })
             .build()

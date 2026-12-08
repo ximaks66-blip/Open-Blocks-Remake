@@ -7,6 +7,7 @@ import com.openblocks.core.registry.ModBlocks;
 import com.openblocks.core.registry.ModItems;
 import com.openblocks.feature.beartrap.BearTrapBlock;
 import com.openblocks.feature.elevator.ElevatorBlock;
+import com.openblocks.feature.skyblock.SkyBlock;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider;
 import net.minecraft.core.Direction;
@@ -138,6 +139,63 @@ public class ModModelProvider extends FabricModelProvider {
             ).with(BlockModelGenerators.createHorizontalFacingDispatch())
         );
         generators.delegateItemModel(ModBlocks.GRAVE, graveModel);
+
+        // === Stage 4 ===
+        ResourceLocation guideModel = ModelTemplates.CUBE_ALL.create(
+            ModBlocks.BUILDING_GUIDE,
+            TextureMapping.cube(OpenBlocks.id("block/guide")),
+            generators.modelOutput
+        );
+        generators.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(ModBlocks.BUILDING_GUIDE, guideModel));
+        generators.delegateItemModel(ModBlocks.BUILDING_GUIDE, guideModel);
+
+        ResourceLocation enhancedGuideModel = ModelTemplates.CUBE_ALL.create(
+            ModBlocks.ENHANCED_BUILDING_GUIDE,
+            TextureMapping.cube(OpenBlocks.id("block/guide_new")),
+            generators.modelOutput
+        );
+        generators.blockStateOutput.accept(
+            BlockModelGenerators.createSimpleBlock(ModBlocks.ENHANCED_BUILDING_GUIDE, enhancedGuideModel)
+        );
+        generators.delegateItemModel(ModBlocks.ENHANCED_BUILDING_GUIDE, enhancedGuideModel);
+
+        generators.createTrivialCube(ModBlocks.CANVAS);
+
+        TextureMapping paintMixerTextures = new TextureMapping()
+            .put(TextureSlot.BOTTOM, OpenBlocks.id("block/paint_can_bottom"))
+            .put(TextureSlot.SIDE, OpenBlocks.id("block/paint_mixer"))
+            .put(TextureSlot.TOP, OpenBlocks.id("block/paint_can_top"));
+        ResourceLocation paintMixerModel = ModelTemplates.CUBE_BOTTOM_TOP.create(
+            ModBlocks.PAINT_MIXER,
+            paintMixerTextures,
+            generators.modelOutput
+        );
+        generators.blockStateOutput.accept(
+            MultiVariantGenerator.multiVariant(
+                ModBlocks.PAINT_MIXER,
+                Variant.variant().with(VariantProperties.MODEL, paintMixerModel)
+            ).with(BlockModelGenerators.createHorizontalFacingDispatch())
+        );
+        generators.delegateItemModel(ModBlocks.PAINT_MIXER, paintMixerModel);
+
+        ResourceLocation skyInactiveModel = OpenBlocks.id("block/sky_inactive");
+        ModelTemplates.CUBE_ALL.create(
+            skyInactiveModel,
+            TextureMapping.cube(skyInactiveModel),
+            generators.modelOutput
+        );
+        registerSkyBlockState(generators, ModBlocks.SKY_BLOCK, skyInactiveModel);
+        registerSkyBlockState(generators, ModBlocks.INVERTED_SKY_BLOCK, skyInactiveModel);
+
+        ResourceLocation trophyModel = OpenBlocks.id("block/trophy");
+        generators.modelOutput.accept(trophyModel, ModModelProvider::createTrophyModel);
+        generators.blockStateOutput.accept(
+            MultiVariantGenerator.multiVariant(
+                ModBlocks.TROPHY,
+                Variant.variant().with(VariantProperties.MODEL, trophyModel)
+            ).with(BlockModelGenerators.createHorizontalFacingDispatch())
+        );
+        generators.delegateItemModel(ModBlocks.TROPHY, trophyModel);
     }
 
     @Override
@@ -154,6 +212,18 @@ public class ModModelProvider extends FabricModelProvider {
         generators.generateFlatItem(ModItems.LUGGAGE, ModelTemplates.FLAT_ITEM);
         generators.generateFlatItem(ModItems.SLEEPING_BAG, ModelTemplates.FLAT_ITEM);
         generators.generateFlatItem(ModItems.DEV_NULL, ModelTemplates.FLAT_ITEM);
+
+        ModelTemplates.TWO_LAYERED_ITEM.create(
+            ModelLocationUtils.getModelLocation(ModItems.PAINT_CAN),
+            TextureMapping.layered(OpenBlocks.id("block/paint_can_front"), OpenBlocks.id("block/paint_can_side")),
+            generators.output
+        );
+        ModelTemplates.TWO_LAYERED_ITEM.create(
+            ModelLocationUtils.getModelLocation(ModItems.PAINT_BRUSH),
+            TextureMapping.layered(OpenBlocks.id("item/paintbrush_handle"), OpenBlocks.id("item/paintbrush_paint")),
+            generators.output
+        );
+        generators.generateFlatItem(ModItems.SQUEEGEE, ModelTemplates.FLAT_ITEM);
     }
 
     private static VariantProperties.Rotation rotationFor(Direction dir) {
@@ -236,6 +306,40 @@ public class ModModelProvider extends FabricModelProvider {
         elements.add(createBoxElement(1.6, 0.0, 1.6, 14.4, 1.5, 14.4, "#trap", false, -1));
         elements.add(createBoxElement(4.5, 1.5, 2.0, 7.5, 6.4, 14.0, "#trap", false, -1));
         elements.add(createBoxElement(8.5, 1.5, 2.0, 11.5, 6.4, 14.0, "#trap", false, -1));
+        root.add("elements", elements);
+        return root;
+    }
+
+    private static void registerSkyBlockState(
+        BlockModelGenerators generators,
+        SkyBlock block,
+        ResourceLocation modelId
+    ) {
+        generators.blockStateOutput.accept(
+            MultiVariantGenerator.multiVariant(
+                block,
+                Variant.variant().with(VariantProperties.MODEL, modelId)
+            ).with(
+                PropertyDispatch.property(SkyBlock.POWERED)
+                    .select(Boolean.FALSE, Variant.variant().with(VariantProperties.MODEL, modelId))
+                    .select(Boolean.TRUE, Variant.variant().with(VariantProperties.MODEL, modelId))
+            )
+        );
+        generators.delegateItemModel(block, modelId);
+    }
+
+    private static JsonObject createTrophyModel() {
+        JsonObject root = new JsonObject();
+        root.addProperty("parent", "minecraft:block/block");
+
+        JsonObject textures = new JsonObject();
+        textures.addProperty("all", "openblocks:block/trophy");
+        textures.addProperty("particle", "#all");
+        root.add("textures", textures);
+
+        JsonArray elements = new JsonArray();
+        elements.add(createBoxElement(2, 0, 2, 14, 3, 14, "#all", false, -1));
+        elements.add(createBoxElement(4, 3, 4, 12, 5, 12, "#all", false, -1));
         root.add("elements", elements);
         return root;
     }

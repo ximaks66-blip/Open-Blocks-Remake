@@ -2,6 +2,8 @@ package com.openblocks.core.network;
 
 import com.openblocks.feature.elevator.ElevatorTeleportPayload;
 import com.openblocks.feature.glider.GliderSyncPayload;
+import com.openblocks.feature.guide.GuideConfigPayload;
+import com.openblocks.feature.paint.PaintMixerMixPayload;
 import com.openblocks.feature.vacuum.VacuumHopperSidePayload;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -20,5 +22,11 @@ public final class ModNetworking {
         ServerPlayNetworking.registerGlobalReceiver(VacuumHopperSidePayload.TYPE, VacuumHopperSidePayload::handleOnServer);
 
         PayloadTypeRegistry.playS2C().register(GliderSyncPayload.TYPE, GliderSyncPayload.STREAM_CODEC);
+
+        PayloadTypeRegistry.playC2S().register(GuideConfigPayload.TYPE, GuideConfigPayload.STREAM_CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(GuideConfigPayload.TYPE, GuideConfigPayload::handleOnServer);
+
+        PayloadTypeRegistry.playC2S().register(PaintMixerMixPayload.TYPE, PaintMixerMixPayload.STREAM_CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(PaintMixerMixPayload.TYPE, PaintMixerMixPayload::handleOnServer);
     }
 }

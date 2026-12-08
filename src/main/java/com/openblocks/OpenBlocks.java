@@ -50,7 +50,7 @@ public class OpenBlocks implements ModInitializer {
         SleepingBagEvents.init();
         GraveCommands.init();
 
-        LOGGER.info("OpenBlocks Modern (Fabric) Stage 3 initialized");
+        LOGGER.info("OpenBlocks Modern (Fabric) Stage 4 initialized");
     }
 
     /**

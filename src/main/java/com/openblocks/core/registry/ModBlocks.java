@@ -5,8 +5,13 @@ import com.openblocks.feature.beartrap.BearTrapBlock;
 import com.openblocks.feature.elevator.ElevatorBlock;
 import com.openblocks.feature.fan.FanBlock;
 import com.openblocks.feature.grave.GraveBlock;
+import com.openblocks.feature.guide.GuideBlock;
+import com.openblocks.feature.paint.CanvasBlock;
+import com.openblocks.feature.paint.PaintMixerBlock;
+import com.openblocks.feature.skyblock.SkyBlock;
 import com.openblocks.feature.sponge.SpongeBlock;
 import com.openblocks.feature.tank.TankBlock;
+import com.openblocks.feature.trophy.TrophyBlock;
 import com.openblocks.feature.vacuum.VacuumHopperBlock;
 import com.openblocks.feature.xp.XpDrainBlock;
 import com.openblocks.feature.xp.XpShowerBlock;
@@ -38,6 +43,14 @@ public final class ModBlocks {
 
     public static final GraveBlock GRAVE;
 
+    public static final GuideBlock BUILDING_GUIDE;
+    public static final GuideBlock ENHANCED_BUILDING_GUIDE;
+    public static final CanvasBlock CANVAS;
+    public static final PaintMixerBlock PAINT_MIXER;
+    public static final SkyBlock SKY_BLOCK;
+    public static final SkyBlock INVERTED_SKY_BLOCK;
+    public static final TrophyBlock TROPHY;
+
     static {
         EnumMap<DyeColor, ElevatorBlock> elevators = new EnumMap<>(DyeColor.class);
         for (DyeColor color : DyeColor.values()) {
@@ -59,6 +72,14 @@ public final class ModBlocks {
         XP_SHOWER = register("xp_shower", new XpShowerBlock());
 
         GRAVE = register("grave", new GraveBlock());
+
+        BUILDING_GUIDE = register("building_guide", new GuideBlock(false));
+        ENHANCED_BUILDING_GUIDE = register("enhanced_building_guide", new GuideBlock(true));
+        CANVAS = register("canvas", new CanvasBlock());
+        PAINT_MIXER = register("paint_mixer", new PaintMixerBlock());
+        SKY_BLOCK = register("sky_block", new SkyBlock(false));
+        INVERTED_SKY_BLOCK = register("inverted_sky_block", new SkyBlock(true));
+        TROPHY = register("trophy", new TrophyBlock());
     }
 
     private ModBlocks() {}

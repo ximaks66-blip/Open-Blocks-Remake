@@ -90,6 +90,59 @@ public final class ModCreativeTabs {
                         output.accept(TrophyBlockItem.createStack(id));
                     }
                 }
+                if (Config.isFeatureEnabled("xp_bottler")) {
+                    output.accept(ModItems.XP_BOTTLER.get());
+                }
+                if (Config.isFeatureEnabled("auto_anvil")) {
+                    output.accept(ModItems.AUTO_ANVIL.get());
+                }
+                if (Config.isFeatureEnabled("auto_enchantment_table")) {
+                    output.accept(ModItems.AUTO_ENCHANTMENT_TABLE.get());
+                }
+                if (Config.isFeatureEnabled("sprinkler")) {
+                    output.accept(ModItems.SPRINKLER.get());
+                }
+                if (Config.isFeatureEnabled("block_breaker")) {
+                    output.accept(ModItems.BLOCK_BREAKER.get());
+                }
+                if (Config.isFeatureEnabled("block_placer")) {
+                    output.accept(ModItems.BLOCK_PLACER.get());
+                }
+                if (Config.isFeatureEnabled("item_cannon")) {
+                    output.accept(ModItems.ITEM_CANNON.get());
+                    output.accept(ModItems.POINTER.get());
+                }
+                if (Config.isFeatureEnabled("big_button")) {
+                    output.accept(ModItems.BIG_BUTTON.get());
+                }
+                if (Config.isFeatureEnabled("target")) {
+                    output.accept(ModItems.TARGET.get());
+                }
+                if (Config.isFeatureEnabled("path")) {
+                    output.accept(ModItems.PATH.get());
+                }
+                if (Config.isFeatureEnabled("rope_ladder")) {
+                    output.accept(ModItems.ROPE_LADDER.get());
+                }
+                if (Config.isFeatureEnabled("slimalizer")) {
+                    output.accept(ModItems.SLIMALIZER.get());
+                }
+                if (Config.isFeatureEnabled("heal_block")) {
+                    output.accept(ModItems.HEAL_BLOCK.get());
+                }
+                if (Config.isFeatureEnabled("golden_egg")) {
+                    output.accept(ModItems.GOLDEN_EGG.get());
+                }
+                if (Config.isFeatureEnabled("cursor")) {
+                    output.accept(ModItems.CURSOR.get());
+                }
+                if (Config.isFeatureEnabled("sonic_glasses")) {
+                    output.accept(ModItems.SONIC_GLASSES.get());
+                }
+                if (Config.isFeatureEnabled("height_map")) {
+                    output.accept(ModItems.CARTOGRAPHER.get());
+                    output.accept(ModItems.PROJECTOR.get());
+                }
             })
             .build());
 

@@ -199,34 +199,28 @@
 
 ---
 
-## 2. Sound Inventory & Legal / CC-BY Review
+## 2. Sound Inventory & Legal / CC-BY Resolution (Stage 5 Closed)
 
-`sounds.json` contains **21 sound events** referencing **28 `.ogg` files** under `assets/openblocks/sounds/`.
-No inline license headers or attribution comments exist inside `sounds.json` or the source tree for individual `.ogg` assets (the repository ships only the root MIT `LICENSE`). Because OpenBlocks historically sourced several sound effects from third-party libraries (e.g., Freesound / public-domain / CC-BY recordings), **every `.ogg` asset below MUST undergo provenance verification or clean-room replacement before release**.
+`sounds.json` in the 1.12.2 reference contained **21 sound events** referencing **28 `.ogg` files** under `assets/openblocks/sounds/` with no inline license headers or attribution metadata. To guarantee clean-room legal safety with zero unverified third-party recordings and zero missing-sound log warnings:
 
-| Sound Event (`sounds.json`) | `.ogg` File(s) | Legal / Provenance Status |
+- **Resolution:** None of the 28 legacy `.ogg` files are shipped in `src/main/resources/assets/openblocks/sounds/`. All gameplay sound effects are mapped cleanly to native vanilla Minecraft `SoundEvents` in code (and `ModSounds` / `sounds.json` contains no unverified `.ogg` references).
+
+| Sound Event (`sounds.json`) | Legacy `.ogg` File(s) | Clean-Room 1.21.1 Resolution |
 | --- | --- | --- |
-| `elevator.activate` | `teleport.ogg` | **Needs Legal / CC-BY Check** |
-| `cannon.activate` | `cannon.ogg` | **Needs Legal / CC-BY Check** |
-| `radio.activate` | `radio.ogg` | **Needs Legal / CC-BY Check** |
-| `bottler.signal` | `fill.ogg` | **Needs Legal / CC-BY Check** |
-| `crayon.place` | `draw1.ogg`, `draw2.ogg`, `draw3.ogg`, `draw4.ogg` | **Needs Legal / CC-BY Check** |
-| `target.open` | `open.ogg` | **Needs Legal / CC-BY Check** |
-| `target.close` | `close.ogg` | **Needs Legal / CC-BY Check** |
-| `beartrap.open` | `beartrapopen.ogg` | **Needs Legal / CC-BY Check** |
-| `beartrap.close` | `beartrapclose.ogg`, `beartrapcloseb.ogg` | **Needs Legal / CC-BY Check** |
-| `luggage.eat.item` | `chomp.ogg` | **Needs Legal / CC-BY Check** |
-| `luggage.eat.food` | `slowpokenom.ogg` | **Needs Legal / CC-BY Check** |
-| `luggage.walk` | `feet.ogg` | **Needs Legal / CC-BY Check** |
-| `slimalyzer.signal` | `beep.ogg` | **Needs Legal / CC-BY Check** |
-| `pedometer.use` | `beep.ogg` | **Needs Legal / CC-BY Check** |
-| `squeegee.use` | `wipe.ogg` | **Needs Legal / CC-BY Check** |
-| `best.feature.ever.fart` | `fart1.ogg`, `fart2.ogg`, `fart3.ogg`, `fart4.ogg` | **Needs Legal / CC-BY Check** |
-| `annoying.mosquito` | `mosquito.ogg` | **Needs Legal / CC-BY Check** |
-| `annoying.alarmclock` | `alarmclock.ogg` | **Needs Legal / CC-BY Check** |
-| `annoying.vibrate` | `vibrate.ogg` | **Needs Legal / CC-BY Check** |
-| `unused.mortar` | `mortar.ogg` | **Needs Legal / CC-BY Check** (likely unused) |
-| `grave.rob` | `bwv565.ogg` | **Needs Legal / CC-BY Check** (Bach Toccata & Fugue recording — verify performer/recording license) |
+| `elevator.activate` | `teleport.ogg` | Replaced with vanilla `SoundEvents.ENDERMAN_TELEPORT` |
+| `cannon.activate` | `cannon.ogg` | Replaced with vanilla `SoundEvents.GENERIC_EXPLODE` / `FIREWORK_ROCKET_LAUNCH` |
+| `radio.activate` | `radio.ogg` | Replaced with vanilla `SoundEvents.NOTE_BLOCK_CHIME` (unused feature deferred) |
+| `bottler.signal` | `fill.ogg` | Replaced with vanilla `SoundEvents.BOTTLE_FILL` |
+| `crayon.place` | `draw1.ogg`..`draw4.ogg` | Replaced with vanilla `SoundEvents.BRUSH_GENERIC` |
+| `target.open` / `target.close` | `open.ogg`, `close.ogg` | Replaced with vanilla `SoundEvents.IRON_TRAPDOOR_OPEN` / `CLOSE` |
+| `beartrap.open` / `beartrap.close` | `beartrapopen.ogg`, `beartrapclose.ogg`, `beartrapcloseb.ogg` | Replaced with vanilla `SoundEvents.IRON_TRAPDOOR_OPEN` / `ANVIL_LAND` |
+| `luggage.eat.item` / `eat.food` / `walk` | `chomp.ogg`, `slowpokenom.ogg`, `feet.ogg` | Replaced with vanilla `SoundEvents.GENERIC_EAT` / `CHEST_OPEN` |
+| `slimalyzer.signal` / `pedometer.use` | `beep.ogg` | Replaced with vanilla `SoundEvents.NOTE_BLOCK_PLING` / `SLIME_SQUISH` |
+| `squeegee.use` | `wipe.ogg` | Replaced with vanilla `SoundEvents.BUCKET_EMPTY` |
+| `best.feature.ever.fart` | `fart1.ogg`..`fart4.ogg` | Not ported (omitted) |
+| `annoying.mosquito` / `alarmclock` / `vibrate` | `mosquito.ogg`, `alarmclock.ogg`, `vibrate.ogg` | Not ported (omitted) |
+| `unused.mortar` | `mortar.ogg` | Unused (omitted) |
+| `grave.rob` | `bwv565.ogg` | Replaced with vanilla `SoundEvents.SOUL_ESCAPE` / `BELL_USE` |
 
 ---
 

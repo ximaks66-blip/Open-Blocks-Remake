@@ -59,7 +59,8 @@ public record GuideConfigPayload(
                 || !(context.player() instanceof ServerPlayer player)) {
                 return;
             }
-            if (player.distanceToSqr(Vec3.atCenterOf(payload.pos())) > 64.0) {
+            if (player.distanceToSqr(Vec3.atCenterOf(payload.pos())) > 64.0
+                || !player.serverLevel().isLoaded(payload.pos())) {
                 return;
             }
             if (player.serverLevel().getBlockEntity(payload.pos()) instanceof GuideBlockEntity guide) {

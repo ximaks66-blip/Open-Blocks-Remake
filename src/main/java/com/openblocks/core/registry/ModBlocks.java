@@ -15,6 +15,20 @@ import com.openblocks.feature.tank.TankBlock;
 import com.openblocks.feature.vacuum.VacuumHopperBlock;
 import com.openblocks.feature.xp.XpDrainBlock;
 import com.openblocks.feature.xp.XpShowerBlock;
+import com.openblocks.feature.xp.AutoAnvilBlock;
+import com.openblocks.feature.xp.AutoEnchantmentTableBlock;
+import com.openblocks.feature.xp.XpBottlerBlock;
+import com.openblocks.feature.utility.BigButtonBlock;
+import com.openblocks.feature.utility.BlockBreakerBlock;
+import com.openblocks.feature.utility.BlockPlacerBlock;
+import com.openblocks.feature.utility.HealBlock;
+import com.openblocks.feature.utility.ItemCannonBlock;
+import com.openblocks.feature.utility.PathBlock;
+import com.openblocks.feature.utility.RopeLadderBlock;
+import com.openblocks.feature.utility.SlimalizerBlock;
+import com.openblocks.feature.utility.SprinklerBlock;
+import com.openblocks.feature.utility.TargetBlock;
+import com.openblocks.feature.gadgets.ProjectorBlock;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
@@ -68,6 +82,22 @@ public final class ModBlocks {
     public static final DeferredBlock<SkyBlock> SKY_BLOCK = BLOCKS.register("sky_block", () -> new SkyBlock(false));
     public static final DeferredBlock<SkyBlock> INVERTED_SKY_BLOCK = BLOCKS.register("inverted_sky_block", () -> new SkyBlock(true));
     public static final DeferredBlock<TrophyBlock> TROPHY = BLOCKS.register("trophy", TrophyBlock::new);
+
+    public static final DeferredBlock<XpBottlerBlock> XP_BOTTLER = BLOCKS.register("xp_bottler", XpBottlerBlock::new);
+    public static final DeferredBlock<AutoAnvilBlock> AUTO_ANVIL = BLOCKS.register("auto_anvil", AutoAnvilBlock::new);
+    public static final DeferredBlock<AutoEnchantmentTableBlock> AUTO_ENCHANTMENT_TABLE =
+            BLOCKS.register("auto_enchantment_table", AutoEnchantmentTableBlock::new);
+    public static final DeferredBlock<SprinklerBlock> SPRINKLER = BLOCKS.register("sprinkler", SprinklerBlock::new);
+    public static final DeferredBlock<BlockBreakerBlock> BLOCK_BREAKER = BLOCKS.register("block_breaker", BlockBreakerBlock::new);
+    public static final DeferredBlock<BlockPlacerBlock> BLOCK_PLACER = BLOCKS.register("block_placer", BlockPlacerBlock::new);
+    public static final DeferredBlock<ItemCannonBlock> ITEM_CANNON = BLOCKS.register("item_cannon", ItemCannonBlock::new);
+    public static final DeferredBlock<BigButtonBlock> BIG_BUTTON = BLOCKS.register("big_button", BigButtonBlock::new);
+    public static final DeferredBlock<TargetBlock> TARGET = BLOCKS.register("target", TargetBlock::new);
+    public static final DeferredBlock<PathBlock> PATH = BLOCKS.register("path", PathBlock::new);
+    public static final DeferredBlock<RopeLadderBlock> ROPE_LADDER = BLOCKS.register("rope_ladder", RopeLadderBlock::new);
+    public static final DeferredBlock<SlimalizerBlock> SLIMALIZER = BLOCKS.register("slimalizer", SlimalizerBlock::new);
+    public static final DeferredBlock<HealBlock> HEAL_BLOCK = BLOCKS.register("heal_block", HealBlock::new);
+    public static final DeferredBlock<ProjectorBlock> PROJECTOR = BLOCKS.register("projector", ProjectorBlock::new);
 
     private ModBlocks() {}
 

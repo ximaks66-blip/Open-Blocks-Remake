@@ -83,6 +83,21 @@ public final class ModLootTableProvider {
                             .include(ModDataComponents.TROPHY_DATA.get())
                     )))
             ));
+
+            dropSelf(ModBlocks.XP_BOTTLER.get());
+            dropSelf(ModBlocks.AUTO_ANVIL.get());
+            dropSelf(ModBlocks.AUTO_ENCHANTMENT_TABLE.get());
+            dropSelf(ModBlocks.SPRINKLER.get());
+            dropSelf(ModBlocks.BLOCK_BREAKER.get());
+            dropSelf(ModBlocks.BLOCK_PLACER.get());
+            dropSelf(ModBlocks.ITEM_CANNON.get());
+            dropSelf(ModBlocks.BIG_BUTTON.get());
+            dropSelf(ModBlocks.TARGET.get());
+            dropSelf(ModBlocks.PATH.get());
+            dropSelf(ModBlocks.ROPE_LADDER.get());
+            dropSelf(ModBlocks.SLIMALIZER.get());
+            add(ModBlocks.HEAL_BLOCK.get(), LootTable.lootTable());
+            dropSelf(ModBlocks.PROJECTOR.get());
         }
 
         @Override

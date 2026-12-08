@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "openblocks:feature_enabled",
+      "feature": "rope_ladder"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "l": {
+      "item": "minecraft:ladder"
+    },
+    "s": {
+      "item": "minecraft:string"
+    },
+    "t": {
+      "tag": "c:rods/wooden"
+    }
+  },
+  "pattern": [
+    "s s",
+    "tlt",
+    "s s"
+  ],
+  "result": {
+    "count": 4,
+    "id": "openblocks:rope_ladder"
+  }
+}

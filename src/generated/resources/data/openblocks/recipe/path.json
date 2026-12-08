@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "openblocks:feature_enabled",
+      "feature": "path"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "c": {
+      "tag": "c:cobblestones"
+    },
+    "s": {
+      "item": "minecraft:stone"
+    }
+  },
+  "pattern": [
+    "scs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "openblocks:path"
+  }
+}

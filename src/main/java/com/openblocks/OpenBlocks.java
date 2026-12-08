@@ -1,6 +1,7 @@
 package com.openblocks;
 
 import com.mojang.logging.LogUtils;
+import com.openblocks.compat.CompatBootstrap;
 import com.openblocks.core.network.ModNetworking;
 import com.openblocks.core.registry.ModAttachments;
 import com.openblocks.core.registry.ModBlockEntities;
@@ -20,6 +21,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import org.slf4j.Logger;
 
@@ -47,6 +49,7 @@ public final class OpenBlocks {
         modEventBus.addListener(ModCapabilities::register);
         modEventBus.addListener(ModNetworking::register);
         modEventBus.addListener(DataGenerators::gatherData);
+        modEventBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(CompatBootstrap::init));
 
         LOGGER.info("OpenBlocks Modern foundation initialized.");
     }

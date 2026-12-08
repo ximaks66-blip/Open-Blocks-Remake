@@ -12,6 +12,11 @@ import com.openblocks.feature.paint.PaintCanItem;
 import com.openblocks.feature.paint.SqueegeeItem;
 import com.openblocks.feature.trophy.TrophyBlockItem;
 import com.openblocks.feature.tank.TankBlockItem;
+import com.openblocks.feature.utility.PointerItem;
+import com.openblocks.feature.gadgets.CartographerItem;
+import com.openblocks.feature.gadgets.CursorItem;
+import com.openblocks.feature.gadgets.GoldenEggItem;
+import com.openblocks.feature.gadgets.SonicGlassesItem;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
@@ -80,6 +85,35 @@ public final class ModItems {
     );
     public static final DeferredItem<SqueegeeItem> SQUEEGEE = ITEMS.registerItem(
         "squeegee", SqueegeeItem::new, new Item.Properties().stacksTo(1)
+    );
+    public static final DeferredItem<BlockItem> XP_BOTTLER = ITEMS.registerSimpleBlockItem(ModBlocks.XP_BOTTLER);
+    public static final DeferredItem<BlockItem> AUTO_ANVIL = ITEMS.registerSimpleBlockItem(ModBlocks.AUTO_ANVIL);
+    public static final DeferredItem<BlockItem> AUTO_ENCHANTMENT_TABLE = ITEMS.registerSimpleBlockItem(ModBlocks.AUTO_ENCHANTMENT_TABLE);
+    public static final DeferredItem<BlockItem> SPRINKLER = ITEMS.registerSimpleBlockItem(ModBlocks.SPRINKLER);
+    public static final DeferredItem<BlockItem> BLOCK_BREAKER = ITEMS.registerSimpleBlockItem(ModBlocks.BLOCK_BREAKER);
+    public static final DeferredItem<BlockItem> BLOCK_PLACER = ITEMS.registerSimpleBlockItem(ModBlocks.BLOCK_PLACER);
+    public static final DeferredItem<BlockItem> ITEM_CANNON = ITEMS.registerSimpleBlockItem(ModBlocks.ITEM_CANNON);
+    public static final DeferredItem<BlockItem> BIG_BUTTON = ITEMS.registerSimpleBlockItem(ModBlocks.BIG_BUTTON);
+    public static final DeferredItem<BlockItem> TARGET = ITEMS.registerSimpleBlockItem(ModBlocks.TARGET);
+    public static final DeferredItem<BlockItem> PATH = ITEMS.registerSimpleBlockItem(ModBlocks.PATH);
+    public static final DeferredItem<BlockItem> ROPE_LADDER = ITEMS.registerSimpleBlockItem(ModBlocks.ROPE_LADDER);
+    public static final DeferredItem<BlockItem> SLIMALIZER = ITEMS.registerSimpleBlockItem(ModBlocks.SLIMALIZER);
+    public static final DeferredItem<BlockItem> HEAL_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.HEAL_BLOCK);
+    public static final DeferredItem<BlockItem> PROJECTOR = ITEMS.registerSimpleBlockItem(ModBlocks.PROJECTOR);
+    public static final DeferredItem<PointerItem> POINTER = ITEMS.registerItem(
+        "pointer", PointerItem::new, new Item.Properties().stacksTo(1)
+    );
+    public static final DeferredItem<GoldenEggItem> GOLDEN_EGG = ITEMS.registerItem(
+        "golden_egg", GoldenEggItem::new, new Item.Properties().stacksTo(16)
+    );
+    public static final DeferredItem<CursorItem> CURSOR = ITEMS.registerItem(
+        "cursor", CursorItem::new, new Item.Properties().stacksTo(1)
+    );
+    public static final DeferredItem<SonicGlassesItem> SONIC_GLASSES = ITEMS.registerItem(
+        "sonic_glasses", SonicGlassesItem::new, new Item.Properties().stacksTo(1)
+    );
+    public static final DeferredItem<CartographerItem> CARTOGRAPHER = ITEMS.registerItem(
+        "cartographer", CartographerItem::new, new Item.Properties().stacksTo(1)
     );
     public static final DeferredItem<Item> GLIDER_WING = ITEMS.registerSimpleItem("glider_wing");
     public static final DeferredItem<HangGliderItem> HANG_GLIDER = ITEMS.registerItem(

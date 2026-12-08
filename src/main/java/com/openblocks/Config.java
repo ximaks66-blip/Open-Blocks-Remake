@@ -1,0 +1,137 @@
+package com.openblocks;
+
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/**
+ * Common configuration and feature-flag registry for OpenBlocks Modern.
+ *
+ * <p>Disabling a feature flag never unregisters blocks/items (protecting existing worlds),
+ * but suppresses recipes, creative tab visibility, and gameplay event handlers.
+ */
+public final class Config {
+    public static final ModConfigSpec COMMON_SPEC;
+
+    private static final Map<String, ModConfigSpec.BooleanValue> FEATURE_FLAGS;
+
+    // Stage 1: MVP
+    public static final ModConfigSpec.BooleanValue ENABLE_ELEVATOR;
+    public static final ModConfigSpec.BooleanValue ENABLE_SPONGE;
+    public static final ModConfigSpec.BooleanValue ENABLE_SPONGE_ON_A_STICK;
+    public static final ModConfigSpec.BooleanValue ENABLE_FAN;
+    public static final ModConfigSpec.BooleanValue ENABLE_BEAR_TRAP;
+    public static final ModConfigSpec.BooleanValue ENABLE_BIG_BUTTON;
+    public static final ModConfigSpec.BooleanValue ENABLE_TARGET;
+    public static final ModConfigSpec.BooleanValue ENABLE_PATH;
+    public static final ModConfigSpec.BooleanValue ENABLE_ROPE_LADDER;
+    public static final ModConfigSpec.BooleanValue ENABLE_VACUUM_HOPPER;
+
+    // Stage 2: Liquid XP & Storage
+    public static final ModConfigSpec.BooleanValue ENABLE_LIQUID_XP;
+    public static final ModConfigSpec.BooleanValue ENABLE_TANK;
+    public static final ModConfigSpec.BooleanValue ENABLE_XP_DRAIN;
+    public static final ModConfigSpec.BooleanValue ENABLE_XP_SHOWER;
+    public static final ModConfigSpec.BooleanValue ENABLE_XP_BOTTLER;
+    public static final ModConfigSpec.BooleanValue ENABLE_AUTO_ANVIL;
+    public static final ModConfigSpec.BooleanValue ENABLE_AUTO_ENCHANTMENT_TABLE;
+
+    // Stage 3: Complex Mechanics
+    public static final ModConfigSpec.BooleanValue ENABLE_GRAVE;
+    public static final ModConfigSpec.BooleanValue ENABLE_HANG_GLIDER;
+    public static final ModConfigSpec.BooleanValue ENABLE_LUGGAGE;
+    public static final ModConfigSpec.BooleanValue ENABLE_SLEEPING_BAG;
+    public static final ModConfigSpec.BooleanValue ENABLE_DEV_NULL;
+    public static final ModConfigSpec.BooleanValue ENABLE_CURSOR;
+    public static final ModConfigSpec.BooleanValue ENABLE_GOLDEN_EGG;
+
+    // Stage 4: Building, Paint & Misc
+    public static final ModConfigSpec.BooleanValue ENABLE_BUILDING_GUIDE;
+    public static final ModConfigSpec.BooleanValue ENABLE_CANVAS;
+    public static final ModConfigSpec.BooleanValue ENABLE_SKY_BLOCKS;
+    public static final ModConfigSpec.BooleanValue ENABLE_TROPHY;
+    public static final ModConfigSpec.BooleanValue ENABLE_SONIC_GLASSES;
+    public static final ModConfigSpec.BooleanValue ENABLE_HEIGHT_MAP;
+    public static final ModConfigSpec.BooleanValue ENABLE_ITEM_CANNON;
+    public static final ModConfigSpec.BooleanValue ENABLE_SPRINKLER;
+
+    static {
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+        Map<String, ModConfigSpec.BooleanValue> flags = new LinkedHashMap<>();
+
+        builder.comment("Feature flags for OpenBlocks Modern. Disabling a feature disables its recipes, creative tab entries, and behavior while keeping registry IDs intact.")
+            .push("features");
+
+        ENABLE_ELEVATOR = defineFlag(builder, flags, "elevator", "Enable Elevator blocks");
+        ENABLE_SPONGE = defineFlag(builder, flags, "sponge", "Enable Sponge block");
+        ENABLE_SPONGE_ON_A_STICK = defineFlag(builder, flags, "sponge_on_a_stick", "Enable Sponge on a Stick");
+        ENABLE_FAN = defineFlag(builder, flags, "fan", "Enable Fan block");
+        ENABLE_BEAR_TRAP = defineFlag(builder, flags, "bear_trap", "Enable Bear Trap block");
+        ENABLE_BIG_BUTTON = defineFlag(builder, flags, "big_button", "Enable Big Button block");
+        ENABLE_TARGET = defineFlag(builder, flags, "target", "Enable Target block");
+        ENABLE_PATH = defineFlag(builder, flags, "path", "Enable Path block");
+        ENABLE_ROPE_LADDER = defineFlag(builder, flags, "rope_ladder", "Enable Rope Ladder block");
+        ENABLE_VACUUM_HOPPER = defineFlag(builder, flags, "vacuum_hopper", "Enable Vacuum Hopper block");
+
+        ENABLE_LIQUID_XP = defineFlag(builder, flags, "liquid_xp", "Enable Liquid XP fluid and bucket");
+        ENABLE_TANK = defineFlag(builder, flags, "tank", "Enable Tank block");
+        ENABLE_XP_DRAIN = defineFlag(builder, flags, "xp_drain", "Enable XP Drain block");
+        ENABLE_XP_SHOWER = defineFlag(builder, flags, "xp_shower", "Enable XP Shower block");
+        ENABLE_XP_BOTTLER = defineFlag(builder, flags, "xp_bottler", "Enable XP Bottler block");
+        ENABLE_AUTO_ANVIL = defineFlag(builder, flags, "auto_anvil", "Enable Auto Anvil block");
+        ENABLE_AUTO_ENCHANTMENT_TABLE = defineFlag(builder, flags, "auto_enchantment_table", "Enable Auto Enchantment Table block");
+
+        ENABLE_GRAVE = defineFlag(builder, flags, "grave", "Enable Player Graves");
+        ENABLE_HANG_GLIDER = defineFlag(builder, flags, "hang_glider", "Enable Hang Glider");
+        ENABLE_LUGGAGE = defineFlag(builder, flags, "luggage", "Enable Luggage companion");
+        ENABLE_SLEEPING_BAG = defineFlag(builder, flags, "sleeping_bag", "Enable Sleeping Bag");
+        ENABLE_DEV_NULL = defineFlag(builder, flags, "dev_null", "Enable /dev/null item");
+        ENABLE_CURSOR = defineFlag(builder, flags, "cursor", "Enable Cursor item");
+        ENABLE_GOLDEN_EGG = defineFlag(builder, flags, "golden_egg", "Enable Golden Egg");
+
+        ENABLE_BUILDING_GUIDE = defineFlag(builder, flags, "building_guide", "Enable Building Guide blocks");
+        ENABLE_CANVAS = defineFlag(builder, flags, "canvas", "Enable Canvas and Paint system");
+        ENABLE_SKY_BLOCKS = defineFlag(builder, flags, "sky_blocks", "Enable Sky Blocks");
+        ENABLE_TROPHY = defineFlag(builder, flags, "trophy", "Enable Mob Trophies");
+        ENABLE_SONIC_GLASSES = defineFlag(builder, flags, "sonic_glasses", "Enable Sonic Glasses");
+        ENABLE_HEIGHT_MAP = defineFlag(builder, flags, "height_map", "Enable Height Map and Projector");
+        ENABLE_ITEM_CANNON = defineFlag(builder, flags, "item_cannon", "Enable Item Cannon");
+        ENABLE_SPRINKLER = defineFlag(builder, flags, "sprinkler", "Enable Sprinkler block");
+
+        builder.pop();
+
+        COMMON_SPEC = builder.build();
+        FEATURE_FLAGS = Collections.unmodifiableMap(flags);
+    }
+
+    private Config() {}
+
+    private static ModConfigSpec.BooleanValue defineFlag(
+        ModConfigSpec.Builder builder,
+        Map<String, ModConfigSpec.BooleanValue> flags,
+        String key,
+        String comment
+    ) {
+        ModConfigSpec.BooleanValue value = builder.comment(comment).define(key, true);
+        flags.put(key, value);
+        return value;
+    }
+
+    public static boolean isFeatureEnabled(String key) {
+        ModConfigSpec.BooleanValue flag = FEATURE_FLAGS.get(key);
+        if (flag == null) {
+            return false;
+        }
+        return COMMON_SPEC.isLoaded() ? flag.get() : flag.getDefault();
+    }
+
+    public static boolean hasFeature(String key) {
+        return FEATURE_FLAGS.containsKey(key);
+    }
+
+    public static Optional<ModConfigSpec.BooleanValue> getFeatureFlag(String key) {
+        return Optional.ofNullable(FEATURE_FLAGS.get(key));
+    }
+}

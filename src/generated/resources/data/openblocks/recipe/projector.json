@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "openblocks:feature_enabled",
+      "feature": "height_map"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "g": {
+      "item": "minecraft:glowstone_dust"
+    },
+    "i": {
+      "tag": "c:ingots/iron"
+    },
+    "r": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "pattern": [
+    "igi",
+    "iri",
+    "iii"
+  ],
+  "result": {
+    "count": 1,
+    "id": "openblocks:projector"
+  }
+}

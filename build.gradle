@@ -27,25 +27,21 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // Future integration Maven repositories (uncomment when implementing compat modules):
-    // Curios API (for Hang Glider / Sonic Glasses / Sleeping Bag slots)
-    // maven {
-    //     name = 'Illusive Soulworks (Curios)'
-    //     url = 'https://maven.theillusivec4.top/'
-    // }
-    // JEI (Just Enough Items)
-    // maven {
-    //     name = 'Jared Maven (JEI)'
-    //     url = 'https://maven.blamejared.com/'
-    // }
-    // Jade (WTHIT/HWYLA successor, hosted on Modrinth Maven)
-    // maven {
-    //     name = 'Modrinth'
-    //     url = 'https://api.modrinth.com/maven'
-    //     content {
-    //         includeGroup 'maven.modrinth'
-    //     }
-    // }
+    maven {
+        name = 'Illusive Soulworks (Curios)'
+        url = 'https://maven.theillusivec4.top/'
+    }
+    maven {
+        name = 'Jared Maven (JEI)'
+        url = 'https://maven.blamejared.com/'
+    }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
 }
 
 base {
@@ -139,10 +135,11 @@ dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
-    // Future optional mod integrations (compileOnly + localRuntime):
-    // compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
-    // compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
-    // localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    // Soft optional mod integrations (compileOnly — mod runs cleanly without them at runtime)
+    compileOnly "top.theillusivec4.curios:curios-neoforge:9.6.1+1.21.1"
+    compileOnly "mezz.jei:jei-1.21.1-common-api:19.76.1.484"
+    compileOnly "mezz.jei:jei-1.21.1-neoforge-api:19.76.1.484"
+    compileOnly "maven.modrinth:jade:15.11.0+neoforge"
 }
 
 tasks.named('test', Test).configure {

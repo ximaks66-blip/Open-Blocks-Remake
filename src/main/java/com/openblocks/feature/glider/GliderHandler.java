@@ -2,7 +2,9 @@ package com.openblocks.feature.glider;
 
 import com.openblocks.Config;
 import com.openblocks.OpenBlocks;
+import com.openblocks.compat.CompatBootstrap;
 import com.openblocks.core.registry.ModAttachments;
+import com.openblocks.core.registry.ModItems;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -46,7 +48,8 @@ public final class GliderHandler {
 
     public static boolean isHoldingGlider(Player player) {
         return player.getMainHandItem().getItem() instanceof HangGliderItem
-            || player.getOffhandItem().getItem() instanceof HangGliderItem;
+            || player.getOffhandItem().getItem() instanceof HangGliderItem
+            || CompatBootstrap.hasCuriosEquipped(player, ModItems.HANG_GLIDER.get());
     }
 
     @SubscribeEvent

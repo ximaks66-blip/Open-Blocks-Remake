@@ -1,6 +1,7 @@
 package com.openblocks.core.registry;
 
 import com.openblocks.OpenBlocks;
+import com.openblocks.feature.gadgets.MiniMeEntity;
 import com.openblocks.feature.luggage.LuggageEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -24,6 +25,15 @@ public final class ModEntities {
                 .sized(0.6F, 0.6F)
                 .clientTrackingRange(8)
                 .build("luggage")
+        );
+
+    public static final DeferredHolder<EntityType<?>, EntityType<MiniMeEntity>> MINI_ME =
+        ENTITIES.register(
+            "mini_me",
+            () -> EntityType.Builder.<MiniMeEntity>of(MiniMeEntity::new, MobCategory.CREATURE)
+                .sized(0.4F, 0.9F)
+                .clientTrackingRange(8)
+                .build("mini_me")
         );
 
     private ModEntities() {}

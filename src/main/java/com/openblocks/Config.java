@@ -56,6 +56,10 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue ENABLE_HEIGHT_MAP;
     public static final ModConfigSpec.BooleanValue ENABLE_ITEM_CANNON;
     public static final ModConfigSpec.BooleanValue ENABLE_SPRINKLER;
+    public static final ModConfigSpec.BooleanValue ENABLE_BLOCK_BREAKER;
+    public static final ModConfigSpec.BooleanValue ENABLE_BLOCK_PLACER;
+    public static final ModConfigSpec.BooleanValue ENABLE_SLIMALIZER;
+    public static final ModConfigSpec.BooleanValue ENABLE_HEAL_BLOCK;
 
     // Stage 1 Balance Settings
     public static final ModConfigSpec.IntValue ELEVATOR_MAX_SEARCH_DISTANCE;
@@ -101,6 +105,12 @@ public final class Config {
     public static final ModConfigSpec.IntValue PAINT_CAN_CAPACITY;
     public static final ModConfigSpec.IntValue TROPHY_COOLDOWN_TICKS;
 
+    // Stage 5 Balance Settings
+    public static final ModConfigSpec.IntValue XP_BOTTLER_MB_PER_BOTTLE;
+    public static final ModConfigSpec.IntValue SPRINKLER_INTERVAL_TICKS;
+    public static final ModConfigSpec.IntValue SPRINKLER_RADIUS;
+    public static final ModConfigSpec.IntValue CURSOR_MAX_DISTANCE;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         Map<String, ModConfigSpec.BooleanValue> flags = new LinkedHashMap<>();
@@ -143,6 +153,10 @@ public final class Config {
         ENABLE_HEIGHT_MAP = defineFlag(builder, flags, "height_map", "Enable Height Map and Projector");
         ENABLE_ITEM_CANNON = defineFlag(builder, flags, "item_cannon", "Enable Item Cannon");
         ENABLE_SPRINKLER = defineFlag(builder, flags, "sprinkler", "Enable Sprinkler block");
+        ENABLE_BLOCK_BREAKER = defineFlag(builder, flags, "block_breaker", "Enable Block Breaker");
+        ENABLE_BLOCK_PLACER = defineFlag(builder, flags, "block_placer", "Enable Block Placer");
+        ENABLE_SLIMALIZER = defineFlag(builder, flags, "slimalizer", "Enable Slimalizer");
+        ENABLE_HEAL_BLOCK = defineFlag(builder, flags, "heal_block", "Enable Creative-only Heal Block");
 
         builder.pop();
 
@@ -270,6 +284,21 @@ public final class Config {
         TROPHY_COOLDOWN_TICKS = builder
             .comment("Cooldown in ticks between Trophy right-click drops/actions")
             .defineInRange("cooldownTicks", 200, 0, 12000);
+        builder.pop();
+
+        builder.comment("Stage 5 XP & Utility settings").push("stage5");
+        XP_BOTTLER_MB_PER_BOTTLE = builder
+            .comment("Liquid XP (mB) required per Bottle o' Enchanting (8 XP = 160 mB)")
+            .defineInRange("xpBottlerMbPerBottle", 160, 20, 2000);
+        SPRINKLER_INTERVAL_TICKS = builder
+            .comment("Tick interval between Sprinkler growth attempts")
+            .defineInRange("sprinklerIntervalTicks", 20, 1, 200);
+        SPRINKLER_RADIUS = builder
+            .comment("Horizontal radius in blocks affected by Sprinkler")
+            .defineInRange("sprinklerRadius", 4, 1, 12);
+        CURSOR_MAX_DISTANCE = builder
+            .comment("Maximum remote interaction distance in blocks for Cursor")
+            .defineInRange("cursorMaxDistance", 64, 4, 256);
         builder.pop();
 
         COMMON_SPEC = builder.build();

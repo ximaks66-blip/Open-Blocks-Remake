@@ -1,0 +1,117 @@
+package com.openblocks.feature.utility;
+
+import com.mojang.serialization.MapCodec;
+import com.openblocks.Config;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DirectionalBlock;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import org.jetbrains.annotations.Nullable;
+
+public class BlockPlacerBlock extends DirectionalBlock implements EntityBlock {
+    public static final MapCodec<BlockPlacerBlock> CODEC = simpleCodec(BlockPlacerBlock::new);
+    public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+
+    public BlockPlacerBlock() {
+        this(BlockBehaviour.Properties.of()
+                .mapColor(MapColor.STONE)
+                .strength(2.5F, 6.0F)
+                .sound(SoundType.STONE));
+    }
+
+    private BlockPlacerBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+        registerDefaultState(stateDefinition.any()
+                .setValue(FACING, Direction.NORTH)
+                .setValue(POWERED, Boolean.FALSE));
+    }
+
+    @Override
+    protected MapCodec<? extends DirectionalBlock> codec() {
+        return CODEC;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING, POWERED);
+    }
+
+    @Nullable
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState()
+                .setValue(FACING, context.getNearestLookingDirection().getOpposite())
+                .setValue(POWERED, Boolean.FALSE);
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, InteractionHand hand, BlockHitResult hitResult) {
+        if (!Config.isFeatureEnabled("block_placer")) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (level.isClientSide) {
+            return ItemInteractionResult.SUCCESS;
+        }
+        if (stack.getItem() instanceof BlockItem && level.getBlockEntity(pos) instanceof BlockPlacerBlockEntity placer) {
+            ItemStack remainder = ItemHandlerHelper.insertItemStacked(placer.getInventory(), stack.copy(), false);
+            if (remainder.getCount() != stack.getCount()) {
+                if (!player.getAbilities().instabuild) {
+                    player.setItemInHand(hand, remainder);
+                }
+                return ItemInteractionResult.CONSUME;
+            }
+        }
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock,
+            BlockPos neighborPos, boolean movedByPiston) {
+        if (!(level instanceof ServerLevel)) {
+            return;
+        }
+        boolean powered = level.hasNeighborSignal(pos);
+        boolean wasPowered = state.getValue(POWERED);
+        if (powered != wasPowered) {
+            level.setBlock(pos, state.setValue(POWERED, powered), Block.UPDATE_CLIENTS);
+            if (powered && Config.isFeatureEnabled("block_placer")
+                    && level.getBlockEntity(pos) instanceof BlockPlacerBlockEntity placer) {
+                placer.tryPlaceFrontBlock(state.getValue(FACING));
+            }
+        }
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof BlockPlacerBlockEntity placer) {
+            placer.dropContents(level, pos);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new BlockPlacerBlockEntity(pos, state);
+    }
+}

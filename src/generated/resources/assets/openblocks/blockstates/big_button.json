@@ -1,0 +1,76 @@
+{
+  "variants": {
+    "face=ceiling,facing=east,powered=false": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=ceiling,facing=east,powered=true": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=ceiling,facing=north,powered=false": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=ceiling,facing=north,powered=true": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=ceiling,facing=south,powered=false": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=ceiling,facing=south,powered=true": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=ceiling,facing=west,powered=false": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=ceiling,facing=west,powered=true": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=floor,facing=east,powered=false": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=floor,facing=east,powered=true": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=floor,facing=north,powered=false": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=floor,facing=north,powered=true": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=floor,facing=south,powered=false": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=floor,facing=south,powered=true": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=floor,facing=west,powered=false": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=floor,facing=west,powered=true": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=wall,facing=east,powered=false": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=wall,facing=east,powered=true": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=wall,facing=north,powered=false": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=wall,facing=north,powered=true": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=wall,facing=south,powered=false": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=wall,facing=south,powered=true": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=wall,facing=west,powered=false": {
+      "model": "openblocks:block/big_button"
+    },
+    "face=wall,facing=west,powered=true": {
+      "model": "openblocks:block/big_button"
+    }
+  }
+}

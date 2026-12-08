@@ -185,5 +185,92 @@ public class ModBlockStateProvider extends BlockStateProvider {
             .element().from(2, 0, 2).to(14, 3, 14).allFaces((dir, face) -> face.texture("#all")).end()
             .element().from(4, 3, 4).to(12, 5, 12).allFaces((dir, face) -> face.texture("#all")).end();
         horizontalBlock(ModBlocks.TROPHY.get(), trophyModel);
+
+        ModelFile xpBottlerModel = models().orientableWithBottom("xp_bottler",
+            modLoc("block/xp_bottler_sides"), modLoc("block/xp_bottler_front"),
+            modLoc("block/xp_bottler_bottom"), modLoc("block/xp_bottler_top"));
+        horizontalBlock(ModBlocks.XP_BOTTLER.get(), xpBottlerModel);
+        simpleBlockItem(ModBlocks.XP_BOTTLER.get(), xpBottlerModel);
+
+        ModelFile autoAnvilModel = models().withExistingParent("auto_anvil", mcLoc("block/cube_all"))
+            .texture("all", modLoc("block/auto_anvil"));
+        horizontalBlock(ModBlocks.AUTO_ANVIL.get(), autoAnvilModel);
+        simpleBlockItem(ModBlocks.AUTO_ANVIL.get(), autoAnvilModel);
+
+        ModelFile autoEnchModel = models().withExistingParent("auto_enchantment_table", mcLoc("block/block"))
+            .texture("side", modLoc("block/auto_enchantment_table"))
+            .texture("top", modLoc("block/auto_enchantment_table_top"))
+            .texture("bottom", modLoc("block/auto_enchantment_table_bottom"))
+            .texture("particle", "#side")
+            .element().from(0, 0, 0).to(16, 12, 16)
+            .allFaces((dir, face) -> face.texture(switch (dir) {
+                case UP -> "#top";
+                case DOWN -> "#bottom";
+                default -> "#side";
+            })).end();
+        simpleBlockWithItem(ModBlocks.AUTO_ENCHANTMENT_TABLE.get(), autoEnchModel);
+
+        ModelFile sprinklerModel = models().withExistingParent("sprinkler", mcLoc("block/block"))
+            .texture("all", modLoc("block/sprinkler")).texture("particle", "#all")
+            .element().from(2, 0, 2).to(14, 6, 14).allFaces((dir, face) -> face.texture("#all")).end();
+        simpleBlockWithItem(ModBlocks.SPRINKLER.get(), sprinklerModel);
+
+        ModelFile breakerInactive = models().orientable("block_breaker_inactive",
+            modLoc("block/block_breaker_side"), modLoc("block/block_breaker_inactive"), modLoc("block/block_breaker_back"));
+        ModelFile breakerActive = models().orientable("block_breaker_active",
+            modLoc("block/block_breaker_side"), modLoc("block/block_breaker_active"), modLoc("block/block_breaker_back"));
+        directionalBlock(ModBlocks.BLOCK_BREAKER.get(), state ->
+            state.getValue(com.openblocks.feature.utility.BlockBreakerBlock.POWERED) ? breakerActive : breakerInactive);
+        simpleBlockItem(ModBlocks.BLOCK_BREAKER.get(), breakerInactive);
+
+        ModelFile placerModel = models().orientable("block_placer",
+            modLoc("block/block_placer_side"), modLoc("block/block_placer_front"), modLoc("block/block_placer_back"));
+        directionalBlock(ModBlocks.BLOCK_PLACER.get(), placerModel);
+        simpleBlockItem(ModBlocks.BLOCK_PLACER.get(), placerModel);
+
+        ModelFile cannonModel = models().withExistingParent("item_cannon", mcLoc("block/cube_all"))
+            .texture("all", modLoc("block/cannon"));
+        simpleBlockWithItem(ModBlocks.ITEM_CANNON.get(), cannonModel);
+
+        ModelFile bigButtonModel = models().withExistingParent("big_button", mcLoc("block/block"))
+            .texture("all", modLoc("block/path")).texture("particle", "#all")
+            .element().from(2, 0, 2).to(14, 3, 14).allFaces((dir, face) -> face.texture("#all")).end();
+        getVariantBuilder(ModBlocks.BIG_BUTTON.get()).forAllStates(state ->
+            ConfiguredModel.builder().modelFile(bigButtonModel).build());
+        simpleBlockItem(ModBlocks.BIG_BUTTON.get(), bigButtonModel);
+
+        ModelFile targetModel = models().orientable("target",
+            modLoc("block/target_leg"), modLoc("block/target_front"), modLoc("block/target_back"));
+        horizontalBlock(ModBlocks.TARGET.get(), targetModel);
+        simpleBlockItem(ModBlocks.TARGET.get(), targetModel);
+
+        ModelFile pathModel = models().withExistingParent("path", mcLoc("block/block"))
+            .texture("all", modLoc("block/path")).texture("particle", "#all")
+            .element().from(0, 0, 0).to(16, 1.5F, 16).allFaces((dir, face) -> face.texture("#all")).end();
+        simpleBlockWithItem(ModBlocks.PATH.get(), pathModel);
+
+        ModelFile ropeLadderModel = models().withExistingParent("rope_ladder", mcLoc("block/block"))
+            .texture("all", modLoc("block/rope_ladder")).texture("particle", "#all").renderType("cutout")
+            .element().from(0, 0, 13).to(16, 16, 16).allFaces((dir, face) -> face.texture("#all")).end();
+        horizontalBlock(ModBlocks.ROPE_LADDER.get(), ropeLadderModel);
+        simpleBlockItem(ModBlocks.ROPE_LADDER.get(), ropeLadderModel);
+
+        ModelFile slimeOff = models().withExistingParent("slimalizer_off", mcLoc("block/cube_all"))
+            .texture("all", modLoc("item/slimeoff"));
+        ModelFile slimeOn = models().withExistingParent("slimalizer_on", mcLoc("block/cube_all"))
+            .texture("all", modLoc("item/slimeon"));
+        getVariantBuilder(ModBlocks.SLIMALIZER.get()).forAllStates(state ->
+            ConfiguredModel.builder().modelFile(
+                state.getValue(com.openblocks.feature.utility.SlimalizerBlock.POWERED) ? slimeOn : slimeOff).build());
+        simpleBlockItem(ModBlocks.SLIMALIZER.get(), slimeOff);
+
+        ModelFile healModel = models().withExistingParent("heal_block", mcLoc("block/cube_all"))
+            .texture("all", modLoc("block/heal"));
+        simpleBlockWithItem(ModBlocks.HEAL_BLOCK.get(), healModel);
+
+        ModelFile projectorModel = models().withExistingParent("projector", mcLoc("block/block"))
+            .texture("all", modLoc("block/projector")).texture("particle", "#all")
+            .element().from(0, 0, 0).to(16, 8, 16).allFaces((dir, face) -> face.texture("#all")).end();
+        simpleBlockWithItem(ModBlocks.PROJECTOR.get(), projectorModel);
     }
 }

@@ -6,6 +6,7 @@ import com.openblocks.feature.glider.GliderSyncPayload;
 import com.openblocks.feature.guide.GuideConfigPayload;
 import com.openblocks.feature.paint.PaintMixerMixPayload;
 import com.openblocks.feature.vacuum.VacuumHopperSidePayload;
+import com.openblocks.feature.xp.AutoEnchantmentSelectPayload;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
@@ -43,6 +44,11 @@ public final class ModNetworking {
             PaintMixerMixPayload.TYPE,
             PaintMixerMixPayload.STREAM_CODEC,
             PaintMixerMixPayload::handleOnServer
+        );
+        registrar.playToServer(
+            AutoEnchantmentSelectPayload.TYPE,
+            AutoEnchantmentSelectPayload.STREAM_CODEC,
+            AutoEnchantmentSelectPayload::handleOnServer
         );
         OpenBlocks.LOGGER.debug("Registered OpenBlocks network registrar (protocol {}).", PROTOCOL_VERSION);
     }

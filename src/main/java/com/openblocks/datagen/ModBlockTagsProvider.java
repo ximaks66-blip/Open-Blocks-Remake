@@ -44,7 +44,18 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
             ModBlocks.PAINT_MIXER.get(),
             ModBlocks.SKY_BLOCK.get(),
             ModBlocks.INVERTED_SKY_BLOCK.get(),
-            ModBlocks.TROPHY.get()
+            ModBlocks.TROPHY.get(),
+            ModBlocks.XP_BOTTLER.get(),
+            ModBlocks.AUTO_ANVIL.get(),
+            ModBlocks.AUTO_ENCHANTMENT_TABLE.get(),
+            ModBlocks.SPRINKLER.get(),
+            ModBlocks.BLOCK_BREAKER.get(),
+            ModBlocks.BLOCK_PLACER.get(),
+            ModBlocks.ITEM_CANNON.get(),
+            ModBlocks.TARGET.get(),
+            ModBlocks.PATH.get(),
+            ModBlocks.SLIMALIZER.get(),
+            ModBlocks.PROJECTOR.get()
         );
     }
 }

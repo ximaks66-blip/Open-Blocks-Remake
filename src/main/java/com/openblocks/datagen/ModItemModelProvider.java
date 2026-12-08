@@ -32,5 +32,14 @@ public class ModItemModelProvider extends ItemModelProvider {
         getBuilder("trophy")
             .parent(getExistingFile(mcLoc("item/generated")))
             .texture("layer0", modLoc("block/trophy"));
+        basicItem(ModItems.POINTER.get());
+        getBuilder("golden_egg")
+            .parent(getExistingFile(mcLoc("item/generated")))
+            .texture("layer0", modLoc("block/egg"));
+        basicItem(ModItems.CURSOR.get());
+        basicItem(ModItems.SONIC_GLASSES.get());
+        getBuilder("cartographer")
+            .parent(getExistingFile(mcLoc("item/generated")))
+            .texture("layer0", modLoc("item/assistant_cartographer"));
     }
 }

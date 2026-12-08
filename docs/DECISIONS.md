@@ -92,3 +92,11 @@
 - **Context:** Trophy models may represent vanilla or third-party entity types, and creating an entity each frame or allowing one broken renderer to escape can cause severe client issues.
 - **Decision:** `TrophyBlockEntityRenderer` caches one client entity per entity-type ID and clears the cache on client level unload. Entity creation and rendering are protected by `try-catch (Throwable)`; the selected ID is stored in immutable `TrophyData` and copied to block drops.
 - **Consequences:** Trophy types persist through placement and drops, and incompatible entity renderers do not take down the client.
+
+## ADR-011: Stage 5 Soft Compat, Clean-Room Sounds, and Server Safety
+- **Context:** Stage 5 introduces Curios/JEI/Jade integrations, 28 legacy `.ogg` sound references, and remote/redstone automation blocks (`Cursor`, `BlockBreaker`, `BlockPlacer`).
+- **Decision:**
+  1. Declare Curios, JEI, and Jade strictly as `compileOnly` dependencies in `build.gradle` and isolate all integration code behind `ModList.get().isLoaded(...)` in `com.openblocks.compat.*`.
+  2. Omit all 28 unverified `.ogg` sound files from `src/main/resources/` and map gameplay sounds to native vanilla `SoundEvents` (documented in `docs/ASSET_AUDIT.md`).
+  3. Enforce `level.isLoaded(...)` and `Config.CURSOR_MAX_DISTANCE` in `CursorItem`, rising-edge redstone triggers (`!wasPowered && powered`) and `destroySpeed >= 0` checks in `BlockBreakerBlock`/`BlockPlacerBlock`, and immutable `DataComponentType` records for `CannonTargetData`, `CursorTargetData`, and `HeightMapData`.
+- **Consequences:** The mod launches cleanly in environments without optional compat mods, emits zero missing-sound warnings, and carries zero unverified third-party audio assets.

@@ -20,7 +20,7 @@ class XpUtilsTest {
         "30, 1395",
         "31, 1507",
         "32, 1628",
-        "50, 4870",
+        "50, 5345",
         "100, 30970"
     })
     void getXpForLevelMatchesVanillaFormula(int level, int expectedXp) {

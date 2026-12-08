@@ -8,9 +8,9 @@
 | --- | --- | --- | --- | --- | --- |
 | Инициализация Git, `.gitignore`, ветка `feat/stage-0-foundation` | Этап 0 | Done | — | — | Репозиторий настроен, `_reference/` исключён |
 | Аудит лицензии и ассетов 1.12.2 (`docs/ASSET_AUDIT.md`) | Этап 0 | Done | — | — | MIT + OpenMods Team сохранены |
-| Сборка Gradle / ModDevGradle / Parchment / JUnit 5 / CI | Этап 0 | In Progress | — | — | Верификация `compileJava`, `test`, `runData`, `build`, `runGameTestServer` |
-| Память агента (`AGENTS.md`, `DECISIONS.md`, `NEOFORGE_1_21_1_CHEATSHEET.md`) | Этап 0 | In Progress | — | — | ADR-001..006 и проверенные сниппеты 1.21.1 |
-| Каркас ядра (`OpenBlocks`, `Config`, реестры, `XpUtils`, `ModNetworking`, DataGen) | Этап 0 | In Progress | `en_us` / `ru_ru` | `XpUtilsTest`, `FoundationGameTests` | Без игровых фич (строго фундамент) |
+| Сборка Gradle / ModDevGradle / Parchment / JUnit 5 / CI | Этап 0 | Done | — | `XpUtilsTest` | Проверены `compileJava`, `test`, `runData`, `build`, `runGameTestServer` |
+| Память агента (`AGENTS.md`, `DECISIONS.md`, `NEOFORGE_1_21_1_CHEATSHEET.md`) | Этап 0 | Done | — | — | ADR-001..006 и проверенные сниппеты 1.21.1 |
+| Каркас ядра (`OpenBlocks`, `Config`, реестры, `XpUtils`, `ModNetworking`, DataGen) | Этап 0 | Done | `en_us` / `ru_ru` | `XpUtilsTest`, `FoundationGameTests` | Без игровых фич (строго фундамент) |
 | Elevator (16 цветов + тег `openblocks:elevators`) | Этап 1 | Not Started | Pending | Pending | Серверная валидация телепортации, `CustomPacketPayload` |
 | Sponge | Этап 1 | Not Started | Pending | Pending | Осушение жидкостей 3x3x3 |
 | Sponge on a Stick | Этап 1 | Not Started | Pending | Pending | Осушение жидкостей, прочность |

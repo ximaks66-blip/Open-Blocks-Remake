@@ -2,12 +2,15 @@ package com.openblocks.core.registry;
 
 import com.openblocks.OpenBlocks;
 import com.openblocks.feature.sponge.SpongeOnAStickItem;
+import com.openblocks.feature.tank.TankBlockItem;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -33,6 +36,22 @@ public final class ModItems {
     );
     public static final DeferredItem<BlockItem> FAN = ITEMS.registerSimpleBlockItem(ModBlocks.FAN);
     public static final DeferredItem<BlockItem> BEAR_TRAP = ITEMS.registerSimpleBlockItem(ModBlocks.BEAR_TRAP);
+
+    public static final DeferredItem<BucketItem> XP_BUCKET = ITEMS.register(
+        "xp_bucket",
+        () -> new BucketItem(
+            ModFluids.LIQUID_XP_SOURCE.get(),
+            new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)
+        )
+    );
+    public static final DeferredItem<TankBlockItem> TANK = ITEMS.register(
+        "tank",
+        () -> new TankBlockItem(ModBlocks.TANK.get(), new Item.Properties())
+    );
+    public static final DeferredItem<BlockItem> VACUUM_HOPPER =
+        ITEMS.registerSimpleBlockItem(ModBlocks.VACUUM_HOPPER);
+    public static final DeferredItem<BlockItem> XP_DRAIN = ITEMS.registerSimpleBlockItem(ModBlocks.XP_DRAIN);
+    public static final DeferredItem<BlockItem> XP_SHOWER = ITEMS.registerSimpleBlockItem(ModBlocks.XP_SHOWER);
 
     private ModItems() {}
 

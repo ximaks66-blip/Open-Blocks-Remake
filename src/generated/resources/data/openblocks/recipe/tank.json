@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "openblocks:feature_enabled",
+      "feature": "tank"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "g": {
+      "tag": "c:glass_panes"
+    },
+    "o": {
+      "tag": "c:obsidians"
+    }
+  },
+  "pattern": [
+    "ogo",
+    "ggg",
+    "ogo"
+  ],
+  "result": {
+    "count": 2,
+    "id": "openblocks:tank"
+  }
+}

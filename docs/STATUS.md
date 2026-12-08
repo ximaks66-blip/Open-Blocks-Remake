@@ -20,11 +20,11 @@
 | Target | Этап 1 | Not Started | Pending | Pending | Мишень с редстоун-сигналом от точности |
 | Path | Этап 1 | Not Started | Pending | Pending | Декоративный блок дорожки |
 | Rope Ladder | Этап 1 | Not Started | Pending | Pending | Свисающая верёвочная лестница |
-| Vacuum Hopper | Этап 1 | Not Started | Pending | Pending | Сбор предметов и XP, настройка сторон + `invalidateCapabilities` |
-| Liquid XP (`c:experience`, ведро) | Этап 2 | Not Started | Pending | Pending | `1 XP = 20 mB`, общий тег `c:experience` |
-| Tank | Этап 2 | Not Started | Pending | Pending | `DataComponentType` для жидкости, выравнивание, BER |
-| XP Drain | Этап 2 | Not Started | Pending | Pending | Слив опыта игрока в нижний резервуар |
-| XP Shower | Этап 2 | Not Started | Pending | Pending | Преобразование Liquid XP в сферы опыта |
+| Vacuum Hopper | Этап 2 | Done | Done | `Stage2GameTests` (1 тест) | 10 слотов, 1100 mB танк XP, раздельная настройка сторон + `invalidateCapabilities`, Menu/Screen |
+| Liquid XP (`c:experience`, ведро) | Этап 2 | Done | Done | `Stage2GameTests` | `1 XP = 20 mB`, общий тег `c:experience`, светимость 10, `RegisterClientExtensionsEvent` |
+| Tank | Этап 2 | Done | Done | `Stage2GameTests` (1 тест) | `SimpleFluidContent` + `copy_components`, выравнивание, BER (`MultiBufferSource`) |
+| XP Drain | Этап 2 | Done | Done | `Stage2GameTests` (1 тест) | Без `BlockEntityTicker` (`entityInside`), слив XP игрока и сфер в нижний `IFluidHandler` |
+| XP Shower | Этап 2 | Done | Done | `Stage2GameTests` (1 тест) | Любой `c:experience` флюид с тыла, спавн `ExperienceOrb`, пауза по редстоуну |
 | XP Bottler | Этап 2 | Not Started | Pending | Pending | Наполнение бутылочек опыта из Liquid XP |
 | Auto Anvil | Этап 2 | Not Started | Pending | Pending | Автоматическая наковальня на Liquid XP |
 | Auto Enchantment Table | Этап 2 | Not Started | Pending | Pending | Автоматическое зачарование на Liquid XP |

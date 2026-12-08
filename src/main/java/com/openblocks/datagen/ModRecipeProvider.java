@@ -89,6 +89,42 @@ public class ModRecipeProvider extends RecipeProvider {
             .define('i', Tags.Items.INGOTS_IRON)
             .unlockedBy("has_iron_ingot", has(Tags.Items.INGOTS_IRON))
             .save(bearTrapOut, OpenBlocks.id("bear_trap"));
+
+        RecipeOutput tankOut = recipeOutput.withConditions(new FeatureEnabledCondition("tank"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.TANK.get(), 2)
+            .pattern("ogo")
+            .pattern("ggg")
+            .pattern("ogo")
+            .define('o', Tags.Items.OBSIDIANS)
+            .define('g', Tags.Items.GLASS_PANES)
+            .unlockedBy("has_obsidian", has(Tags.Items.OBSIDIANS))
+            .save(tankOut, OpenBlocks.id("tank"));
+
+        RecipeOutput vacuumOut = recipeOutput.withConditions(new FeatureEnabledCondition("vacuum_hopper"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, ModItems.VACUUM_HOPPER.get())
+            .requires(Items.HOPPER)
+            .requires(Tags.Items.OBSIDIANS)
+            .requires(Items.ENDER_EYE)
+            .unlockedBy("has_ender_eye", has(Items.ENDER_EYE))
+            .save(vacuumOut, OpenBlocks.id("vacuum_hopper"));
+
+        RecipeOutput xpDrainOut = recipeOutput.withConditions(new FeatureEnabledCondition("xp_drain"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.XP_DRAIN.get())
+            .pattern("iii")
+            .pattern("iii")
+            .pattern("iii")
+            .define('i', Items.IRON_BARS)
+            .unlockedBy("has_iron_bars", has(Items.IRON_BARS))
+            .save(xpDrainOut, OpenBlocks.id("xp_drain"));
+
+        RecipeOutput xpShowerOut = recipeOutput.withConditions(new FeatureEnabledCondition("xp_shower"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.XP_SHOWER.get())
+            .pattern("iii")
+            .pattern("  o")
+            .define('i', Tags.Items.INGOTS_IRON)
+            .define('o', Tags.Items.OBSIDIANS)
+            .unlockedBy("has_obsidian", has(Tags.Items.OBSIDIANS))
+            .save(xpShowerOut, OpenBlocks.id("xp_shower"));
     }
 
     private static Item woolForColor(DyeColor color) {

@@ -16,8 +16,18 @@
   "block.openblocks.purple_elevator": "Purple Elevator",
   "block.openblocks.red_elevator": "Red Elevator",
   "block.openblocks.sponge": "Sponge",
+  "block.openblocks.tank": "Tank",
+  "block.openblocks.vacuum_hopper": "Vacuum Hopper",
   "block.openblocks.white_elevator": "White Elevator",
+  "block.openblocks.xp_drain": "XP Drain",
+  "block.openblocks.xp_shower": "XP Shower",
   "block.openblocks.yellow_elevator": "Yellow Elevator",
+  "container.openblocks.vacuum_hopper": "Vacuum Hopper",
+  "fluid.openblocks.liquid_xp": "Liquid XP",
+  "fluid_type.openblocks.liquid_xp": "Liquid XP",
   "item.openblocks.sponge_on_a_stick": "Sponge on a Stick",
-  "itemGroup.openblocks.main": "OpenBlocks Modern"
+  "item.openblocks.xp_bucket": "XP Bucket",
+  "itemGroup.openblocks.main": "OpenBlocks Modern",
+  "tooltip.openblocks.tank.fluid": "%s: %s / %s mB",
+  "tooltip.openblocks.vacuum_hopper.xp": "Liquid XP: %s / %s mB"
 }

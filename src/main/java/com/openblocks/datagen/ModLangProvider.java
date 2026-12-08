@@ -33,6 +33,16 @@ public class ModLangProvider extends LanguageProvider {
         add(ModItems.SPONGE_ON_A_STICK.get(), "Sponge on a Stick");
         add(ModBlocks.FAN.get(), "Fan");
         add(ModBlocks.BEAR_TRAP.get(), "Bear Trap");
+        add("fluid.openblocks.liquid_xp", "Liquid XP");
+        add("fluid_type.openblocks.liquid_xp", "Liquid XP");
+        add(ModItems.XP_BUCKET.get(), "XP Bucket");
+        add(ModBlocks.TANK.get(), "Tank");
+        add("tooltip.openblocks.tank.fluid", "%s: %s / %s mB");
+        add(ModBlocks.VACUUM_HOPPER.get(), "Vacuum Hopper");
+        add("container.openblocks.vacuum_hopper", "Vacuum Hopper");
+        add("tooltip.openblocks.vacuum_hopper.xp", "Liquid XP: %s / %s mB");
+        add(ModBlocks.XP_DRAIN.get(), "XP Drain");
+        add(ModBlocks.XP_SHOWER.get(), "XP Shower");
     }
 
     private void addRussian() {
@@ -44,6 +54,16 @@ public class ModLangProvider extends LanguageProvider {
         add(ModItems.SPONGE_ON_A_STICK.get(), "Губка на палке");
         add(ModBlocks.FAN.get(), "Вентилятор");
         add(ModBlocks.BEAR_TRAP.get(), "Капкан");
+        add("fluid.openblocks.liquid_xp", "Жидкий опыт");
+        add("fluid_type.openblocks.liquid_xp", "Жидкий опыт");
+        add(ModItems.XP_BUCKET.get(), "Ведро жидкого опыта");
+        add(ModBlocks.TANK.get(), "Резервуар");
+        add("tooltip.openblocks.tank.fluid", "%s: %s / %s мВ");
+        add(ModBlocks.VACUUM_HOPPER.get(), "Вакуумная воронка");
+        add("container.openblocks.vacuum_hopper", "Вакуумная воронка");
+        add("tooltip.openblocks.vacuum_hopper.xp", "Жидкий опыт: %s / %s мВ");
+        add(ModBlocks.XP_DRAIN.get(), "Слив опыта");
+        add(ModBlocks.XP_SHOWER.get(), "Душ опыта");
     }
 
     private static String englishColorName(DyeColor color) {

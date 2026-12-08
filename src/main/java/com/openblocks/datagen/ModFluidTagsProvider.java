@@ -1,6 +1,8 @@
 package com.openblocks.datagen;
 
 import com.openblocks.OpenBlocks;
+import com.openblocks.core.registry.ModFluids;
+import com.openblocks.core.registry.ModTags;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -19,6 +21,7 @@ public class ModFluidTagsProvider extends FluidTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
-        // Liquid XP tags (e.g., c:experience) are generated here in Stage 2.
+        tag(ModTags.Fluids.EXPERIENCE)
+            .add(ModFluids.LIQUID_XP_SOURCE.get(), ModFluids.LIQUID_XP_FLOWING.get());
     }
 }

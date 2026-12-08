@@ -48,3 +48,13 @@
 - **Context:** Per `docs/ASSET_AUDIT.md`, all 28 original `.ogg` files in `_reference/OpenBlocks-1.12.2` require provenance / CC-BY verification or clean-room replacement before shipping.
 - **Decision:** For Stage 1 MVP, bind feature audio directly to vanilla `SoundEvents` (`ENDERMAN_TELEPORT` for Elevator, `SPONGE_ABSORB` / `FIRE_EXTINGUISH` for Sponge, `IRON_TRAPDOOR_CLOSE` / `IRON_TRAPDOOR_OPEN` for Bear Trap). Balance defaults match 1.12.2 (`elevatorMaxSearchDistance = 20`, `elevatorMaxPassThroughBlocks = 4`, `spongeRadius = 3`, `spongeStickRadius = 3`, `fanMaxRange = 10.0`, `fanForce = 0.05`, `bearTrapDamage = 2.0`), with `elevatorXpDrain` defaulting to `0` and `elevatorRequireSameColor = true`.
 - **Consequences:** Zero unlicensed `.ogg` assets enter the repository while preserving full audio feedback; custom `ModSounds` entries can be swapped in seamlessly once audio assets are cleared.
+
+## ADR-008: Tank Persistence, Equalization Throttling, and `c:experience` Compatibility
+- **Status:** Accepted
+- **Context:** Stage 2 introduces Liquid XP, portable Tanks, Vacuum Hopper, XP Drain, and XP Shower. Unthrottled multiblock tank syncing/equalizing degrades TPS, and `CompoundTag` on `ItemStack` is forbidden in 1.21.1.
+- **Decision:**
+  - Persist fluid inside `TankBlockItem` using NeoForge's built-in `SimpleFluidContent` via `ModDataComponents.FLUID_CONTENT` and `CopyComponentsFunction` in loot tables; omit the component when empty so empty tanks stack normally.
+  - Throttle `TankBlockEntity` equalization to `tankEqualizeInterval` (default `4` ticks, staggered by block position hash) gated by `needsEqualize`, and throttle client sync packets by `tankSyncThresholdMb` (default `50` mB) unless fluid type or empty/full state changes.
+  - Throttle `VacuumHopperBlockEntity` entity scans to `vacuumHopperScanInterval` (default `3` ticks) and `XpShowerBlockEntity` orb spawning to `xpShowerInterval` (default `3` ticks, draining up to `100` mB/cycle). Implement `XpDrainBlock` without any `BlockEntity` or `BlockEntityTicker` via `Block#entityInside`.
+  - Use the common fluid tag `c:experience` in `XpShowerBlockEntity` and `VacuumHopperBlockEntity` for cross-mod Liquid XP interoperability.
+- **Consequences:** High TPS performance for large tank walls, clean Sodium/Iris-compatible BER rendering, full `DataComponentType` stackability, and mod-agnostic XP fluid support.

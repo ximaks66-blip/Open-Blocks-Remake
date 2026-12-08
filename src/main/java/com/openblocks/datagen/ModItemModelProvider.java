@@ -14,5 +14,6 @@ public class ModItemModelProvider extends ItemModelProvider {
     @Override
     protected void registerModels() {
         basicItem(ModItems.SPONGE_ON_A_STICK.get());
+        basicItem(ModItems.XP_BUCKET.get());
     }
 }

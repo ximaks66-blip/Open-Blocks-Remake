@@ -85,5 +85,47 @@ public class ModBlockStateProvider extends BlockStateProvider {
             state -> state.getValue(BearTrapBlock.OPEN) ? bearTrapOpen : bearTrapClosed
         );
         simpleBlockItem(ModBlocks.BEAR_TRAP.get(), bearTrapOpen);
+
+        simpleBlock(
+            ModBlocks.LIQUID_XP.get(),
+            models().getBuilder("liquid_xp").texture("particle", modLoc("block/xp_juice_still"))
+        );
+
+        ModelFile tankModel = models().withExistingParent("tank", mcLoc("block/cube_all"))
+            .texture("all", modLoc("block/tank"))
+            .renderType("cutout");
+        simpleBlockWithItem(ModBlocks.TANK.get(), tankModel);
+
+        ModelFile vacuumHopperModel = models().withExistingParent("vacuum_hopper", mcLoc("block/block"))
+            .texture("all", modLoc("block/vacuum_hopper"))
+            .texture("particle", "#all")
+            .element()
+            .from(2.0F, 2.0F, 2.0F)
+            .to(14.0F, 14.0F, 14.0F)
+            .allFaces((dir, face) -> face.texture("#all"))
+            .end();
+        simpleBlockWithItem(ModBlocks.VACUUM_HOPPER.get(), vacuumHopperModel);
+
+        ModelFile xpDrainModel = models().withExistingParent("xp_drain", mcLoc("block/block"))
+            .texture("all", modLoc("block/xp_drain"))
+            .texture("particle", "#all")
+            .renderType("cutout")
+            .element()
+            .from(0.0F, 0.0F, 0.0F)
+            .to(16.0F, 1.0F, 16.0F)
+            .allFaces((dir, face) -> face.texture("#all"))
+            .end();
+        simpleBlockWithItem(ModBlocks.XP_DRAIN.get(), xpDrainModel);
+
+        ModelFile xpShowerModel = models().withExistingParent("xp_shower", mcLoc("block/block"))
+            .texture("all", modLoc("block/xp_shower"))
+            .texture("particle", "#all")
+            .element()
+            .from(6.0F, 6.0F, 8.0F)
+            .to(10.0F, 10.0F, 16.0F)
+            .allFaces((dir, face) -> face.texture("#all"))
+            .end();
+        horizontalBlock(ModBlocks.XP_SHOWER.get(), xpShowerModel);
+        simpleBlockItem(ModBlocks.XP_SHOWER.get(), xpShowerModel);
     }
 }

@@ -74,6 +74,17 @@ public final class Config {
 
     public static final ModConfigSpec.DoubleValue BEAR_TRAP_DAMAGE;
 
+    // Stage 2 Balance Settings
+    public static final ModConfigSpec.IntValue TANK_CAPACITY_BUCKETS;
+    public static final ModConfigSpec.IntValue TANK_EQUALIZE_INTERVAL;
+    public static final ModConfigSpec.IntValue TANK_SYNC_THRESHOLD_MB;
+
+    public static final ModConfigSpec.DoubleValue VACUUM_HOPPER_RADIUS;
+    public static final ModConfigSpec.IntValue VACUUM_HOPPER_SCAN_INTERVAL;
+
+    public static final ModConfigSpec.IntValue XP_SHOWER_INTERVAL;
+    public static final ModConfigSpec.IntValue XP_SHOWER_MB_PER_CYCLE;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         Map<String, ModConfigSpec.BooleanValue> flags = new LinkedHashMap<>();
@@ -167,6 +178,36 @@ public final class Config {
             .defineInRange("damage", 2.0, 0.0, 20.0);
         builder.pop();
 
+        builder.comment("Tank settings").push("tank");
+        TANK_CAPACITY_BUCKETS = builder
+            .comment("Capacity of a single Tank block in buckets (1 bucket = 1000 mB)")
+            .defineInRange("capacityBuckets", 16, 1, 64);
+        TANK_EQUALIZE_INTERVAL = builder
+            .comment("Tick interval between Tank fluid equalization passes")
+            .defineInRange("equalizeInterval", 4, 1, 40);
+        TANK_SYNC_THRESHOLD_MB = builder
+            .comment("Minimum fluid volume delta (mB) required to trigger a client sync packet during equalization")
+            .defineInRange("syncThresholdMb", 50, 1, 1000);
+        builder.pop();
+
+        builder.comment("Vacuum Hopper settings").push("vacuum_hopper");
+        VACUUM_HOPPER_RADIUS = builder
+            .comment("Attraction and pickup radius in blocks for Vacuum Hopper")
+            .defineInRange("radius", 3.0, 1.0, 12.0);
+        VACUUM_HOPPER_SCAN_INTERVAL = builder
+            .comment("Tick interval between entity attraction scans")
+            .defineInRange("scanInterval", 3, 1, 20);
+        builder.pop();
+
+        builder.comment("XP Shower settings").push("xp_shower");
+        XP_SHOWER_INTERVAL = builder
+            .comment("Tick interval between XP orb spawns from XP Shower")
+            .defineInRange("intervalTicks", 3, 1, 40);
+        XP_SHOWER_MB_PER_CYCLE = builder
+            .comment("Maximum Liquid XP (mB) drained per XP Shower cycle")
+            .defineInRange("mbPerCycle", 100, 20, 2000);
+        builder.pop();
+
         COMMON_SPEC = builder.build();
         FEATURE_FLAGS = Collections.unmodifiableMap(flags);
     }
@@ -198,5 +239,10 @@ public final class Config {
 
     public static Optional<ModConfigSpec.BooleanValue> getFeatureFlag(String key) {
         return Optional.ofNullable(FEATURE_FLAGS.get(key));
+    }
+
+    public static int getTankCapacityMb() {
+        int buckets = COMMON_SPEC.isLoaded() ? TANK_CAPACITY_BUCKETS.get() : TANK_CAPACITY_BUCKETS.getDefault();
+        return buckets * 1000;
     }
 }

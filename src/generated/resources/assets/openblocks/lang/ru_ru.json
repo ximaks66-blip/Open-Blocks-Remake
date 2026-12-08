@@ -16,8 +16,18 @@
   "block.openblocks.purple_elevator": "Фиолетовый лифт",
   "block.openblocks.red_elevator": "Красный лифт",
   "block.openblocks.sponge": "Губка",
+  "block.openblocks.tank": "Резервуар",
+  "block.openblocks.vacuum_hopper": "Вакуумная воронка",
   "block.openblocks.white_elevator": "Белый лифт",
+  "block.openblocks.xp_drain": "Слив опыта",
+  "block.openblocks.xp_shower": "Душ опыта",
   "block.openblocks.yellow_elevator": "Жёлтый лифт",
+  "container.openblocks.vacuum_hopper": "Вакуумная воронка",
+  "fluid.openblocks.liquid_xp": "Жидкий опыт",
+  "fluid_type.openblocks.liquid_xp": "Жидкий опыт",
   "item.openblocks.sponge_on_a_stick": "Губка на палке",
-  "itemGroup.openblocks.main": "OpenBlocks Modern"
+  "item.openblocks.xp_bucket": "Ведро жидкого опыта",
+  "itemGroup.openblocks.main": "OpenBlocks Modern",
+  "tooltip.openblocks.tank.fluid": "%s: %s / %s мВ",
+  "tooltip.openblocks.vacuum_hopper.xp": "Жидкий опыт: %s / %s мВ"
 }

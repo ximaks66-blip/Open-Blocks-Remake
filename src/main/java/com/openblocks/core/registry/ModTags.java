@@ -1,14 +1,17 @@
 package com.openblocks.core.registry;
 
 import com.openblocks.OpenBlocks;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.material.Fluid;
 
 /**
- * Custom block and item tags for OpenBlocks Modern.
+ * Custom block, item, and fluid tags for OpenBlocks Modern.
  */
 public final class ModTags {
     private ModTags() {}
@@ -23,5 +26,12 @@ public final class ModTags {
         public static final TagKey<Item> ELEVATORS = ItemTags.create(OpenBlocks.id("elevators"));
 
         private Items() {}
+    }
+
+    public static final class Fluids {
+        public static final TagKey<Fluid> EXPERIENCE =
+            FluidTags.create(ResourceLocation.fromNamespaceAndPath("c", "experience"));
+
+        private Fluids() {}
     }
 }

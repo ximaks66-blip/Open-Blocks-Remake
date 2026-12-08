@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.openblocks.core.network.ModNetworking;
 import com.openblocks.core.registry.ModBlockEntities;
 import com.openblocks.core.registry.ModBlocks;
+import com.openblocks.core.registry.ModCapabilities;
 import com.openblocks.core.registry.ModConditions;
 import com.openblocks.core.registry.ModCreativeTabs;
 import com.openblocks.core.registry.ModDataComponents;
@@ -37,6 +38,7 @@ public final class OpenBlocks {
         ModConditions.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
 
+        modEventBus.addListener(ModCapabilities::register);
         modEventBus.addListener(ModNetworking::register);
         modEventBus.addListener(DataGenerators::gatherData);
 

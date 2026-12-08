@@ -1,6 +1,7 @@
 package com.openblocks.datagen;
 
 import com.openblocks.core.registry.ModBlocks;
+import com.openblocks.core.registry.ModDataComponents;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -11,7 +12,13 @@ import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 
 public final class ModLootTableProvider {
     private ModLootTableProvider() {}
@@ -38,12 +45,35 @@ public final class ModLootTableProvider {
             dropSelf(ModBlocks.SPONGE.get());
             dropSelf(ModBlocks.FAN.get());
             dropSelf(ModBlocks.BEAR_TRAP.get());
+
+            Block tank = ModBlocks.TANK.get();
+            add(
+                tank,
+                LootTable.lootTable().withPool(
+                    applyExplosionCondition(
+                        tank,
+                        LootPool.lootPool()
+                            .setRolls(ConstantValue.exactly(1.0F))
+                            .add(
+                                LootItem.lootTableItem(tank).apply(
+                                    CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                        .include(ModDataComponents.FLUID_CONTENT.get())
+                                )
+                            )
+                    )
+                )
+            );
+
+            dropSelf(ModBlocks.VACUUM_HOPPER.get());
+            dropSelf(ModBlocks.XP_DRAIN.get());
+            dropSelf(ModBlocks.XP_SHOWER.get());
         }
 
         @Override
         protected Iterable<Block> getKnownBlocks() {
             return ModBlocks.BLOCKS.getEntries().stream()
                 .map(entry -> (Block) entry.value())
+                .filter(block -> !(block instanceof LiquidBlock))
                 .toList();
         }
     }

@@ -37,6 +37,21 @@ public final class ModCreativeTabs {
                 if (Config.isFeatureEnabled("bear_trap")) {
                     output.accept(ModItems.BEAR_TRAP.get());
                 }
+                if (Config.isFeatureEnabled("liquid_xp")) {
+                    output.accept(ModItems.XP_BUCKET.get());
+                }
+                if (Config.isFeatureEnabled("tank")) {
+                    output.accept(ModItems.TANK.get());
+                }
+                if (Config.isFeatureEnabled("vacuum_hopper")) {
+                    output.accept(ModItems.VACUUM_HOPPER.get());
+                }
+                if (Config.isFeatureEnabled("xp_drain")) {
+                    output.accept(ModItems.XP_DRAIN.get());
+                }
+                if (Config.isFeatureEnabled("xp_shower")) {
+                    output.accept(ModItems.XP_SHOWER.get());
+                }
             })
             .build());
 

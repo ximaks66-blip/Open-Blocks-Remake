@@ -58,3 +58,13 @@
   - Throttle `VacuumHopperBlockEntity` entity scans to `vacuumHopperScanInterval` (default `3` ticks) and `XpShowerBlockEntity` orb spawning to `xpShowerInterval` (default `3` ticks, draining up to `100` mB/cycle). Implement `XpDrainBlock` without any `BlockEntity` or `BlockEntityTicker` via `Block#entityInside`.
   - Use the common fluid tag `c:experience` in `XpShowerBlockEntity` and `VacuumHopperBlockEntity` for cross-mod Liquid XP interoperability.
 - **Consequences:** High TPS performance for large tank walls, clean Sodium/Iris-compatible BER rendering, full `DataComponentType` stackability, and mod-agnostic XP fluid support.
+
+## ADR-009: Stage 3 Zero-Mixin Mechanics, Grave Backups, and Glider/Luggage Persistence
+- **Status:** Accepted
+- **Context:** Stage 3 adds Grave, Hang Glider, Luggage, Sleeping Bag, and Dev Null. Minimizing Mixins and eliminating `CompoundTag` on `ItemStack` avoids fragile ASM patches and item sync bugs.
+- **Decision:**
+  - **Sleeping Bag (Zero Mixin):** Implemented purely via NeoForge native events: `PlayerSetSpawnEvent` (canceled when `ModAttachments.SLEEPING_IN_BAG` is true so existing bed respawn is untouched), `CanContinueSleepingEvent`, and `PlayerWakeUpEvent`.
+  - **Grave Backups & Curios Hook:** `GraveEventHandler` listens at `EventPriority.LOWEST`, writes compressed NBT snapshots (`world/data/openblocks_backups/<uuid>_<timestamp>.nbt` via `NbtIo.writeCompressed`) with per-player rotation (`maxBackupsPerPlayer = 10`), respects `keepInventory`, never overwrites indestructible blocks or existing `BlockEntity` blocks, and exposes `IGraveExtraInventoryProvider` for future `compat/curios/` integration.
+  - **Hang Glider Sync:** Uses `ModAttachments.GLIDER_DEPLOYED` synchronized via `GliderSyncPayload` (`PacketDistributor.sendToPlayersTrackingEntityAndSelf`) with identical deterministic gliding physics on client and server.
+  - **Luggage & Dev Null:** Store inventories and state strictly inside immutable `record` DataComponents (`LuggageData`, `DevNullData`) backed by `ItemContainerContents`.
+- **Consequences:** Zero Mixins required for Stage 3, full Dedicated Server compatibility, and safe item/death recovery.

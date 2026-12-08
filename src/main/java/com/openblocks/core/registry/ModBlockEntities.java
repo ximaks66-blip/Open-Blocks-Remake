@@ -3,6 +3,7 @@ package com.openblocks.core.registry;
 import com.openblocks.OpenBlocks;
 import com.openblocks.feature.beartrap.BearTrapBlockEntity;
 import com.openblocks.feature.fan.FanBlockEntity;
+import com.openblocks.feature.grave.GraveBlockEntity;
 import com.openblocks.feature.tank.TankBlockEntity;
 import com.openblocks.feature.vacuum.VacuumHopperBlockEntity;
 import com.openblocks.feature.xp.XpShowerBlockEntity;
@@ -49,6 +50,13 @@ public final class ModBlockEntities {
         BLOCK_ENTITIES.register(
             "xp_shower",
             () -> BlockEntityType.Builder.of(XpShowerBlockEntity::new, ModBlocks.XP_SHOWER.get()).build(null)
+        );
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GraveBlockEntity>> GRAVE =
+        BLOCK_ENTITIES.register(
+            "grave",
+            () -> BlockEntityType.Builder.of(GraveBlockEntity::new, ModBlocks.GRAVE.get()).build(null)
         );
 
     private ModBlockEntities() {}

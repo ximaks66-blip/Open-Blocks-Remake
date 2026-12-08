@@ -43,6 +43,19 @@ public class ModLangProvider extends LanguageProvider {
         add("tooltip.openblocks.vacuum_hopper.xp", "Liquid XP: %s / %s mB");
         add(ModBlocks.XP_DRAIN.get(), "XP Drain");
         add(ModBlocks.XP_SHOWER.get(), "XP Shower");
+        add(ModBlocks.GRAVE.get(), "Grave");
+        add(ModItems.GLIDER_WING.get(), "Glider Wing");
+        add(ModItems.HANG_GLIDER.get(), "Hang Glider");
+        add(ModItems.LUGGAGE.get(), "Luggage");
+        add("entity.openblocks.luggage", "Luggage");
+        add("entity.openblocks.luggage.special", "Special Luggage");
+        add("tooltip.openblocks.luggage.special", "Struck by lightning (54 slots)");
+        add(ModItems.SLEEPING_BAG.get(), "Sleeping Bag");
+        add(ModItems.DEV_NULL.get(), "/dev/null");
+        add("command.openblocks.inventory.list.empty", "No inventory backups found for %s.");
+        add("command.openblocks.inventory.list.header", "Backups for %s (%s):");
+        add("command.openblocks.inventory.restore.failed", "Could not restore inventory backup for %s.");
+        add("command.openblocks.inventory.restore.success", "Restored %s item stacks to %s.");
     }
 
     private void addRussian() {
@@ -64,6 +77,19 @@ public class ModLangProvider extends LanguageProvider {
         add("tooltip.openblocks.vacuum_hopper.xp", "Жидкий опыт: %s / %s мВ");
         add(ModBlocks.XP_DRAIN.get(), "Слив опыта");
         add(ModBlocks.XP_SHOWER.get(), "Душ опыта");
+        add(ModBlocks.GRAVE.get(), "Надгробие");
+        add(ModItems.GLIDER_WING.get(), "Крыло дельтаплана");
+        add(ModItems.HANG_GLIDER.get(), "Дельтаплан");
+        add(ModItems.LUGGAGE.get(), "Багаж");
+        add("entity.openblocks.luggage", "Багаж");
+        add("entity.openblocks.luggage.special", "Заряженный багаж");
+        add("tooltip.openblocks.luggage.special", "Удар молнии (54 слота)");
+        add(ModItems.SLEEPING_BAG.get(), "Спальный мешок");
+        add(ModItems.DEV_NULL.get(), "/dev/null");
+        add("command.openblocks.inventory.list.empty", "Резервные копии инвентаря для %s не найдены.");
+        add("command.openblocks.inventory.list.header", "Резервные копии для %s (%s):");
+        add("command.openblocks.inventory.restore.failed", "Не удалось восстановить инвентарь для %s.");
+        add("command.openblocks.inventory.restore.success", "Восстановлено %s стаков предметов для %s.");
     }
 
     private static String englishColorName(DyeColor color) {

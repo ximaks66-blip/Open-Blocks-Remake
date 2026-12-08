@@ -2,6 +2,7 @@ package com.openblocks.core.network;
 
 import com.openblocks.OpenBlocks;
 import com.openblocks.feature.elevator.ElevatorTeleportPayload;
+import com.openblocks.feature.glider.GliderSyncPayload;
 import com.openblocks.feature.vacuum.VacuumHopperSidePayload;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -25,6 +26,11 @@ public final class ModNetworking {
             VacuumHopperSidePayload.TYPE,
             VacuumHopperSidePayload.STREAM_CODEC,
             VacuumHopperSidePayload::handleOnServer
+        );
+        registrar.playToClient(
+            GliderSyncPayload.TYPE,
+            GliderSyncPayload.STREAM_CODEC,
+            GliderSyncPayload::handleOnClient
         );
         OpenBlocks.LOGGER.debug("Registered OpenBlocks network registrar (protocol {}).", PROTOCOL_VERSION);
     }

@@ -1,6 +1,8 @@
 package com.openblocks.core.registry;
 
 import com.openblocks.OpenBlocks;
+import com.openblocks.feature.devnull.DevNullData;
+import com.openblocks.feature.luggage.LuggageData;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.bus.api.IEventBus;
@@ -18,6 +20,22 @@ public final class ModDataComponents {
             builder -> builder
                 .persistent(SimpleFluidContent.CODEC)
                 .networkSynchronized(SimpleFluidContent.STREAM_CODEC)
+        );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<LuggageData>> LUGGAGE_DATA =
+        DATA_COMPONENTS.registerComponentType(
+            "luggage_data",
+            builder -> builder
+                .persistent(LuggageData.CODEC)
+                .networkSynchronized(LuggageData.STREAM_CODEC)
+        );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<DevNullData>> DEV_NULL_DATA =
+        DATA_COMPONENTS.registerComponentType(
+            "dev_null_data",
+            builder -> builder
+                .persistent(DevNullData.CODEC)
+                .networkSynchronized(DevNullData.STREAM_CODEC)
         );
 
     private ModDataComponents() {}

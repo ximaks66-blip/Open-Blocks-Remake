@@ -50,7 +50,7 @@ public class VacuumHopperBlockEntity extends BlockEntity implements MenuProvider
     private static final String TAG_XP_TANK = "XpTank";
     private static final String TAG_ITEM_OUTPUTS = "ItemOutputs";
     private static final String TAG_FLUID_OUTPUTS = "FluidOutputs";
-    private static final double PICKUP_DISTANCE_SQR = 1.44;
+    private static final double PICKUP_DISTANCE_SQR = 2.25;
     private static final double PULL_STRENGTH = 0.08;
 
     private final ItemStackHandler inventory = new ItemStackHandler(SLOT_COUNT) {

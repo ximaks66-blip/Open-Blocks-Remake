@@ -1,6 +1,8 @@
 package com.openblocks.core.registry;
 
 import com.openblocks.OpenBlocks;
+import com.openblocks.feature.devnull.DevNullMenu;
+import com.openblocks.feature.luggage.LuggageMenu;
 import com.openblocks.feature.vacuum.VacuumHopperMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
@@ -15,6 +17,10 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<VacuumHopperMenu>> VACUUM_HOPPER =
         MENUS.register("vacuum_hopper", () -> IMenuTypeExtension.create(VacuumHopperMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<LuggageMenu>> LUGGAGE =
+        MENUS.register("luggage", () -> IMenuTypeExtension.create(LuggageMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<DevNullMenu>> DEV_NULL =
+        MENUS.register("dev_null", () -> IMenuTypeExtension.create(DevNullMenu::new));
 
     private ModMenus() {}
 

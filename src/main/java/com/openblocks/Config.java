@@ -85,6 +85,16 @@ public final class Config {
     public static final ModConfigSpec.IntValue XP_SHOWER_INTERVAL;
     public static final ModConfigSpec.IntValue XP_SHOWER_MB_PER_CYCLE;
 
+    // Stage 3 Balance Settings
+    public static final ModConfigSpec.IntValue GRAVE_MAX_BACKUPS_PER_PLAYER;
+    public static final ModConfigSpec.IntValue GRAVE_SEARCH_RADIUS;
+
+    public static final ModConfigSpec.DoubleValue GLIDER_VERTICAL_SPEED;
+    public static final ModConfigSpec.DoubleValue GLIDER_SNEAK_VERTICAL_SPEED;
+    public static final ModConfigSpec.DoubleValue GLIDER_HORIZONTAL_SPEED;
+
+    public static final ModConfigSpec.DoubleValue LUGGAGE_PICKUP_RADIUS;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         Map<String, ModConfigSpec.BooleanValue> flags = new LinkedHashMap<>();
@@ -206,6 +216,33 @@ public final class Config {
         XP_SHOWER_MB_PER_CYCLE = builder
             .comment("Maximum Liquid XP (mB) drained per XP Shower cycle")
             .defineInRange("mbPerCycle", 100, 20, 2000);
+        builder.pop();
+
+        builder.comment("Grave settings").push("grave");
+        GRAVE_MAX_BACKUPS_PER_PLAYER = builder
+            .comment("Maximum number of compressed NBT inventory backups retained per player")
+            .defineInRange("maxBackupsPerPlayer", 10, 1, 100);
+        GRAVE_SEARCH_RADIUS = builder
+            .comment("Search radius in blocks when finding a safe position to place a Grave")
+            .defineInRange("searchRadius", 6, 1, 16);
+        builder.pop();
+
+        builder.comment("Hang Glider settings").push("glider");
+        GLIDER_VERTICAL_SPEED = builder
+            .comment("Maximum downward vertical velocity (blocks/tick) while gliding")
+            .defineInRange("verticalSpeed", -0.12, -0.5, -0.01);
+        GLIDER_SNEAK_VERTICAL_SPEED = builder
+            .comment("Maximum downward vertical velocity (blocks/tick) while sneaking with glider")
+            .defineInRange("sneakVerticalSpeed", -0.24, -0.8, -0.02);
+        GLIDER_HORIZONTAL_SPEED = builder
+            .comment("Horizontal glide speed along look direction")
+            .defineInRange("horizontalSpeed", 0.35, 0.05, 1.5);
+        builder.pop();
+
+        builder.comment("Luggage settings").push("luggage");
+        LUGGAGE_PICKUP_RADIUS = builder
+            .comment("Item scan and pickup radius in blocks for Luggage entity")
+            .defineInRange("pickupRadius", 5.0, 1.0, 16.0);
         builder.pop();
 
         COMMON_SPEC = builder.build();

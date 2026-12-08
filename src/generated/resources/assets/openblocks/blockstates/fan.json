@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=east,powered=false": {
+      "model": "openblocks:block/fan",
+      "y": 90
+    },
+    "facing=east,powered=true": {
+      "model": "openblocks:block/fan",
+      "y": 90
+    },
+    "facing=north,powered=false": {
+      "model": "openblocks:block/fan"
+    },
+    "facing=north,powered=true": {
+      "model": "openblocks:block/fan"
+    },
+    "facing=south,powered=false": {
+      "model": "openblocks:block/fan",
+      "y": 180
+    },
+    "facing=south,powered=true": {
+      "model": "openblocks:block/fan",
+      "y": 180
+    },
+    "facing=west,powered=false": {
+      "model": "openblocks:block/fan",
+      "y": 270
+    },
+    "facing=west,powered=true": {
+      "model": "openblocks:block/fan",
+      "y": 270
+    }
+  }
+}

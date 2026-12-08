@@ -1,0 +1,51 @@
+package com.openblocks;
+
+import com.mojang.logging.LogUtils;
+import com.openblocks.core.network.ModNetworking;
+import com.openblocks.core.registry.ModBlockEntities;
+import com.openblocks.core.registry.ModBlocks;
+import com.openblocks.core.registry.ModCapabilities;
+import com.openblocks.core.registry.ModConditions;
+import com.openblocks.core.registry.ModCreativeTabs;
+import com.openblocks.core.registry.ModDataComponents;
+import com.openblocks.core.registry.ModFluids;
+import com.openblocks.core.registry.ModItems;
+import com.openblocks.core.registry.ModMenus;
+import com.openblocks.core.registry.ModSounds;
+import com.openblocks.datagen.DataGenerators;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import org.slf4j.Logger;
+
+@Mod(OpenBlocks.MOD_ID)
+public final class OpenBlocks {
+    public static final String MOD_ID = "openblocks";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public OpenBlocks(IEventBus modEventBus, ModContainer modContainer) {
+        modContainer.registerConfig(ModConfig.Type.COMMON, Config.COMMON_SPEC);
+
+        ModBlocks.register(modEventBus);
+        ModItems.register(modEventBus);
+        ModBlockEntities.register(modEventBus);
+        ModDataComponents.register(modEventBus);
+        ModFluids.register(modEventBus);
+        ModMenus.register(modEventBus);
+        ModSounds.register(modEventBus);
+        ModConditions.register(modEventBus);
+        ModCreativeTabs.register(modEventBus);
+
+        modEventBus.addListener(ModCapabilities::register);
+        modEventBus.addListener(ModNetworking::register);
+        modEventBus.addListener(DataGenerators::gatherData);
+
+        LOGGER.info("OpenBlocks Modern foundation initialized.");
+    }
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    }
+}

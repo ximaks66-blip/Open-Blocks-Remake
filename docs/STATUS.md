@@ -1,0 +1,45 @@
+# Project Status — OpenBlocks Modern (MC 1.21.1 / NeoForge)
+
+> Legend: `Not Started` | `In Progress` | `In Review` | `Done`
+
+## Stage Tracker
+
+| Фича | Этап | Статус | DataGen | Tests/GameTest | Примечания |
+| --- | --- | --- | --- | --- | --- |
+| Инициализация Git, `.gitignore`, ветка `feat/stage-0-foundation` | Этап 0 | Done | — | — | Репозиторий настроен, `_reference/` исключён |
+| Аудит лицензии и ассетов 1.12.2 (`docs/ASSET_AUDIT.md`) | Этап 0 | Done | — | — | MIT + OpenMods Team сохранены |
+| Сборка Gradle / ModDevGradle / Parchment / JUnit 5 / CI | Этап 0 | Done | — | `XpUtilsTest` | Проверены `compileJava`, `test`, `runData`, `build`, `runGameTestServer` |
+| Память агента (`AGENTS.md`, `DECISIONS.md`, `NEOFORGE_1_21_1_CHEATSHEET.md`) | Этап 0 | Done | — | — | ADR-001..006 и проверенные сниппеты 1.21.1 |
+| Каркас ядра (`OpenBlocks`, `Config`, реестры, `XpUtils`, `ModNetworking`, DataGen) | Этап 0 | Done | `en_us` / `ru_ru` | `XpUtilsTest`, `FoundationGameTests` | Без игровых фич (строго фундамент) |
+| Elevator (16 цветов + тег `openblocks:elevators`) | Этап 1 | Done | Done | `Stage1GameTests` (3 теста) | Серверная валидация, кулдаун, XP через `XpUtils`, цвет |
+| Sponge | Этап 1 | Done | Done | `Stage1GameTests` (1 тест) | Осушение жидкостей + снятие `WATERLOGGED`, защита от рекурсии |
+| Sponge on a Stick | Этап 1 | Done | Done | `Stage1GameTests` / `runData` | Прочность 256, без траты в креативе |
+| Fan | Этап 1 | Done | Done | `FanMathTest` + `Stage1GameTests` | `FACING` + `POWERED`, сила/дальность от редстоуна, блокировка стенами |
+| Bear Trap | Этап 1 | Done | Done | `Stage1GameTests` (1 тест) | Захват `entityInside`, удержание, редстоун / ПКМ |
+| Big Button | Этап 1 | Not Started | Pending | Pending | Настраиваемый импульс |
+| Target | Этап 1 | Not Started | Pending | Pending | Мишень с редстоун-сигналом от точности |
+| Path | Этап 1 | Not Started | Pending | Pending | Декоративный блок дорожки |
+| Rope Ladder | Этап 1 | Not Started | Pending | Pending | Свисающая верёвочная лестница |
+| Vacuum Hopper | Этап 2 | Done | Done | `Stage2GameTests` (1 тест) | 10 слотов, 1100 mB танк XP, раздельная настройка сторон + `invalidateCapabilities`, Menu/Screen |
+| Liquid XP (`c:experience`, ведро) | Этап 2 | Done | Done | `Stage2GameTests` | `1 XP = 20 mB`, общий тег `c:experience`, светимость 10, `RegisterClientExtensionsEvent` |
+| Tank | Этап 2 | Done | Done | `Stage2GameTests` (1 тест) | `SimpleFluidContent` + `copy_components`, выравнивание, BER (`MultiBufferSource`) |
+| XP Drain | Этап 2 | Done | Done | `Stage2GameTests` (1 тест) | Без `BlockEntityTicker` (`entityInside`), слив XP игрока и сфер в нижний `IFluidHandler` |
+| XP Shower | Этап 2 | Done | Done | `Stage2GameTests` (1 тест) | Любой `c:experience` флюид с тыла, спавн `ExperienceOrb`, пауза по редстоуну |
+| XP Bottler | Этап 2 | Not Started | Pending | Pending | Наполнение бутылочек опыта из Liquid XP |
+| Auto Anvil | Этап 2 | Not Started | Pending | Pending | Автоматическая наковальня на Liquid XP |
+| Auto Enchantment Table | Этап 2 | Not Started | Pending | Pending | Автоматическое зачарование на Liquid XP |
+| Grave | Этап 3 | Not Started | Pending | Pending | Бэкап инвентаря, `/ob_inventory restore`, `LOWEST`, `keepInventory`, Curios |
+| Hang Glider | Этап 3 | Not Started | Pending | Pending | Полёт, клиентский рендер, опционально Curios |
+| Luggage | Этап 3 | Not Started | Pending | Pending | Сундук-питомец, сбор дропа |
+| Sleeping Bag | Этап 3 | Not Started | Pending | Pending | Сон без сброса точки возрождения |
+| Dev Null | Этап 3 | Not Started | Pending | Pending | Автоподбор и уничтожение лишних блоков |
+| Cursor | Этап 3 | Not Started | Pending | Pending | Удалённое взаимодействие с блоками |
+| Golden Egg | Этап 3 | Not Started | Pending | Pending | Мини-миньон / пасхалка |
+| Building Guide | Этап 4 | Not Started | Pending | Pending | Голографические фигуры-ориентиры |
+| Canvas / Paint system | Этап 4 | Not Started | Pending | Pending | Paint Mixer, Brush, Squeegee, Stencil, Drawing Table |
+| Sky Blocks | Этап 4 | Not Started | Pending | Pending | Блок неба с кастомным рендером |
+| Trophy | Этап 4 | Not Started | Pending | Pending | Статуи мобов |
+| Sonic Glasses | Этап 4 | Not Started | Pending | Pending | Визуализация звуков |
+| Height Map / Projector | Этап 4 | Not Started | Pending | Pending | Cartographer + голографическая карта |
+| Item Cannon | Этап 4 | Not Started | Pending | Pending | Выстрел предметами по траектории |
+| Sprinkler | Этап 4 | Not Started | Pending | Pending | Ускорение роста культур с костной мукой |

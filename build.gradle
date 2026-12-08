@@ -27,7 +27,25 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // Add here additional repositories if required by some of the dependencies below.
+    // Future integration Maven repositories (uncomment when implementing compat modules):
+    // Curios API (for Hang Glider / Sonic Glasses / Sleeping Bag slots)
+    // maven {
+    //     name = 'Illusive Soulworks (Curios)'
+    //     url = 'https://maven.theillusivec4.top/'
+    // }
+    // JEI (Just Enough Items)
+    // maven {
+    //     name = 'Jared Maven (JEI)'
+    //     url = 'https://maven.blamejared.com/'
+    // }
+    // Jade (WTHIT/HWYLA successor, hosted on Modrinth Maven)
+    // maven {
+    //     name = 'Modrinth'
+    //     url = 'https://api.modrinth.com/maven'
+    //     content {
+    //         includeGroup 'maven.modrinth'
+    //     }
+    // }
 }
 
 base {
@@ -116,27 +134,19 @@ configurations {
 }
 
 dependencies {
-    // Example optional mod dependency with JEI
-    // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
-    // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
-    // compileOnly "mezz.jei:jei-${mc_version}-neoforge-api:${jei_version}"
-    // We add the full version to localRuntime, not runtimeOnly, so that we do not publish a dependency on it
-    // localRuntime "mezz.jei:jei-${mc_version}-neoforge:${jei_version}"
+    // JUnit 5 for pure-logic unit tests (e.g., XpUtilsTest)
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
-    // Example mod dependency using a mod jar from ./libs with a flat dir repository
-    // This maps to ./libs/coolmod-${mc_version}-${coolmod_version}.jar
-    // The group id is ignored when searching -- in this case, it is "blank"
-    // implementation "blank:coolmod-${mc_version}:${coolmod_version}"
+    // Future optional mod integrations (compileOnly + localRuntime):
+    // compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    // compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    // localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+}
 
-    // Example mod dependency using a file as dependency
-    // implementation files("libs/coolmod-${mc_version}-${coolmod_version}.jar")
-
-    // Example project dependency using a sister or child project:
-    // implementation project(":myproject")
-
-    // For more info:
-    // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
-    // http://www.gradle.org/docs/current/userguide/dependency_management.html
+tasks.named('test', Test).configure {
+    useJUnitPlatform()
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
@@ -151,6 +161,9 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_credits            : mod_credits,
+            mod_description        : mod_description,
     ]
     inputs.properties replaceProperties
     expand replaceProperties

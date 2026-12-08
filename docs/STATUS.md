@@ -1,4 +1,4 @@
-# Project Status — OpenBlocks Modern (MC 1.21.1 / NeoForge)
+# Project Status — Open Blocks Remake (MC 1.21.1 / NeoForge)
 
 > Legend: `Not Started` | `In Progress` | `In Review` | `Done`
 

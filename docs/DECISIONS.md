@@ -1,4 +1,4 @@
-# Architecture Decision Records (ADR) — OpenBlocks Modern
+# Architecture Decision Records (ADR) — Open Blocks Remake
 
 ## ADR-001: Clean-Room Rewrite Without OpenModsLib
 - **Status:** Accepted

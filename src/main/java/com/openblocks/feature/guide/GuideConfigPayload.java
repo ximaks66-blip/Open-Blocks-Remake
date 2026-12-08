@@ -59,15 +59,24 @@ public record GuideConfigPayload(
                 || !(context.player() instanceof ServerPlayer player)) {
                 return;
             }
-            if (player.distanceToSqr(Vec3.atCenterOf(payload.pos())) > 64.0
-                || !player.serverLevel().isLoaded(payload.pos())) {
+            GuideShape[] shapes = GuideShape.values();
+            int maxSize = Config.COMMON_SPEC.isLoaded() ? Config.GUIDE_MAX_RADIUS.get() : 32;
+            if (!(player.containerMenu instanceof GuideConfigMenuAccess guideMenu)
+                || !guideMenu.getGuideConfigPos().equals(payload.pos())
+                || payload.shapeOrdinal() < 0 || payload.shapeOrdinal() >= shapes.length
+                || payload.sizeX() < 1 || payload.sizeX() > maxSize
+                || payload.sizeY() < 1 || payload.sizeY() > maxSize
+                || payload.sizeZ() < 1 || payload.sizeZ() > maxSize
+                || payload.color() < 0 || payload.color() > 0xFFFFFF) {
                 return;
             }
-            if (player.serverLevel().getBlockEntity(payload.pos()) instanceof GuideBlockEntity guide) {
-                GuideShape[] shapes = GuideShape.values();
-                GuideShape shape = shapes[Math.floorMod(payload.shapeOrdinal(), shapes.length)];
+            if (player.distanceToSqr(Vec3.atCenterOf(payload.pos())) > 64.0
+                || !player.level().isLoaded(payload.pos())) {
+                return;
+            }
+            if (player.level().getBlockEntity(payload.pos()) instanceof GuideBlockEntity guide) {
                 guide.applyValidatedConfig(
-                    shape,
+                    shapes[payload.shapeOrdinal()],
                     payload.sizeX(),
                     payload.sizeY(),
                     payload.sizeZ(),

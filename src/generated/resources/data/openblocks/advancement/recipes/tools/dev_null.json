@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:dev_null"
+        "recipes": "openblocks:dev_null"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

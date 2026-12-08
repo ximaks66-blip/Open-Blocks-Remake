@@ -4,15 +4,20 @@ import com.openblocks.Config;
 import com.openblocks.core.registry.ModBlockEntities;
 import com.openblocks.core.registry.ModDataComponents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -27,30 +32,30 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 public class TrophyBlockEntity extends BlockEntity {
-    public static final ResourceLocation DEFAULT_ENTITY_TYPE = ResourceLocation.withDefaultNamespace("chicken");
+    public static final Identifier DEFAULT_ENTITY_TYPE = Identifier.withDefaultNamespace("chicken");
 
     private static final String TAG_ENTITY_TYPE = "EntityType";
     private static final String TAG_LAST_ACTIVATED = "LastActivated";
 
-    private ResourceLocation entityTypeId = DEFAULT_ENTITY_TYPE;
+    private Identifier entityTypeId = DEFAULT_ENTITY_TYPE;
     private long lastActivatedGameTime = Long.MIN_VALUE;
 
     public TrophyBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TROPHY.get(), pos, state);
     }
 
-    public ResourceLocation getEntityTypeId() {
+    public Identifier getEntityTypeId() {
         return entityTypeId;
     }
 
-    public void setEntityTypeId(ResourceLocation entityTypeId) {
-        ResourceLocation valid = BuiltInRegistries.ENTITY_TYPE.containsKey(entityTypeId)
+    public void setEntityTypeId(Identifier entityTypeId) {
+        Identifier valid = BuiltInRegistries.ENTITY_TYPE.containsKey(entityTypeId)
                 ? entityTypeId
                 : DEFAULT_ENTITY_TYPE;
         if (!this.entityTypeId.equals(valid)) {
             this.entityTypeId = valid;
             setChanged();
-            if (level != null && !level.isClientSide) {
+            if (level != null && !level.isClientSide()) {
                 BlockState state = getBlockState();
                 level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
             }
@@ -58,7 +63,7 @@ public class TrophyBlockEntity extends BlockEntity {
     }
 
     public boolean activate(Player player) {
-        if (level == null || level.isClientSide) {
+        if (level == null || level.isClientSide()) {
             return false;
         }
 
@@ -80,21 +85,22 @@ public class TrophyBlockEntity extends BlockEntity {
         if (level == null) {
             return;
         }
-        SoundEvent sound = switch (entityTypeId.getPath()) {
-            case "chicken" -> SoundEvents.CHICKEN_AMBIENT;
-            case "creeper" -> SoundEvents.CREEPER_PRIMED;
-            case "skeleton" -> SoundEvents.SKELETON_AMBIENT;
-            case "cow" -> SoundEvents.COW_AMBIENT;
-            case "pig" -> SoundEvents.PIG_AMBIENT;
-            case "spider" -> SoundEvents.SPIDER_AMBIENT;
-            case "zombie" -> SoundEvents.ZOMBIE_AMBIENT;
-            case "enderman" -> SoundEvents.ENDERMAN_AMBIENT;
-            case "blaze" -> SoundEvents.BLAZE_AMBIENT;
-            case "villager" -> SoundEvents.VILLAGER_AMBIENT;
-            case "squid" -> SoundEvents.SQUID_AMBIENT;
-            case "wolf" -> SoundEvents.WOLF_AMBIENT;
-            default -> SoundEvents.EXPERIENCE_ORB_PICKUP;
+        String soundPath = switch (entityTypeId.getPath()) {
+            case "chicken" -> "entity.chicken.ambient";
+            case "creeper" -> "entity.creeper.primed";
+            case "skeleton" -> "entity.skeleton.ambient";
+            case "cow" -> "entity.cow.ambient";
+            case "pig" -> "entity.pig.ambient";
+            case "spider" -> "entity.spider.ambient";
+            case "zombie" -> "entity.zombie.ambient";
+            case "enderman" -> "entity.enderman.ambient";
+            case "blaze" -> "entity.blaze.ambient";
+            case "villager" -> "entity.villager.ambient";
+            case "squid" -> "entity.squid.ambient";
+            case "wolf" -> "entity.wolf.ambient";
+            default -> "entity.experience_orb.pickup";
         };
+        SoundEvent sound = BuiltInRegistries.SOUND_EVENT.getValue(Identifier.fromNamespaceAndPath("minecraft", soundPath));
         level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, 0.8F, 1.0F);
     }
 
@@ -150,24 +156,24 @@ public class TrophyBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.putString(TAG_ENTITY_TYPE, entityTypeId.toString());
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putString(TAG_ENTITY_TYPE, entityTypeId.toString());
         if (lastActivatedGameTime != Long.MIN_VALUE) {
-            tag.putLong(TAG_LAST_ACTIVATED, lastActivatedGameTime);
+            output.putLong(TAG_LAST_ACTIVATED, lastActivatedGameTime);
         }
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        if (tag.contains(TAG_ENTITY_TYPE)) {
-            ResourceLocation parsed = ResourceLocation.tryParse(tag.getString(TAG_ENTITY_TYPE));
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        if (input.getString(TAG_ENTITY_TYPE).isPresent()) {
+            Identifier parsed = Identifier.tryParse(input.getStringOr(TAG_ENTITY_TYPE, ""));
             entityTypeId = (parsed != null && BuiltInRegistries.ENTITY_TYPE.containsKey(parsed))
                     ? parsed
                     : DEFAULT_ENTITY_TYPE;
         }
-        lastActivatedGameTime = tag.contains(TAG_LAST_ACTIVATED) ? tag.getLong(TAG_LAST_ACTIVATED) : Long.MIN_VALUE;
+        lastActivatedGameTime = input.getLong(TAG_LAST_ACTIVATED).orElse(Long.MIN_VALUE);
     }
 
     @Override
@@ -190,7 +196,7 @@ public class TrophyBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentInput componentInput) {
+    protected void applyImplicitComponents(DataComponentGetter componentInput) {
         super.applyImplicitComponents(componentInput);
         TrophyData data = componentInput.get(ModDataComponents.TROPHY_DATA.get());
         if (data != null) {

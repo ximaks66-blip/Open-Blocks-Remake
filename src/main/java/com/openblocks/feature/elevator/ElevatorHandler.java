@@ -19,6 +19,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -52,6 +53,9 @@ public final class ElevatorHandler {
         if (player.isSpectator() || player.isPassenger()) {
             return false;
         }
+        if (!level.isLoaded(player.blockPosition())) {
+            return false;
+        }
 
         long gameTime = level.getGameTime();
         int cooldown = Config.ELEVATOR_COOLDOWN_TICKS.get();
@@ -65,6 +69,9 @@ public final class ElevatorHandler {
             return false;
         }
         BlockPos originPos = originOpt.get();
+        if (!level.isLoaded(originPos) || player.distanceToSqr(Vec3.atCenterOf(originPos)) > 64.0) {
+            return false;
+        }
         BlockState originState = level.getBlockState(originPos);
         DyeColor originColor = originState.getBlock() instanceof ElevatorBlock elevator ? elevator.getColor() : null;
 
@@ -93,17 +100,24 @@ public final class ElevatorHandler {
         double destX = Config.ELEVATOR_CENTER_ON_BLOCK.get() ? targetPos.getX() + 0.5 : player.getX();
         double destY = targetPos.getY() + 1.0;
         double destZ = Config.ELEVATOR_CENTER_ON_BLOCK.get() ? targetPos.getZ() + 0.5 : player.getZ();
+        Vec3 motion = player.getDeltaMovement();
+        Vec3 destinationMotion = new Vec3(motion.x, 0.0, motion.z);
 
         if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.teleportTo(level, destX, destY, destZ, serverPlayer.getYRot(), serverPlayer.getXRot());
+            serverPlayer.teleport(new TeleportTransition(
+                level,
+                new Vec3(destX, destY, destZ),
+                destinationMotion,
+                serverPlayer.getYRot(),
+                serverPlayer.getXRot(),
+                TeleportTransition.DO_NOTHING
+            ));
         } else {
             player.setPos(destX, destY, destZ);
         }
 
         player.fallDistance = 0.0F;
-        Vec3 motion = player.getDeltaMovement();
-        player.setDeltaMovement(motion.x, 0.0, motion.z);
-        player.hurtMarked = true;
+        player.setDeltaMovement(destinationMotion);
 
         level.playSound(null, destX, destY, destZ, SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 1.0F, 1.0F);
         LAST_TELEPORT_TICK.put(player.getUUID(), gameTime);
@@ -162,7 +176,9 @@ public final class ElevatorHandler {
     public static boolean hasHeadroom(Level level, BlockPos elevatorPos) {
         BlockPos head1 = elevatorPos.above(1);
         BlockPos head2 = elevatorPos.above(2);
-        return !level.isOutsideBuildHeight(head2)
+        return level.isLoaded(head1)
+            && level.isLoaded(head2)
+            && !level.isOutsideBuildHeight(head2)
             && level.getBlockState(head1).getCollisionShape(level, head1).isEmpty()
             && level.getBlockState(head2).getCollisionShape(level, head2).isEmpty();
     }

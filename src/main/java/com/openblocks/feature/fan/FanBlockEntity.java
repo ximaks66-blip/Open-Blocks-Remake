@@ -69,7 +69,6 @@ public class FanBlockEntity extends BlockEntity {
                 motion.y,
                 motion.z + facing.getStepZ() * force
             );
-            entity.hurtMarked = true;
         }
     }
 
@@ -117,7 +116,7 @@ public class FanBlockEntity extends BlockEntity {
                 minZ = pos.getZ() - range;
                 maxZ = pos.getZ();
             }
-            default -> {}
+            default -> throw new IllegalStateException("Fan facing must be horizontal: " + facing);
         }
         return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
     }

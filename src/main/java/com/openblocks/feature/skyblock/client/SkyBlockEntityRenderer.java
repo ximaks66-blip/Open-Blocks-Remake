@@ -4,83 +4,66 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.openblocks.feature.skyblock.SkyBlock;
 import com.openblocks.feature.skyblock.SkyBlockEntity;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import org.joml.Matrix4f;
+import net.minecraft.world.phys.Vec3;
 
-public class SkyBlockEntityRenderer implements BlockEntityRenderer<SkyBlockEntity> {
-    public SkyBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
+public final class SkyBlockEntityRenderer implements BlockEntityRenderer<SkyBlockEntity, SkyBlockEntityRenderer.State> {
+    public static final class State extends BlockEntityRenderState {
+        private final boolean[] visibleFaces = new boolean[Direction.values().length];
+    }
+
+    public SkyBlockEntityRenderer(BlockEntityRendererProvider.Context context) {}
+
+    @Override
+    public State createRenderState() { return new State(); }
+
+    @Override
+    public void extractRenderState(SkyBlockEntity blockEntity, State state, float partialTick, Vec3 cameraPos,
+            net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverlay breakProgress) {
+        BlockEntityRenderState.extractBase(blockEntity, state, breakProgress);
+        BlockState blockState = blockEntity.getBlockState();
+        Level level = blockEntity.getLevel();
+        boolean active = blockState.getBlock() instanceof SkyBlock skyBlock && skyBlock.isActive(blockState) && level != null;
+        BlockPos pos = blockEntity.getBlockPos();
+        for (Direction direction : Direction.values()) {
+            BlockPos neighborPos = pos.relative(direction);
+            state.visibleFaces[direction.ordinal()] = active && Block.shouldRenderFace(
+                level, pos, blockState, level.getBlockState(neighborPos), direction
+            );
+        }
     }
 
     @Override
-    public void render(SkyBlockEntity blockEntity, float partialTick, PoseStack poseStack,
-            MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        BlockState state = blockEntity.getBlockState();
-        if (!(state.getBlock() instanceof SkyBlock skyBlock) || !skyBlock.isActive(state)) {
-            return;
-        }
-        Level level = blockEntity.getLevel();
-        if (level == null) {
-            return;
-        }
-
-        BlockPos pos = blockEntity.getBlockPos();
-        Matrix4f pose = poseStack.last().pose();
-        VertexConsumer consumer = bufferSource.getBuffer(RenderType.endPortal());
-
-        for (Direction direction : Direction.values()) {
-            BlockPos neighborPos = pos.relative(direction);
-            if (Block.shouldRenderFace(state, level, pos, direction, neighborPos)) {
-                renderFace(pose, consumer, direction);
+    public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState cameraState) {
+        boolean any = false;
+        for (boolean visible : state.visibleFaces) any |= visible;
+        if (!any) return;
+        collector.submitCustomGeometry(poseStack, RenderTypes.endPortal(), (pose, consumer) -> {
+            for (Direction direction : Direction.values()) {
+                if (state.visibleFaces[direction.ordinal()]) renderFace(pose, consumer, direction);
             }
-        }
+        });
     }
 
-    private static void renderFace(Matrix4f pose, VertexConsumer consumer, Direction direction) {
-        switch (direction) {
-            case NORTH -> {
-                consumer.addVertex(pose, 1.0F, 0.0F, 0.0F);
-                consumer.addVertex(pose, 0.0F, 0.0F, 0.0F);
-                consumer.addVertex(pose, 0.0F, 1.0F, 0.0F);
-                consumer.addVertex(pose, 1.0F, 1.0F, 0.0F);
-            }
-            case SOUTH -> {
-                consumer.addVertex(pose, 0.0F, 0.0F, 1.0F);
-                consumer.addVertex(pose, 1.0F, 0.0F, 1.0F);
-                consumer.addVertex(pose, 1.0F, 1.0F, 1.0F);
-                consumer.addVertex(pose, 0.0F, 1.0F, 1.0F);
-            }
-            case WEST -> {
-                consumer.addVertex(pose, 0.0F, 0.0F, 0.0F);
-                consumer.addVertex(pose, 0.0F, 0.0F, 1.0F);
-                consumer.addVertex(pose, 0.0F, 1.0F, 1.0F);
-                consumer.addVertex(pose, 0.0F, 1.0F, 0.0F);
-            }
-            case EAST -> {
-                consumer.addVertex(pose, 1.0F, 0.0F, 1.0F);
-                consumer.addVertex(pose, 1.0F, 0.0F, 0.0F);
-                consumer.addVertex(pose, 1.0F, 1.0F, 0.0F);
-                consumer.addVertex(pose, 1.0F, 1.0F, 1.0F);
-            }
-            case DOWN -> {
-                consumer.addVertex(pose, 0.0F, 0.0F, 0.0F);
-                consumer.addVertex(pose, 1.0F, 0.0F, 0.0F);
-                consumer.addVertex(pose, 1.0F, 0.0F, 1.0F);
-                consumer.addVertex(pose, 0.0F, 0.0F, 1.0F);
-            }
-            case UP -> {
-                consumer.addVertex(pose, 0.0F, 1.0F, 1.0F);
-                consumer.addVertex(pose, 1.0F, 1.0F, 1.0F);
-                consumer.addVertex(pose, 1.0F, 1.0F, 0.0F);
-                consumer.addVertex(pose, 0.0F, 1.0F, 0.0F);
-            }
-        }
+    private static void renderFace(PoseStack.Pose pose, VertexConsumer consumer, Direction direction) {
+        float[][] vertices = switch (direction) {
+            case NORTH -> new float[][] {{1,0,0},{0,0,0},{0,1,0},{1,1,0}};
+            case SOUTH -> new float[][] {{0,0,1},{1,0,1},{1,1,1},{0,1,1}};
+            case WEST -> new float[][] {{0,0,0},{0,0,1},{0,1,1},{0,1,0}};
+            case EAST -> new float[][] {{1,0,1},{1,0,0},{1,1,0},{1,1,1}};
+            case DOWN -> new float[][] {{0,0,0},{1,0,0},{1,0,1},{0,0,1}};
+            case UP -> new float[][] {{0,1,1},{1,1,1},{1,1,0},{0,1,0}};
+        };
+        for (float[] vertex : vertices) consumer.addVertex(pose, vertex[0], vertex[1], vertex[2]);
     }
 }

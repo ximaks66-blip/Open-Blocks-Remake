@@ -13,7 +13,8 @@ import com.openblocks.feature.xp.XpBottlerBlock;
 import com.openblocks.feature.xp.XpBottlerBlockEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.fluids.FluidStack;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
@@ -27,12 +28,15 @@ import snownee.jade.api.config.IPluginConfig;
 
 @WailaPlugin
 public class OpenBlocksJadePlugin implements IWailaPlugin {
-    private static final ResourceLocation TANK_UID = OpenBlocks.id("jade_tank");
-    private static final ResourceLocation GRAVE_UID = OpenBlocks.id("jade_grave");
-    private static final ResourceLocation XP_UID = OpenBlocks.id("jade_xp_machine");
+    private static final Identifier TANK_UID = OpenBlocks.id("jade_tank");
+    private static final Identifier GRAVE_UID = OpenBlocks.id("jade_grave");
+    private static final Identifier XP_UID = OpenBlocks.id("jade_xp_machine");
 
     @Override
     public void register(IWailaCommonRegistration registration) {
+        if (!ModList.get().isLoaded("jade")) {
+            return;
+        }
         registration.registerBlockDataProvider(TankProvider.INSTANCE, TankBlockEntity.class);
         registration.registerBlockDataProvider(GraveProvider.INSTANCE, GraveBlockEntity.class);
         registration.registerBlockDataProvider(XpMachineProvider.INSTANCE, XpBottlerBlockEntity.class);
@@ -42,6 +46,9 @@ public class OpenBlocksJadePlugin implements IWailaPlugin {
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
+        if (!ModList.get().isLoaded("jade")) {
+            return;
+        }
         registration.registerBlockComponent(TankProvider.INSTANCE, TankBlock.class);
         registration.registerBlockComponent(GraveProvider.INSTANCE, GraveBlock.class);
         registration.registerBlockComponent(XpMachineProvider.INSTANCE, XpBottlerBlock.class);
@@ -53,7 +60,7 @@ public class OpenBlocksJadePlugin implements IWailaPlugin {
         INSTANCE;
 
         @Override
-        public ResourceLocation getUid() {
+        public Identifier getUid() {
             return TANK_UID;
         }
 
@@ -83,7 +90,7 @@ public class OpenBlocksJadePlugin implements IWailaPlugin {
         INSTANCE;
 
         @Override
-        public ResourceLocation getUid() {
+        public Identifier getUid() {
             return GRAVE_UID;
         }
 
@@ -107,7 +114,7 @@ public class OpenBlocksJadePlugin implements IWailaPlugin {
         INSTANCE;
 
         @Override
-        public ResourceLocation getUid() {
+        public Identifier getUid() {
             return XP_UID;
         }
 
@@ -132,7 +139,7 @@ public class OpenBlocksJadePlugin implements IWailaPlugin {
         @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
             CompoundTag data = accessor.getServerData();
-            if (data.contains("XpCap") && data.getInt("XpCap") > 0) {
+            if (data.contains("XpCap") && data.getIntOr("XpCap", 0) > 0) {
                 tooltip.add(Component.literal("Liquid XP: " + data.getInt("XpAmount") + " / " + data.getInt("XpCap") + " mB"));
             }
         }

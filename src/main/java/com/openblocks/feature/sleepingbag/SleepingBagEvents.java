@@ -2,6 +2,7 @@ package com.openblocks.feature.sleepingbag;
 
 import com.openblocks.OpenBlocks;
 import com.openblocks.core.registry.ModAttachments;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -27,7 +28,9 @@ public final class SleepingBagEvents {
     public static void onCanContinueSleeping(CanContinueSleepingEvent event) {
         if (event.getEntity() instanceof Player player
             && Boolean.TRUE.equals(player.getData(ModAttachments.SLEEPING_IN_BAG))) {
-            boolean canSleep = !player.level().isDay() || player.level().isThundering();
+            boolean canSleep = player.level().environmentAttributes()
+                .getValue(EnvironmentAttributes.BED_RULE, player.blockPosition())
+                .canSleep(player.level());
             event.setContinueSleeping(canSleep);
         }
     }

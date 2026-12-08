@@ -8,9 +8,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import com.openblocks.core.util.OpenBlocksItemStorage;
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -46,13 +45,14 @@ public class LuggageMenu extends AbstractContainerMenu {
         this.rows = special ? 6 : 3;
         this.slotCount = this.rows * 9;
 
-        IItemHandler handler = luggage != null
+        OpenBlocksItemStorage handler = luggage != null
             ? luggage.getInventory()
-            : new ItemStackHandler(this.slotCount);
+            : new OpenBlocksItemStorage(this.slotCount);
 
         for (int row = 0; row < this.rows; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new SlotItemHandler(handler, col + row * 9, 8 + col * 18, 18 + row * 18));
+                int index = col + row * 9;
+                addSlot(new ResourceHandlerSlot(handler, handler::set, index, 8 + col * 18, 18 + row * 18));
             }
         }
 

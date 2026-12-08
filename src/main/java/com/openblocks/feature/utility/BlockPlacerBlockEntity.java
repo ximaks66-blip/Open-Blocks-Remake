@@ -5,6 +5,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BlockItem;
@@ -13,20 +15,20 @@ import net.minecraft.world.item.context.DirectionalPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.openblocks.core.util.OpenBlocksItemStorage;
 
 public class BlockPlacerBlockEntity extends BlockEntity {
     public static final int SLOT_COUNT = 9;
     private static final String TAG_INVENTORY = "Inventory";
 
-    private final ItemStackHandler inventory = new ItemStackHandler(SLOT_COUNT) {
+    private final OpenBlocksItemStorage inventory = new OpenBlocksItemStorage(SLOT_COUNT) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return stack.getItem() instanceof BlockItem;
         }
 
         @Override
-        protected void onContentsChanged(int slot) {
+        protected void onStackContentsChanged(int slot) {
             setChanged();
         }
     };
@@ -35,12 +37,12 @@ public class BlockPlacerBlockEntity extends BlockEntity {
         super(ModBlockEntities.BLOCK_PLACER.get(), pos, state);
     }
 
-    public ItemStackHandler getInventory() {
+    public OpenBlocksItemStorage getInventory() {
         return inventory;
     }
 
     public boolean tryPlaceFrontBlock(Direction facing) {
-        if (level == null || level.isClientSide) {
+        if (level == null || level.isClientSide()) {
             return false;
         }
         BlockPos targetPos = worldPosition.relative(facing);
@@ -74,16 +76,14 @@ public class BlockPlacerBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.put(TAG_INVENTORY, inventory.serializeNBT(registries));
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putChild(TAG_INVENTORY, inventory);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        if (tag.contains(TAG_INVENTORY)) {
-            inventory.deserializeNBT(registries, tag.getCompound(TAG_INVENTORY));
-        }
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        input.readChild(TAG_INVENTORY, inventory);
     }
 }

@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.3.0-beta.1+neoforge.26.3
+
+### Minecraft 26.3 / NeoForge acceptance port
+- Updated the target to Minecraft 26.3, NeoForge 26.3.0.119, ModDevGradle 2.0.149, Gradle 9.2.1, and Java 25.
+- Migrated item/fluid automation to NeoForge's transactional `ResourceHandler` APIs; updated DataGen to registry bootstrap, `ContextIntProviders`, and the unified `Tags.BlockItems` tags.
+- Kept Liquid XP at 1 XP = 20 mB under the shared `c:experience` tag, and retained server-side Grave backups and `/ob_inventory` recovery.
+- Added feature-gated Paint Mixer inventory and guarded Tank/Vacuum Hopper fluid capabilities. Prevented external automation from inserting into XP Bottler and Auto Anvil output slots.
+- Hardened server payload checks. Guide configuration updates now require a matching Guide-specific open menu; no generic machine menu authorizes them.
+- Added GameTests for unrelated-menu packet rejection and machine output-slot insertion rules; updated dedicated-server GameTest player creation to current APIs.
+- Removed deprecated `Tags.Items.*` and `GameTestHelper.makeMockServerPlayerInLevel()` usages.
+- Verified 49 generated/model JSON definitions and 64 texture links against on-disk PNGs; bundled no `.ogg` files.
+- Curios, JEI, and Jade API artifacts resolve as `compileOnly`; runtime plugin behavior with the optional mods installed remains untested.
+
+### Acceptance results
+- `compileJava`, `test`, `runData`, `runGameTestServer` (35 tests), `runServer` startup and `stop`, and `build` pass on Java 25.
+- Dist safety, non-ticking block, GPU-buffer/OpenGL, placeholder, texture, and `.ogg` audits pass.
+
 ## v0.1.0-beta.1
 ### Stage 5 — Final Features, Compat & Release Gate
 - Added Liquid XP machines: **XP Bottler**, **Auto Anvil**, and **Auto Enchantment Table** with `Capabilities.FluidHandler.BLOCK`, `Capabilities.ItemHandler.BLOCK`, menus, screens, and server-validated packets.

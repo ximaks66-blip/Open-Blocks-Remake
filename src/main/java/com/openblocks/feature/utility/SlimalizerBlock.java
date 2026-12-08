@@ -1,4 +1,5 @@
 package com.openblocks.feature.utility;
+import com.openblocks.core.util.OpenBlocksBlockProperties;
 
 import com.openblocks.Config;
 import net.minecraft.core.BlockPos;
@@ -26,7 +27,7 @@ public class SlimalizerBlock extends Block {
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
     public SlimalizerBlock() {
-        super(BlockBehaviour.Properties.of()
+        super(OpenBlocksBlockProperties.of()
                 .mapColor(MapColor.COLOR_GREEN)
                 .strength(1.5F, 4.0F)
                 .sound(SoundType.SLIME_BLOCK));
@@ -39,8 +40,8 @@ public class SlimalizerBlock extends Block {
     }
 
     public static boolean isSlimeChunk(ServerLevel level, BlockPos pos) {
-        ChunkPos chunkPos = new ChunkPos(pos);
-        return WorldgenRandom.seedSlimeChunk(chunkPos.x, chunkPos.z, level.getSeed(), 987234911L).nextInt(10) == 0;
+        ChunkPos chunkPos = new ChunkPos(pos.getX() >> 4, pos.getZ() >> 4);
+        return WorldgenRandom.seedSlimeChunk(chunkPos.x(), chunkPos.z(), level.getSeed(), 987234911L).nextInt(10) == 0;
     }
 
     @Nullable

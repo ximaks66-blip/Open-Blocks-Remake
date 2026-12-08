@@ -25,7 +25,7 @@ public record DevNullData(ItemContainerContents item) {
         );
 
     public ItemStack getStoredStack() {
-        return this.item.getSlots() > 0 ? this.item.getStackInSlot(0).copy() : ItemStack.EMPTY;
+        return this.item.copyOne();
     }
 
     public static DevNullData of(ItemStack stack) {

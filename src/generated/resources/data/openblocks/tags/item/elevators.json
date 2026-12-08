@@ -1,4 +1,5 @@
 {
+  "replace": false,
   "values": [
     "openblocks:white_elevator",
     "openblocks:orange_elevator",

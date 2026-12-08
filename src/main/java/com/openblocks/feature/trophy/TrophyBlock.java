@@ -1,6 +1,6 @@
 package com.openblocks.feature.trophy;
+import com.openblocks.core.util.OpenBlocksBlockProperties;
 
-import com.mojang.serialization.MapCodec;
 import com.openblocks.Config;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,11 +27,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class TrophyBlock extends HorizontalDirectionalBlock implements EntityBlock {
-    public static final MapCodec<TrophyBlock> CODEC = simpleCodec(TrophyBlock::new);
     private static final VoxelShape SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 4.0, 13.0);
 
     public TrophyBlock() {
-        this(BlockBehaviour.Properties.of()
+        this(OpenBlocksBlockProperties.of()
                 .mapColor(MapColor.GOLD)
                 .strength(1.5F, 6.0F)
                 .sound(SoundType.METAL)
@@ -41,11 +40,6 @@ public class TrophyBlock extends HorizontalDirectionalBlock implements EntityBlo
     private TrophyBlock(BlockBehaviour.Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -70,7 +64,7 @@ public class TrophyBlock extends HorizontalDirectionalBlock implements EntityBlo
         if (!Config.isFeatureEnabled("trophy")) {
             return InteractionResult.PASS;
         }
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
         if (level.getBlockEntity(pos) instanceof TrophyBlockEntity trophy) {
@@ -80,11 +74,11 @@ public class TrophyBlock extends HorizontalDirectionalBlock implements EntityBlo
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
+    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         if (level.getBlockEntity(pos) instanceof TrophyBlockEntity trophy) {
             return TrophyBlockItem.createStack(trophy.getEntityTypeId());
         }
-        return super.getCloneItemStack(state, target, level, pos, player);
+        return super.getCloneItemStack(level, pos, state, includeData);
     }
 
     @Nullable

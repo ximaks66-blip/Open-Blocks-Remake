@@ -1,10 +1,12 @@
 package com.openblocks.feature.tank;
+import com.openblocks.core.util.OpenBlocksBlockProperties;
 
 import com.openblocks.Config;
 import com.openblocks.core.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -19,7 +21,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -27,16 +30,16 @@ import org.jetbrains.annotations.Nullable;
  */
 public class TankBlock extends Block implements EntityBlock {
     public TankBlock() {
-        super(Properties.of()
+        super(OpenBlocksBlockProperties.of()
             .mapColor(MapColor.COLOR_BLACK)
             .strength(1.5F)
             .sound(SoundType.GLASS)
             .noOcclusion()
-            .isViewBlocking((state, level, pos) -> false));
+            .isViewBlocking((state, level, pos, shape) -> false));
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(
+    protected InteractionResult useItemOn(
         ItemStack stack,
         BlockState state,
         Level level,
@@ -46,18 +49,21 @@ public class TankBlock extends Block implements EntityBlock {
         BlockHitResult hitResult
     ) {
         if (!Config.isFeatureEnabled("tank")) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         }
-        if (FluidUtil.interactWithFluidHandler(player, hand, level, pos, hitResult.getDirection())) {
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        try (Transaction transaction = Transaction.openRoot()) {
+            if (FluidUtil.interactWithFluidHandler(player, hand, level, pos, hitResult.getDirection(), transaction)) {
+                transaction.commit();
+                return InteractionResult.SUCCESS;
+            }
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.PASS;
     }
 
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof TankBlockEntity tank) {
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof TankBlockEntity tank) {
             tank.markNeedsEqualize();
         }
     }
@@ -68,11 +74,11 @@ public class TankBlock extends Block implements EntityBlock {
         Level level,
         BlockPos pos,
         Block neighborBlock,
-        BlockPos neighborPos,
+        net.minecraft.world.level.redstone.Orientation orientation,
         boolean movedByPiston
     ) {
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof TankBlockEntity tank) {
+        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof TankBlockEntity tank) {
             tank.markNeedsEqualize();
         }
     }
@@ -94,7 +100,7 @@ public class TankBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
         if (level.getBlockEntity(pos) instanceof TankBlockEntity tank) {
             int cap = tank.getCapacity();
             if (cap > 0 && tank.getFluidAmount() > 0) {
@@ -115,7 +121,7 @@ public class TankBlock extends Block implements EntityBlock {
         BlockState state,
         BlockEntityType<T> type
     ) {
-        if (level.isClientSide || type != ModBlockEntities.TANK.get()) {
+        if (level.isClientSide() || type != ModBlockEntities.TANK.get()) {
             return null;
         }
         return (lvl, pos, st, be) -> TankBlockEntity.serverTick(lvl, pos, st, (TankBlockEntity) be);

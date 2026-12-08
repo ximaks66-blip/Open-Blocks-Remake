@@ -1,45 +1,22 @@
 package com.openblocks.datagen;
 
-import java.util.concurrent.CompletableFuture;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.DataGenerator;
+import com.openblocks.OpenBlocks;
 import net.minecraft.data.PackOutput;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 
-/**
- * Central NeoForge DataGen wiring ({@link GatherDataEvent}).
- */
+/** Registers 26.3 registry-bootstrap and ordinary data providers. */
 public final class DataGenerators {
     private DataGenerators() {}
 
-    public static void gatherData(GatherDataEvent event) {
-        DataGenerator generator = event.getGenerator();
-        PackOutput packOutput = generator.getPackOutput();
-        ExistingFileHelper existingFileHelper = event.getExistingFileHelper();
-        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
+    public static void gatherServerData(GatherDataEvent.Server event) {
+        PackOutput output = event.getGenerator().getPackOutput();
+        event.addProvider(new ModTagProvider(output));
+    }
 
-        // Client resources
-        generator.addProvider(event.includeClient(), new ModBlockStateProvider(packOutput, existingFileHelper));
-        generator.addProvider(event.includeClient(), new ModItemModelProvider(packOutput, existingFileHelper));
-        generator.addProvider(event.includeClient(), new ModLangProvider(packOutput, "en_us"));
-        generator.addProvider(event.includeClient(), new ModLangProvider(packOutput, "ru_ru"));
-
-        // Server data
-        generator.addProvider(event.includeServer(), new ModRecipeProvider(packOutput, lookupProvider));
-        generator.addProvider(event.includeServer(), ModLootTableProvider.create(packOutput, lookupProvider));
-
-        ModBlockTagsProvider blockTagsProvider = generator.addProvider(
-            event.includeServer(),
-            new ModBlockTagsProvider(packOutput, lookupProvider, existingFileHelper)
-        );
-        generator.addProvider(
-            event.includeServer(),
-            new ModItemTagsProvider(packOutput, lookupProvider, blockTagsProvider.contentsGetter(), existingFileHelper)
-        );
-        generator.addProvider(
-            event.includeServer(),
-            new ModFluidTagsProvider(packOutput, lookupProvider, existingFileHelper)
-        );
+    public static void gatherRegistryEntries(GatherDataRegistryEntriesEvent event) {
+        event.gatherFor(OpenBlocks.MOD_ID)
+            .recipe(ModRecipeProvider::new)
+            .lootTable(ModLootTableProvider.blockLootEntry());
     }
 }

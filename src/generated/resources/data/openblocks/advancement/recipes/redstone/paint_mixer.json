@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:paint_mixer"
+        "recipes": "openblocks:paint_mixer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -21,7 +21,6 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -29,27 +28,23 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.server.level.ServerPlayer.RespawnConfig;
+import net.minecraft.world.level.storage.LevelData.RespawnData;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-@GameTestHolder(OpenBlocks.MOD_ID)
-@PrefixGameTestTemplate(false)
 public final class Stage3GameTests {
     private Stage3GameTests() {}
-
-    @GameTest(template = "empty_arena")
-    @SuppressWarnings("deprecation")
     public static void graveSpawnsProtectsChestKeepInventoryBackupAndRestore(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         MinecraftServer server = level.getServer();
@@ -58,25 +53,24 @@ public final class Stage3GameTests {
         helper.setBlock(new BlockPos(4, 1, 4), Blocks.STONE);
         helper.setBlock(chestRel, Blocks.CHEST);
 
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        GameRules.BooleanValue keepInvRule = level.getGameRules().getRule(GameRules.RULE_KEEPINVENTORY);
-        boolean origKeepInv = keepInvRule.get();
+        ServerPlayer player = GameTestUtil.makeMockServerPlayer(helper);
+        boolean origKeepInv = level.getGameRules().get(GameRules.KEEP_INVENTORY);
 
         try {
-            player.moveTo(chestAbs.getX() + 0.5, chestAbs.getY(), chestAbs.getZ() + 0.5);
+            player.setPos(chestAbs.getX() + 0.5, chestAbs.getY(), chestAbs.getZ() + 0.5);
             player.getInventory().clearContent();
 
             List<ItemEntity> drops = new ArrayList<>();
             drops.add(new ItemEntity(level, chestAbs.getX(), chestAbs.getY(), chestAbs.getZ(), new ItemStack(Items.DIAMOND, 5)));
 
             // 1) keepInventory = true must NOT place a grave
-            keepInvRule.set(true, server);
+            level.getGameRules().set(GameRules.KEEP_INVENTORY, true, server);
             Optional<BlockPos> skipped = GraveEventHandler.handlePlayerDeathDrops(player, drops, Component.literal("test"));
             helper.assertTrue(skipped.isEmpty(), "Grave must not spawn when keepInventory is true");
             helper.assertTrue(drops.size() == 1, "Drops must remain intact when keepInventory is true");
 
             // 2) keepInventory = false must place Grave without overwriting the Chest
-            keepInvRule.set(false, server);
+            level.getGameRules().set(GameRules.KEEP_INVENTORY, false, server);
             Optional<BlockPos> placedOpt = GraveEventHandler.handlePlayerDeathDrops(player, drops, Component.literal("test"));
             helper.assertTrue(placedOpt.isPresent(), "Grave must spawn when keepInventory is false");
             BlockPos graveAbs = placedOpt.get();
@@ -107,13 +101,11 @@ public final class Stage3GameTests {
             int restoredDiamonds = player.getInventory().countItem(Items.DIAMOND);
             helper.assertTrue(restoredDiamonds == 5, "Expected 5 diamonds restored via /ob_inventory, got " + restoredDiamonds);
         } finally {
-            keepInvRule.set(origKeepInv, server);
+            level.getGameRules().set(GameRules.KEEP_INVENTORY, origKeepInv, server);
             server.getPlayerList().remove(player);
         }
         helper.succeed();
     }
-
-    @GameTest(template = "empty_arena")
     public static void luggageCollectsItemsExpandsOnSpecialAndPersists(GameTestHelper helper) {
         for (int x = 2; x <= 6; x++) {
             for (int z = 2; z <= 6; z++) {
@@ -121,10 +113,10 @@ public final class Stage3GameTests {
             }
         }
         ServerLevel level = helper.getLevel();
-        LuggageEntity luggage = ModEntities.LUGGAGE.get().create(level);
+        LuggageEntity luggage = ModEntities.LUGGAGE.get().create(level, EntitySpawnReason.SPAWN_ITEM_USE);
         helper.assertTrue(luggage != null, "LuggageEntity must instantiate");
         Vec3 spawnVec = helper.absoluteVec(new Vec3(4.5, 2.0, 4.5));
-        luggage.moveTo(spawnVec.x, spawnVec.y, spawnVec.z);
+        luggage.setPos(spawnVec.x, spawnVec.y, spawnVec.z);
         level.addFreshEntity(luggage);
 
         ItemEntity emeraldDrop = new ItemEntity(level, spawnVec.x, spawnVec.y, spawnVec.z, new ItemStack(Items.EMERALD, 3));
@@ -177,8 +169,6 @@ public final class Stage3GameTests {
         );
         helper.succeed();
     }
-
-    @GameTest(template = "empty_arena")
     public static void devNullVoidsOverflowAndPlacesBlock(GameTestHelper helper) {
         helper.setBlock(new BlockPos(4, 1, 4), Blocks.STONE);
         ServerLevel level = helper.getLevel();
@@ -219,12 +209,9 @@ public final class Stage3GameTests {
         );
         helper.succeed();
     }
-
-    @GameTest(template = "empty_arena")
-    @SuppressWarnings("deprecation")
     public static void hangGliderToggleAndSleepingBagPreservesSpawn(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = GameTestUtil.makeMockServerPlayer(helper);
         try {
             // 1) Hang Glider deployment toggle
             helper.assertFalse(GliderHandler.isDeployed(player), "Glider should start folded");
@@ -235,14 +222,14 @@ public final class Stage3GameTests {
 
             // 2) Sleeping Bag preserves existing spawn point via PlayerSetSpawnEvent
             BlockPos homeBed = new BlockPos(10, 64, 10);
-            player.setRespawnPosition(Level.OVERWORLD, homeBed, 0.0F, true, false);
-            helper.assertTrue(homeBed.equals(player.getRespawnPosition()), "Initial spawn point should be homeBed");
+            player.setRespawnPosition(new RespawnConfig(RespawnData.of(Level.OVERWORLD, homeBed, 0.0F, 0.0F), true), false);
+            helper.assertTrue(homeBed.equals(player.getRespawnConfig().respawnData().pos()), "Initial spawn point should be homeBed");
 
             player.setData(ModAttachments.SLEEPING_IN_BAG, Boolean.TRUE);
             BlockPos bagPos = helper.absolutePos(new BlockPos(4, 2, 4));
-            player.setRespawnPosition(Level.OVERWORLD, bagPos, 0.0F, false, false);
+            player.setRespawnPosition(new RespawnConfig(RespawnData.of(Level.OVERWORLD, bagPos, 0.0F, 0.0F), false), false);
             helper.assertTrue(
-                homeBed.equals(player.getRespawnPosition()),
+                homeBed.equals(player.getRespawnConfig().respawnData().pos()),
                 "Sleeping in Sleeping Bag must NOT overwrite existing spawn point"
             );
             player.setData(ModAttachments.SLEEPING_IN_BAG, Boolean.FALSE);

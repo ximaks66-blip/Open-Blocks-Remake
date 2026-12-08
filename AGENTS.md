@@ -1,61 +1,26 @@
-# AGENTS.md — OpenBlocks Modern (Minecraft 1.21.1 / NeoForge)
+# OpenBlocks Modern — Target Branch Instructions
 
-This repository is a **clean-room rewrite** of OpenBlocks for **Minecraft 1.21.1** on **NeoForge** using **Java 21** and **ModDevGradle**.
+This branch targets Minecraft 26.3 with NeoForge 26.3.0.119, ModDevGradle 2.0.149, Gradle 9.2.1, and Java 25.
 
-## 1. Tech Stack & Conventions
+## Architecture and compatibility
 
-- **Minecraft:** `1.21.1`
-- **Loader:** NeoForge `21.1.x` (`21.1.268`)
-- **Build System:** Gradle + `net.neoforged.moddev` (`2.0.149`) — **NEVER** use NeoGradle or ForgeGradle.
-- **Mappings:** Official Mojang Mappings + ParchmentMC (`1.21.1` / `2024.11.17`).
-- **Java:** `21` (prefer `record`, switch expressions, pattern matching, `sealed` where appropriate).
-- **Mod ID:** `openblocks` | **Base Package:** `com.openblocks`
-- **Manifest:** `src/main/templates/META-INF/neoforge.mods.toml` (processed via `generateModMetadata`).
-- **Reference Spec (Read-Only):** `_reference/OpenBlocks-1.12.2/` is excluded from Git and exists **strictly as a behavioral specification** (formulas, radii, timings, sounds). **NEVER copy Java code from `_reference/` into `src/`.**
+- Keep gameplay code in com.openblocks.feature.<name>; shared infrastructure belongs in com.openblocks.core. Keep client renderers, screens, event hooks, and client DataGen under packages whose path includes `/client/` (for example, `com.openblocks.feature.<name>.client` and `com.openblocks.datagen.client`).
+- Use official Mojang names from the target Minecraft artifacts. Before using a changed Minecraft or NeoForge API, inspect the resolved 26.3 sources and record verified patterns in docs/NEOFORGE_26_3_CHEATSHEET.md.
+- Do not port OpenModsLib, annotation-driven registration, reflection-based synchronization, or ASM transformers. Prefer native NeoForge registries, events, data components, payloads, and capabilities.
+- Keep optional Curios, JEI, and Jade dependencies compileOnly and guard integrations with ModList.get().isLoaded(...).
+- Preserve feature flags without skipping registration. A disabled feature must stay registered while its recipes, creative visibility, and gameplay handlers are suppressed.
+- Preserve the Liquid XP convention of 1 XP = 20 mB and the Common Tag c:experience.
+- Keep grave inventory backups on the server and preserve the /ob_inventory recovery command.
+- Keep client-only Minecraft imports and rendering code out of common/server packages; register client hooks with NeoForge's client distribution guard. The 26.3 render pipeline uses extraction and deferred submission; Building Guide retains no GPU buffer. If a future feature uses `VertexBuffer`, close it on replacement and unload.
+- Use NeoForge 26.3 transactional `ResourceHandler` capabilities and commit successful operations with `Transaction`; do not restore removed legacy `IItemHandler`/`IFluidHandler` APIs.
+- Keep MIT licensing and attribution to the OpenMods Team (Mikeemoo, boq).
 
----
+## Porting protocol
 
-## 2. Hard Anti-Patterns (STRICTLY FORBIDDEN)
-
-1. **NO OpenModsLib Porting:** Never implement reflection-based `@Sync`, custom annotation-driven registration, or ASM class transformers. Use native NeoForge 1.21.1 APIs only.
-2. **NO `CompoundTag` on `ItemStack`:** Use `DataComponentType<T>` with **immutable** Java `record` types, `Codec<T>` (disk), and `StreamCodec<RegistryFriendlyByteBuf, T>` (network). Never store mutable `List`/`Map` references inside a Data Component.
-3. **NO `BlockEntity#getCapability()`:** The old method is removed. Register all capabilities centrally via `RegisterCapabilitiesEvent` on the Mod Event Bus, and call `level.invalidateCapabilities(pos)` whenever block state/sided config changes.
-4. **NO `SimpleChannel`:** Removed in 1.21.1. All networking must use `CustomPacketPayload` `record`s with `StreamCodec` registered in `RegisterPayloadHandlersEvent` (`ModNetworking`). Never trust client-side state (e.g., Elevator teleports must be validated and executed on the server).
-5. **NO `forge:` Tags:** Use Common Tags (`c:*`, e.g., `c:experience`) instead of `forge:*`.
-6. **STRICT Dist Safety:** NEVER import `net.minecraft.client.*` in shared packages (`Block`, `Item`, `BlockEntity`, `Entity`, `Menu`, `core/util`, `core/network` payload definitions, etc.). All client-only code MUST live inside `client/` packages or classes annotated with `@EventBusSubscriber(modid = OpenBlocks.MOD_ID, value = Dist.CLIENT)`.
-7. **NO Manual JSON for Generated Assets/Data:** Never hand-write JSON for recipes, simple block/item models, loot tables, blockstates, or tags. Everything must be generated via **NeoForge DataGen** (`GatherDataEvent` in `com.openblocks.datagen`).
-8. **NO Unnecessary `BlockEntityTicker`:** Do not attach a ticker to `BlockEntity` blocks that only react to events/interactions. For periodic logic (e.g., Sprinkler, Tank equalization), throttle with an explicit tick counter or block ticks.
-9. **NO API Hallucination:** Before using any Minecraft/NeoForge class or method, verify its exact signature against the decompiled 1.21.1 sources in the Gradle cache or `docs/NEOFORGE_1_21_1_CHEATSHEET.md`.
-
----
-
-## 3. Feature Package Architecture & Feature Flags
-
-- Implement each gameplay feature in an isolated package: `com.openblocks.feature.<name>/`.
-- **Feature Flags (`Config.java` + `FeatureEnabledCondition`):**
-  - Every feature has a boolean flag in `Config.java`.
-  - Disabling a feature in config MUST **NOT** skip `DeferredRegister` registration (to prevent missing-registry world corruption).
-  - Instead, disabling a feature suppresses its recipe via `FeatureEnabledCondition`, hides it from the Creative Tab, and disables its gameplay/event handlers.
-
----
-
-## 4. Definition of Done (Feature Development Protocol)
-
-Every feature task must follow these steps in order:
-
-1. **Read Specification:** Inspect the behavior, timings, formulas, and assets in `_reference/OpenBlocks-1.12.2/` and `docs/ASSET_AUDIT.md`.
-2. **Check Project Memory:** Read `docs/DECISIONS.md` and `docs/STATUS.md`. Update `STATUS.md` to `In Progress`.
-3. **Implement Cleanly:**
-   - Write feature classes in `com.openblocks.feature.<name>/`.
-   - Register objects in `core/registry/*` (or feature-scoped `DeferredRegister` wired in `OpenBlocks`).
-   - Add DataGen entries (models, blockstates, recipes with `FeatureEnabledCondition`, loot tables, tags, and both `en_us` + `ru_ru` translations in `ModLangProvider`).
-4. **Write Automated Tests:**
-   - JUnit 5 unit tests in `src/test/java/com/openblocks/...` for pure logic/math.
-   - NeoForge GameTests in `src/main/java/com/openblocks/gametest/...` for in-world mechanics.
-5. **Verify (Zero-Error Gate):**
-   - `.\gradlew.bat runData` (exit 0)
-   - `.\gradlew.bat test` (exit 0)
-   - `.\gradlew.bat build` (exit 0)
-   - `.\gradlew.bat runGameTestServer` (exit 0)
-   - Audit `src/main/java/` for `net.minecraft.client` imports outside `client/` packages.
-6. **Report:** Update `docs/STATUS.md` (`In Review` / `Done`) and present a concise verification summary to the Technical Curator.
+1. Read docs/DECISIONS.md, docs/STATUS.md, docs/ASSET_AUDIT.md, and the NeoForge 1.21.1 source baseline recorded in Git history. Treat _reference/ as read-only; the requested `_reference/neoforge-1.21.1/` directory is not present in this checkout.
+2. Mark the active stage In Progress in docs/STATUS.md before implementation.
+3. Migrate the core and generated resources, then feature stages 1–5 in order. Check each API against the 26.3 artifacts.
+4. Keep recipes, simple models, loot tables, blockstates, translations, and tags in DataGen.
+5. Preserve and update JUnit 5 tests and NeoForge GameTests for migrated behavior and network validation.
+6. Verify compileJava, test, runData, runGameTestServer, dedicated runServer startup/shutdown, build, common/client import separation, and GPU-resource ownership. Do not mark a stage Done until its target-version checks pass.
+7. Keep the status report factual; distinguish 1.21.1 baseline behavior from verified 26.3 behavior.

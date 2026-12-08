@@ -9,10 +9,11 @@ import com.openblocks.feature.elevator.ElevatorHandler;
 import com.openblocks.feature.fan.FanBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.Sheep;
+import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
@@ -23,15 +24,9 @@ import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-@GameTestHolder(OpenBlocks.MOD_ID)
-@PrefixGameTestTemplate(false)
 public final class Stage1GameTests {
     private Stage1GameTests() {}
-
-    @GameTest(template = "empty_arena")
     public static void elevatorTeleportUpAndDown(GameTestHelper helper) {
         BlockPos lower = new BlockPos(4, 2, 4);
         BlockPos upper = new BlockPos(4, 7, 4);
@@ -57,8 +52,6 @@ public final class Stage1GameTests {
         helper.assertTrue(Math.abs(player.getY() - (absLower.getY() + 1.0)) < 0.01, "Player Y should match lower elevator");
         helper.succeed();
     }
-
-    @GameTest(template = "empty_arena")
     public static void elevatorBlockedWithoutHeadroom(GameTestHelper helper) {
         BlockPos lower = new BlockPos(4, 2, 4);
         BlockPos upper = new BlockPos(4, 7, 4);
@@ -76,8 +69,6 @@ public final class Stage1GameTests {
         helper.assertFalse(wentUp, "Elevator must refuse teleport when target lacks 2 blocks of headroom");
         helper.succeed();
     }
-
-    @GameTest(template = "empty_arena")
     public static void elevatorColorMatching(GameTestHelper helper) {
         BlockPos lower = new BlockPos(4, 2, 4);
         BlockPos upperMismatch = new BlockPos(4, 6, 4);
@@ -106,8 +97,6 @@ public final class Stage1GameTests {
         }
         helper.succeed();
     }
-
-    @GameTest(template = "empty_arena")
     public static void spongeDrainsWaterAndUnwaterlogs(GameTestHelper helper) {
         BlockPos waterPos = new BlockPos(3, 2, 4);
         BlockPos slabPos = new BlockPos(5, 2, 4);
@@ -133,8 +122,6 @@ public final class Stage1GameTests {
         helper.assertBlockProperty(stairPos, BlockStateProperties.WATERLOGGED, Boolean.FALSE);
         helper.succeed();
     }
-
-    @GameTest(template = "empty_arena")
     public static void fanPushesWhenPoweredAndIdleWhenUnpowered(GameTestHelper helper) {
         for (int x = 1; x <= 7; x++) {
             helper.setBlock(new BlockPos(x, 1, 4), Blocks.STONE);
@@ -161,8 +148,6 @@ public final class Stage1GameTests {
             helper.succeed();
         });
     }
-
-    @GameTest(template = "empty_arena")
     public static void bearTrapCapturesHoldsAndReleasesOnRedstone(GameTestHelper helper) {
         for (int x = 3; x <= 5; x++) {
             for (int z = 3; z <= 5; z++) {
@@ -172,14 +157,19 @@ public final class Stage1GameTests {
         BlockPos trapPos = new BlockPos(4, 2, 4);
         helper.setBlock(trapPos, ModBlocks.BEAR_TRAP.get());
 
-        Sheep sheep = helper.spawnWithNoFreeWill(EntityType.SHEEP, new Vec3(4.5, 2.3, 4.5));
+        @SuppressWarnings("unchecked")
+        EntityType<Sheep> sheepType = (EntityType<Sheep>) (EntityType<?>) BuiltInRegistries.ENTITY_TYPE.getValue(
+            Identifier.fromNamespaceAndPath("minecraft", "sheep")
+        );
+        Sheep sheep = helper.spawnWithNoFreeWill(sheepType, new Vec3(4.5, 2.3, 4.5));
 
         helper.runAfterDelay(8, () -> {
             helper.assertBlockProperty(trapPos, BearTrapBlock.OPEN, Boolean.FALSE);
             helper.assertBlockEntityData(
                 trapPos,
-                (BearTrapBlockEntity trap) -> trap.hasTrappedEntity(),
-                () -> "Bear Trap should store trapped entity UUID"
+                BearTrapBlockEntity.class,
+                BearTrapBlockEntity::hasTrappedEntity,
+                () -> net.minecraft.network.chat.Component.literal("Bear Trap should store trapped entity UUID")
             );
             // Try pushing sheep away slightly; bear trap should hold it near center
             sheep.setDeltaMovement(0.3, 0.0, 0.0);
@@ -198,8 +188,9 @@ public final class Stage1GameTests {
             helper.assertBlockProperty(trapPos, BearTrapBlock.OPEN, Boolean.TRUE);
             helper.assertBlockEntityData(
                 trapPos,
-                (BearTrapBlockEntity trap) -> !trap.hasTrappedEntity(),
-                () -> "Bear Trap must clear trapped entity on redstone open"
+                BearTrapBlockEntity.class,
+                trap -> !trap.hasTrappedEntity(),
+                () -> net.minecraft.network.chat.Component.literal("Bear Trap must clear trapped entity on redstone open")
             );
             helper.succeed();
         });

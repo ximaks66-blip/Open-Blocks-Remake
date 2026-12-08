@@ -11,6 +11,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
@@ -30,12 +32,13 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.openblocks.core.util.OpenBlocksFluidStorage;
+import com.openblocks.core.util.OpenBlocksItemStorage;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -53,26 +56,33 @@ public class VacuumHopperBlockEntity extends BlockEntity implements MenuProvider
     private static final double PICKUP_DISTANCE_SQR = 2.25;
     private static final double PULL_STRENGTH = 0.08;
 
-    private final ItemStackHandler inventory = new ItemStackHandler(SLOT_COUNT) {
+    private final OpenBlocksItemStorage inventory = new OpenBlocksItemStorage(SLOT_COUNT) {
         @Override
-        protected void onContentsChanged(int slot) {
+        protected void onStackContentsChanged(int slot) {
             setChanged();
         }
     };
 
-    private final FluidTank xpTank = new FluidTank(XP_TANK_CAPACITY, stack -> stack.is(ModTags.Fluids.EXPERIENCE)) {
+    private final OpenBlocksFluidStorage xpTank = new OpenBlocksFluidStorage(XP_TANK_CAPACITY, stack -> stack.is(ModTags.Fluids.EXPERIENCE)) {
         @Override
-        protected void onContentsChanged() {
+        protected void onFluidContentsChanged() {
             setChanged();
         }
     };
 
     private final EnumSet<Direction> itemOutputs = EnumSet.noneOf(Direction.class);
     private final EnumSet<Direction> fluidOutputs = EnumSet.noneOf(Direction.class);
+    private final int[] clientData = new int[4];
 
     private final ContainerData dataAccess = new ContainerData() {
         @Override
         public int get(int index) {
+            if (index < 0 || index >= getCount()) {
+                return 0;
+            }
+            if (level != null && level.isClientSide()) {
+                return clientData[index];
+            }
             return switch (index) {
                 case 0 -> xpTank.getFluidAmount();
                 case 1 -> xpTank.getCapacity();
@@ -84,7 +94,12 @@ public class VacuumHopperBlockEntity extends BlockEntity implements MenuProvider
 
         @Override
         public void set(int index, int value) {
-            // Synced server -> client only; mutations go via VacuumHopperSidePayload
+            if (index < 0 || index >= getCount()) {
+                throw new IndexOutOfBoundsException(index);
+            }
+            if (level != null && level.isClientSide()) {
+                clientData[index] = value;
+            }
         }
 
         @Override
@@ -97,11 +112,11 @@ public class VacuumHopperBlockEntity extends BlockEntity implements MenuProvider
         super(ModBlockEntities.VACUUM_HOPPER.get(), pos, state);
     }
 
-    public ItemStackHandler getInventory() {
+    public OpenBlocksItemStorage getInventory() {
         return this.inventory;
     }
 
-    public FluidTank getXpTank() {
+    public OpenBlocksFluidStorage getXpTank() {
         return this.xpTank;
     }
 
@@ -145,21 +160,21 @@ public class VacuumHopperBlockEntity extends BlockEntity implements MenuProvider
 
     private void onSideConfigChanged() {
         setChanged();
-        if (this.level != null && !this.level.isClientSide) {
+        if (this.level != null && !this.level.isClientSide()) {
             this.level.invalidateCapabilities(this.worldPosition);
             BlockState state = getBlockState();
             this.level.sendBlockUpdated(this.worldPosition, state, state, Block.UPDATE_CLIENTS);
         }
     }
 
-    public @Nullable IItemHandler getItemHandlerForSide(@Nullable Direction side) {
+    public @Nullable OpenBlocksItemStorage getItemHandlerForSide(@Nullable Direction side) {
         if (side == null || this.itemOutputs.contains(side)) {
             return this.inventory;
         }
         return null;
     }
 
-    public @Nullable IFluidHandler getFluidHandlerForSide(@Nullable Direction side) {
+    public @Nullable OpenBlocksFluidStorage getFluidHandlerForSide(@Nullable Direction side) {
         if (side == null || this.fluidOutputs.contains(side)) {
             return this.xpTank;
         }
@@ -218,7 +233,6 @@ public class VacuumHopperBlockEntity extends BlockEntity implements MenuProvider
             } else {
                 Vec3 pull = delta.normalize().scale(PULL_STRENGTH);
                 entity.setDeltaMovement(entity.getDeltaMovement().add(pull));
-                entity.hurtMarked = true;
             }
         }
     }
@@ -228,11 +242,23 @@ public class VacuumHopperBlockEntity extends BlockEntity implements MenuProvider
         if (stack.isEmpty()) {
             return;
         }
-        ItemStack remainder = ItemHandlerHelper.insertItemStacked(this.inventory, stack, false);
-        if (remainder.isEmpty()) {
+        int inserted;
+        try (Transaction simulation = Transaction.openRoot()) {
+            inserted = this.inventory.insert(ItemResource.of(stack), stack.getCount(), simulation);
+        }
+        if (inserted <= 0) {
+            return;
+        }
+        try (Transaction transaction = Transaction.openRoot()) {
+            inserted = this.inventory.insert(ItemResource.of(stack), stack.getCount(), transaction);
+            if (inserted > 0) {
+                transaction.commit();
+            }
+        }
+        if (inserted >= stack.getCount()) {
             itemEntity.discard();
-        } else if (remainder.getCount() != stack.getCount()) {
-            itemEntity.setItem(remainder);
+        } else if (inserted > 0) {
+            itemEntity.setItem(stack.copyWithCount(stack.getCount() - inserted));
         }
     }
 
@@ -244,8 +270,18 @@ public class VacuumHopperBlockEntity extends BlockEntity implements MenuProvider
         }
         int mb = XpUtils.xpToLiquid(xp);
         FluidStack toFill = new FluidStack(ModFluids.LIQUID_XP_SOURCE.get(), mb);
-        if (this.xpTank.fill(toFill, IFluidHandler.FluidAction.SIMULATE) == mb) {
-            this.xpTank.fill(toFill, IFluidHandler.FluidAction.EXECUTE);
+        int simulated;
+        try (Transaction simulation = Transaction.openRoot()) {
+            simulated = this.xpTank.insert(FluidResource.of(toFill), mb, simulation);
+        }
+        if (simulated == mb) {
+            try (Transaction transaction = Transaction.openRoot()) {
+                int inserted = this.xpTank.insert(FluidResource.of(toFill), mb, transaction);
+                if (inserted != mb) {
+                    return;
+                }
+                transaction.commit();
+            }
             orb.discard();
         }
     }
@@ -257,7 +293,7 @@ public class VacuumHopperBlockEntity extends BlockEntity implements MenuProvider
                 if (!level.isLoaded(targetPos)) {
                     continue;
                 }
-                IItemHandler target = level.getCapability(Capabilities.ItemHandler.BLOCK, targetPos, dir.getOpposite());
+                ResourceHandler<ItemResource> target = level.getCapability(Capabilities.Item.BLOCK, targetPos, dir.getOpposite());
                 if (target != null) {
                     exportOneItemStack(target);
                 }
@@ -270,9 +306,9 @@ public class VacuumHopperBlockEntity extends BlockEntity implements MenuProvider
                 if (!level.isLoaded(targetPos)) {
                     continue;
                 }
-                IFluidHandler target = level.getCapability(Capabilities.FluidHandler.BLOCK, targetPos, dir.getOpposite());
+                ResourceHandler<FluidResource> target = level.getCapability(Capabilities.Fluid.BLOCK, targetPos, dir.getOpposite());
                 if (target != null) {
-                    FluidUtil.tryFluidTransfer(target, this.xpTank, 1000, true);
+                    moveFluidTo(target);
                     if (this.xpTank.isEmpty()) {
                         break;
                     }
@@ -281,47 +317,71 @@ public class VacuumHopperBlockEntity extends BlockEntity implements MenuProvider
         }
     }
 
-    private void exportOneItemStack(IItemHandler target) {
-        for (int slot = 0; slot < this.inventory.getSlots(); slot++) {
-            ItemStack inSlot = this.inventory.getStackInSlot(slot);
-            if (inSlot.isEmpty()) {
+    private void exportOneItemStack(ResourceHandler<ItemResource> target) {
+        for (int slot = 0; slot < this.inventory.size(); slot++) {
+            ItemResource resource = this.inventory.getResource(slot);
+            int amount = this.inventory.getAmountAsInt(slot);
+            if (resource.isEmpty() || amount <= 0) {
                 continue;
             }
-            ItemStack extracted = this.inventory.extractItem(slot, inSlot.getCount(), true);
-            if (extracted.isEmpty()) {
-                continue;
+            int moved;
+            try (Transaction transaction = Transaction.openRoot()) {
+                moved = ResourceHandlerUtil.moveStacking(
+                    this.inventory,
+                    target,
+                    candidate -> candidate.equals(resource),
+                    amount,
+                    transaction
+                );
+                if (moved > 0) {
+                    transaction.commit();
+                }
             }
-            ItemStack remainder = ItemHandlerHelper.insertItemStacked(target, extracted, false);
-            int moved = extracted.getCount() - remainder.getCount();
             if (moved > 0) {
-                this.inventory.extractItem(slot, moved, false);
                 return;
             }
         }
     }
 
-    @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.put(TAG_INVENTORY, this.inventory.serializeNBT(registries));
-        CompoundTag tankTag = new CompoundTag();
-        this.xpTank.writeToNBT(registries, tankTag);
-        tag.put(TAG_XP_TANK, tankTag);
-        tag.putInt(TAG_ITEM_OUTPUTS, encodeDirectionMask(this.itemOutputs));
-        tag.putInt(TAG_FLUID_OUTPUTS, encodeDirectionMask(this.fluidOutputs));
+    private void moveFluidTo(ResourceHandler<FluidResource> target) {
+        for (int slot = 0; slot < this.xpTank.size(); slot++) {
+            FluidResource resource = this.xpTank.getResource(slot);
+            int amount = Math.min(1000, this.xpTank.getAmountAsInt(slot));
+            if (resource.isEmpty() || amount <= 0) {
+                continue;
+            }
+            try (Transaction transaction = Transaction.openRoot()) {
+                int moved = ResourceHandlerUtil.move(
+                    this.xpTank,
+                    target,
+                    candidate -> candidate.equals(resource),
+                    amount,
+                    transaction
+                );
+                if (moved > 0) {
+                    transaction.commit();
+                    return;
+                }
+            }
+        }
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        if (tag.contains(TAG_INVENTORY)) {
-            this.inventory.deserializeNBT(registries, tag.getCompound(TAG_INVENTORY));
-        }
-        if (tag.contains(TAG_XP_TANK)) {
-            this.xpTank.readFromNBT(registries, tag.getCompound(TAG_XP_TANK));
-        }
-        decodeDirectionMask(tag.getInt(TAG_ITEM_OUTPUTS), this.itemOutputs);
-        decodeDirectionMask(tag.getInt(TAG_FLUID_OUTPUTS), this.fluidOutputs);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putChild(TAG_INVENTORY, this.inventory);
+        output.putChild(TAG_XP_TANK, this.xpTank);
+        output.putInt(TAG_ITEM_OUTPUTS, encodeDirectionMask(this.itemOutputs));
+        output.putInt(TAG_FLUID_OUTPUTS, encodeDirectionMask(this.fluidOutputs));
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        input.readChild(TAG_INVENTORY, this.inventory);
+        input.readChild(TAG_XP_TANK, this.xpTank);
+        decodeDirectionMask(input.getIntOr(TAG_ITEM_OUTPUTS, 0), this.itemOutputs);
+        decodeDirectionMask(input.getIntOr(TAG_FLUID_OUTPUTS, 0), this.fluidOutputs);
     }
 
     public static int encodeDirectionMask(EnumSet<Direction> dirs) {

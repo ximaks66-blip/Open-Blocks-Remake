@@ -8,8 +8,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import com.openblocks.core.util.OpenBlocksItemStorage;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 
 /**
  * 1-slot configuration menu for {@link DevNullItem} backed by {@link ModDataComponents#DEV_NULL_DATA}.
@@ -17,7 +18,7 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 public class DevNullMenu extends AbstractContainerMenu {
     private final Inventory playerInventory;
     private final int devNullSlotIndex;
-    private final ItemStackHandler filterHandler;
+    private final OpenBlocksItemStorage filterHandler;
 
     public DevNullMenu(int containerId, Inventory playerInventory, FriendlyByteBuf extraData) {
         this(containerId, playerInventory, extraData.readVarInt());
@@ -37,20 +38,25 @@ public class DevNullMenu extends AbstractContainerMenu {
             }
         }
 
-        this.filterHandler = new ItemStackHandler(1) {
+        this.filterHandler = new OpenBlocksItemStorage(1) {
             @Override
             public boolean isItemValid(int slot, ItemStack stack) {
                 return !(stack.getItem() instanceof DevNullItem);
             }
 
             @Override
-            protected void onContentsChanged(int slot) {
+            public boolean isValid(int slot, ItemResource resource) {
+                return !resource.isEmpty() && isItemValid(slot, resource.toStack(1));
+            }
+
+            @Override
+            protected void onStackContentsChanged(int slot) {
                 saveToDevNull();
             }
         };
         this.filterHandler.setStackInSlot(0, initial);
 
-        addSlot(new SlotItemHandler(this.filterHandler, 0, 80, 35));
+        addSlot(new ResourceHandlerSlot(this.filterHandler, this.filterHandler::set, 0, 80, 35));
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {

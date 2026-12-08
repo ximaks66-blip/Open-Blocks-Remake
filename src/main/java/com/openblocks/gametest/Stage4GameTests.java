@@ -18,15 +18,15 @@ import com.openblocks.feature.trophy.TrophyData;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
@@ -34,20 +34,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-@GameTestHolder(OpenBlocks.MOD_ID)
-@PrefixGameTestTemplate(false)
 public final class Stage4GameTests {
     private Stage4GameTests() {}
-
-    @GameTest(template = "empty_arena")
     public static void canvasPaintBrushAndSqueegee(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 2, 2);
         helper.setBlock(pos, ModBlocks.CANVAS.get().defaultBlockState());
 
-        CanvasBlockEntity canvas = helper.getBlockEntity(pos);
+        CanvasBlockEntity canvas = helper.getBlockEntity(pos, CanvasBlockEntity.class);
         helper.assertTrue(canvas != null, "Expected CanvasBlockEntity");
         helper.assertTrue(
             canvas.getFaceColor(Direction.UP) == CanvasBlockEntity.DEFAULT_COLOR,
@@ -84,19 +78,17 @@ public final class Stage4GameTests {
         );
         helper.succeed();
     }
-
-    @GameTest(template = "empty_arena")
     public static void paintMixerProducesColoredPaintCan(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 2, 2);
         helper.setBlock(pos, ModBlocks.PAINT_MIXER.get().defaultBlockState());
 
-        PaintMixerBlockEntity mixer = helper.getBlockEntity(pos);
+        PaintMixerBlockEntity mixer = helper.getBlockEntity(pos, PaintMixerBlockEntity.class);
         helper.assertTrue(mixer != null, "Expected PaintMixerBlockEntity");
 
         mixer.getInventory().setStackInSlot(PaintMixerBlockEntity.SLOT_CAN, new ItemStack(ModItems.PAINT_CAN.get()));
         mixer.getInventory().setStackInSlot(PaintMixerBlockEntity.SLOT_MILK_BUCKET, new ItemStack(Items.MILK_BUCKET));
-        mixer.getInventory().setStackInSlot(PaintMixerBlockEntity.SLOT_CYAN, new ItemStack(Items.CYAN_DYE));
-        mixer.getInventory().setStackInSlot(PaintMixerBlockEntity.SLOT_YELLOW, new ItemStack(Items.YELLOW_DYE));
+        mixer.getInventory().setStackInSlot(PaintMixerBlockEntity.SLOT_CYAN, new ItemStack(Items.DYE.pick(DyeColor.CYAN)));
+        mixer.getInventory().setStackInSlot(PaintMixerBlockEntity.SLOT_YELLOW, new ItemStack(Items.DYE.pick(DyeColor.YELLOW)));
 
         boolean mixed = mixer.mixPaint(-1);
         helper.assertTrue(mixed, "Expected PaintMixerBlockEntity.mixPaint to succeed");
@@ -120,13 +112,11 @@ public final class Stage4GameTests {
         );
         helper.succeed();
     }
-
-    @GameTest(template = "empty_arena")
     public static void trophyPersistenceAndRightClickAction(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 2, 2);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
 
-        ItemStack trophyStack = TrophyBlockItem.createStack(ResourceLocation.withDefaultNamespace("chicken"));
+        ItemStack trophyStack = TrophyBlockItem.createStack(Identifier.withDefaultNamespace("chicken"));
         player.setItemInHand(InteractionHand.MAIN_HAND, trophyStack);
 
         BlockPos groundAbs = helper.absolutePos(pos.below());
@@ -134,10 +124,10 @@ public final class Stage4GameTests {
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(groundAbs), Direction.UP, groundAbs, false);
         trophyStack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
 
-        TrophyBlockEntity trophy = helper.getBlockEntity(pos);
+        TrophyBlockEntity trophy = helper.getBlockEntity(pos, TrophyBlockEntity.class);
         helper.assertTrue(trophy != null, "Expected TrophyBlockEntity after placement");
         helper.assertTrue(
-            trophy.getEntityTypeId().equals(ResourceLocation.withDefaultNamespace("chicken")),
+            trophy.getEntityTypeId().equals(Identifier.withDefaultNamespace("chicken")),
             "Expected chicken trophy entity type after placement"
         );
 
@@ -155,21 +145,19 @@ public final class Stage4GameTests {
         helper.assertTrue(!secondActivated, "Expected immediate second activation to be blocked by cooldown");
 
         BlockState state = helper.getBlockState(pos);
-        ItemStack cloned = state.getCloneItemStack(hit, helper.getLevel(), helper.absolutePos(pos), player);
+        ItemStack cloned = state.getCloneItemStack(helper.getLevel(), helper.absolutePos(pos), false);
         TrophyData clonedData = cloned.get(ModDataComponents.TROPHY_DATA.get());
         helper.assertTrue(
-            clonedData != null && clonedData.entityTypeId().equals(ResourceLocation.withDefaultNamespace("chicken")),
+            clonedData != null && clonedData.entityTypeId().equals(Identifier.withDefaultNamespace("chicken")),
             "Expected cloned trophy stack to preserve chicken TrophyData"
         );
         helper.succeed();
     }
-
-    @GameTest(template = "empty_arena")
     public static void buildingGuideAndSkyBlockMechanics(GameTestHelper helper) {
         BlockPos guidePos = new BlockPos(2, 2, 2);
         helper.setBlock(guidePos, ModBlocks.GUIDE.get().defaultBlockState());
 
-        GuideBlockEntity guide = helper.getBlockEntity(guidePos);
+        GuideBlockEntity guide = helper.getBlockEntity(guidePos, GuideBlockEntity.class);
         helper.assertTrue(guide != null, "Expected GuideBlockEntity");
 
         guide.applyValidatedConfig(GuideShape.DOME, 999, -5, 10, 0xFF00AA, true);

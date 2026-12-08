@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:inverted_sky_block"
+        "recipes": "openblocks:inverted_sky_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

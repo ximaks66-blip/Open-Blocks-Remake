@@ -23,6 +23,7 @@ import java.util.Map;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.IEventBus;
@@ -46,21 +47,22 @@ public final class ModItems {
     public static final DeferredItem<SpongeOnAStickItem> SPONGE_ON_A_STICK = ITEMS.registerItem(
         "sponge_on_a_stick",
         SpongeOnAStickItem::new,
-        new Item.Properties().stacksTo(1).durability(256)
+        properties -> properties.stacksTo(1).durability(256)
     );
     public static final DeferredItem<BlockItem> FAN = ITEMS.registerSimpleBlockItem(ModBlocks.FAN);
     public static final DeferredItem<BlockItem> BEAR_TRAP = ITEMS.registerSimpleBlockItem(ModBlocks.BEAR_TRAP);
 
-    public static final DeferredItem<BucketItem> XP_BUCKET = ITEMS.register(
+    public static final DeferredItem<BucketItem> XP_BUCKET = ITEMS.registerItem(
         "xp_bucket",
-        () -> new BucketItem(
+        properties -> new BucketItem(
             ModFluids.LIQUID_XP_SOURCE.get(),
-            new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)
-        )
+            properties.craftRemainder(Items.BUCKET)
+        ),
+        properties -> properties.stacksTo(1)
     );
-    public static final DeferredItem<TankBlockItem> TANK = ITEMS.register(
+    public static final DeferredItem<TankBlockItem> TANK = ITEMS.registerItem(
         "tank",
-        () -> new TankBlockItem(ModBlocks.TANK.get(), new Item.Properties())
+        properties -> new TankBlockItem(ModBlocks.TANK.get(), properties)
     );
     public static final DeferredItem<BlockItem> VACUUM_HOPPER =
         ITEMS.registerSimpleBlockItem(ModBlocks.VACUUM_HOPPER);
@@ -75,16 +77,16 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> SKY_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.SKY_BLOCK);
     public static final DeferredItem<BlockItem> INVERTED_SKY_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.INVERTED_SKY_BLOCK);
     public static final DeferredItem<TrophyBlockItem> TROPHY = ITEMS.registerItem(
-        "trophy", properties -> new TrophyBlockItem(ModBlocks.TROPHY.get(), properties), new Item.Properties().stacksTo(16)
+        "trophy", properties -> new TrophyBlockItem(ModBlocks.TROPHY.get(), properties), properties -> properties.stacksTo(16)
     );
     public static final DeferredItem<PaintCanItem> PAINT_CAN = ITEMS.registerItem(
-        "paint_can", PaintCanItem::new, new Item.Properties().stacksTo(1)
+        "paint_can", PaintCanItem::new, properties -> properties.stacksTo(1)
     );
     public static final DeferredItem<PaintBrushItem> PAINT_BRUSH = ITEMS.registerItem(
-        "paint_brush", PaintBrushItem::new, new Item.Properties().stacksTo(1)
+        "paint_brush", PaintBrushItem::new, properties -> properties.stacksTo(1)
     );
     public static final DeferredItem<SqueegeeItem> SQUEEGEE = ITEMS.registerItem(
-        "squeegee", SqueegeeItem::new, new Item.Properties().stacksTo(1)
+        "squeegee", SqueegeeItem::new, properties -> properties.stacksTo(1)
     );
     public static final DeferredItem<BlockItem> XP_BOTTLER = ITEMS.registerSimpleBlockItem(ModBlocks.XP_BOTTLER);
     public static final DeferredItem<BlockItem> AUTO_ANVIL = ITEMS.registerSimpleBlockItem(ModBlocks.AUTO_ANVIL);
@@ -101,40 +103,40 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> HEAL_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.HEAL_BLOCK);
     public static final DeferredItem<BlockItem> PROJECTOR = ITEMS.registerSimpleBlockItem(ModBlocks.PROJECTOR);
     public static final DeferredItem<PointerItem> POINTER = ITEMS.registerItem(
-        "pointer", PointerItem::new, new Item.Properties().stacksTo(1)
+        "pointer", PointerItem::new, properties -> properties.stacksTo(1)
     );
     public static final DeferredItem<GoldenEggItem> GOLDEN_EGG = ITEMS.registerItem(
-        "golden_egg", GoldenEggItem::new, new Item.Properties().stacksTo(16)
+        "golden_egg", GoldenEggItem::new, properties -> properties.stacksTo(16)
     );
     public static final DeferredItem<CursorItem> CURSOR = ITEMS.registerItem(
-        "cursor", CursorItem::new, new Item.Properties().stacksTo(1)
+        "cursor", CursorItem::new, properties -> properties.stacksTo(1)
     );
     public static final DeferredItem<SonicGlassesItem> SONIC_GLASSES = ITEMS.registerItem(
-        "sonic_glasses", SonicGlassesItem::new, new Item.Properties().stacksTo(1)
+        "sonic_glasses", SonicGlassesItem::new, properties -> properties.stacksTo(1).equippable(EquipmentSlot.HEAD)
     );
     public static final DeferredItem<CartographerItem> CARTOGRAPHER = ITEMS.registerItem(
-        "cartographer", CartographerItem::new, new Item.Properties().stacksTo(1)
+        "cartographer", CartographerItem::new, properties -> properties.stacksTo(1)
     );
     public static final DeferredItem<Item> GLIDER_WING = ITEMS.registerSimpleItem("glider_wing");
     public static final DeferredItem<HangGliderItem> HANG_GLIDER = ITEMS.registerItem(
         "hang_glider",
         HangGliderItem::new,
-        new Item.Properties().stacksTo(1)
+        properties -> properties.stacksTo(1)
     );
     public static final DeferredItem<LuggageItem> LUGGAGE = ITEMS.registerItem(
         "luggage",
         LuggageItem::new,
-        new Item.Properties().stacksTo(1)
+        properties -> properties.stacksTo(1)
     );
     public static final DeferredItem<SleepingBagItem> SLEEPING_BAG = ITEMS.registerItem(
         "sleeping_bag",
         SleepingBagItem::new,
-        new Item.Properties().stacksTo(1)
+        properties -> properties.stacksTo(1)
     );
     public static final DeferredItem<DevNullItem> DEV_NULL = ITEMS.registerItem(
         "dev_null",
         DevNullItem::new,
-        new Item.Properties().stacksTo(1)
+        properties -> properties.stacksTo(1)
     );
 
     private ModItems() {}

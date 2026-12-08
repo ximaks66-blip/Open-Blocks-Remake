@@ -5,6 +5,8 @@ import com.openblocks.core.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
@@ -14,15 +16,15 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.openblocks.core.util.OpenBlocksFluidStorage;
+import com.openblocks.core.util.OpenBlocksItemStorage;
 
 /**
  * Block entity for {@link PaintMixerBlock} with 6 item slots, a 4000 mB milk tank, and CMYK mixing.
@@ -42,22 +44,22 @@ public class PaintMixerBlockEntity extends BlockEntity implements MenuProvider {
     private static final String TAG_INVENTORY = "Inventory";
     private static final String TAG_MILK_TANK = "MilkTank";
 
-    private final ItemStackHandler inventory = new ItemStackHandler(SLOT_COUNT) {
+    private final OpenBlocksItemStorage inventory = new OpenBlocksItemStorage(SLOT_COUNT) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return switch (slot) {
                 case SLOT_CAN -> stack.getItem() instanceof PaintCanItem;
                 case SLOT_MILK_BUCKET -> stack.is(Items.MILK_BUCKET) || stack.is(Items.BUCKET);
-                case SLOT_CYAN -> stack.is(Items.CYAN_DYE);
-                case SLOT_MAGENTA -> stack.is(Items.MAGENTA_DYE);
-                case SLOT_YELLOW -> stack.is(Items.YELLOW_DYE);
-                case SLOT_BLACK -> stack.is(Items.BLACK_DYE);
+                case SLOT_CYAN -> stack.is(Items.DYE.pick(DyeColor.CYAN));
+                case SLOT_MAGENTA -> stack.is(Items.DYE.pick(DyeColor.MAGENTA));
+                case SLOT_YELLOW -> stack.is(Items.DYE.pick(DyeColor.YELLOW));
+                case SLOT_BLACK -> stack.is(Items.DYE.pick(DyeColor.BLACK));
                 default -> false;
             };
         }
 
         @Override
-        protected void onContentsChanged(int slot) {
+        protected void onStackContentsChanged(int slot) {
             if (slot == SLOT_MILK_BUCKET) {
                 absorbMilkBucket();
             }
@@ -65,19 +67,26 @@ public class PaintMixerBlockEntity extends BlockEntity implements MenuProvider {
         }
     };
 
-    private final FluidTank milkTank = new FluidTank(
+    private final OpenBlocksFluidStorage milkTank = new OpenBlocksFluidStorage(
         MILK_TANK_CAPACITY,
         stack -> stack.is(Tags.Fluids.MILK) || stack.getFluid() == NeoForgeMod.MILK.get()
     ) {
         @Override
-        protected void onContentsChanged() {
+        protected void onFluidContentsChanged() {
             setChanged();
         }
     };
+    private final int[] clientData = new int[3];
 
     private final ContainerData dataAccess = new ContainerData() {
         @Override
         public int get(int index) {
+            if (index < 0 || index >= getCount()) {
+                return 0;
+            }
+            if (level != null && level.isClientSide()) {
+                return clientData[index];
+            }
             return switch (index) {
                 case 0 -> milkTank.getFluidAmount();
                 case 1 -> milkTank.getCapacity();
@@ -87,7 +96,14 @@ public class PaintMixerBlockEntity extends BlockEntity implements MenuProvider {
         }
 
         @Override
-        public void set(int index, int value) {}
+        public void set(int index, int value) {
+            if (index < 0 || index >= getCount()) {
+                throw new IndexOutOfBoundsException(index);
+            }
+            if (level != null && level.isClientSide()) {
+                clientData[index] = value;
+            }
+        }
 
         @Override
         public int getCount() {
@@ -99,11 +115,11 @@ public class PaintMixerBlockEntity extends BlockEntity implements MenuProvider {
         super(ModBlockEntities.PAINT_MIXER.get(), pos, state);
     }
 
-    public ItemStackHandler getInventory() {
+    public OpenBlocksItemStorage getInventory() {
         return this.inventory;
     }
 
-    public IFluidHandler getFluidHandler() {
+    public OpenBlocksFluidStorage getFluidHandler() {
         return this.milkTank;
     }
 
@@ -115,8 +131,8 @@ public class PaintMixerBlockEntity extends BlockEntity implements MenuProvider {
         ItemStack bucketStack = this.inventory.getStackInSlot(SLOT_MILK_BUCKET);
         if (bucketStack.is(Items.MILK_BUCKET)) {
             FluidStack milk = new FluidStack(NeoForgeMod.MILK.get(), 1000);
-            if (this.milkTank.fill(milk, IFluidHandler.FluidAction.SIMULATE) == 1000) {
-                this.milkTank.fill(milk, IFluidHandler.FluidAction.EXECUTE);
+            if (this.milkTank.fill(milk, false) == 1000) {
+                this.milkTank.fill(milk, true);
                 this.inventory.setStackInSlot(SLOT_MILK_BUCKET, new ItemStack(Items.BUCKET));
             }
         }
@@ -157,7 +173,7 @@ public class PaintMixerBlockEntity extends BlockEntity implements MenuProvider {
             hasK ? 1.0F : 0.0F
         );
 
-        this.milkTank.drain(MILK_PER_CAN, IFluidHandler.FluidAction.EXECUTE);
+        this.milkTank.drain(MILK_PER_CAN, true);
         for (int slot = SLOT_CYAN; slot <= SLOT_BLACK; slot++) {
             ItemStack dyeStack = this.inventory.getStackInSlot(slot);
             if (!dyeStack.isEmpty()) {
@@ -181,23 +197,17 @@ public class PaintMixerBlockEntity extends BlockEntity implements MenuProvider {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.put(TAG_INVENTORY, this.inventory.serializeNBT(registries));
-        CompoundTag tankTag = new CompoundTag();
-        this.milkTank.writeToNBT(registries, tankTag);
-        tag.put(TAG_MILK_TANK, tankTag);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putChild(TAG_INVENTORY, this.inventory);
+        output.putChild(TAG_MILK_TANK, this.milkTank);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        if (tag.contains(TAG_INVENTORY)) {
-            this.inventory.deserializeNBT(registries, tag.getCompound(TAG_INVENTORY));
-        }
-        if (tag.contains(TAG_MILK_TANK)) {
-            this.milkTank.readFromNBT(registries, tag.getCompound(TAG_MILK_TANK));
-        }
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        input.readChild(TAG_INVENTORY, this.inventory);
+        input.readChild(TAG_MILK_TANK, this.milkTank);
     }
 
     @Override

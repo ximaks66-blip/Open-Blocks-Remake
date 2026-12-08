@@ -1,4 +1,5 @@
 package com.openblocks.feature.paint;
+import com.openblocks.core.util.OpenBlocksBlockProperties;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
@@ -14,7 +15,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class CanvasBlock extends Block implements EntityBlock {
     public CanvasBlock() {
-        super(Properties.of()
+        super(OpenBlocksBlockProperties.of()
             .mapColor(MapColor.WOOL)
             .strength(0.5F)
             .sound(SoundType.WOOL));

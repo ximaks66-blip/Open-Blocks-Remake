@@ -86,7 +86,7 @@ public final class ModCreativeTabs {
                     output.accept(ModItems.INVERTED_SKY_BLOCK.get());
                 }
                 if (Config.isFeatureEnabled("trophy")) {
-                    for (net.minecraft.resources.ResourceLocation id : TrophyBlockItem.CLASSIC_TROPHIES) {
+                    for (net.minecraft.resources.Identifier id : TrophyBlockItem.CLASSIC_TROPHIES) {
                         output.accept(TrophyBlockItem.createStack(id));
                     }
                 }

@@ -8,12 +8,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "c": {
-      "tag": "c:cobblestones"
-    },
-    "s": {
-      "item": "minecraft:stone"
-    }
+    "c": "#c:cobblestones",
+    "s": "minecraft:stone"
   },
   "pattern": [
     "scs"

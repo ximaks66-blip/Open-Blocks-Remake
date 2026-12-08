@@ -8,12 +8,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "i": {
-      "tag": "c:ingots/iron"
-    },
-    "w": {
-      "item": "minecraft:red_wool"
-    }
+    "i": "#c:ingots/iron",
+    "w": "minecraft:red_wool"
   },
   "pattern": [
     "iii",
@@ -21,7 +17,6 @@
     "iii"
   ],
   "result": {
-    "count": 1,
     "id": "openblocks:target"
   }
 }

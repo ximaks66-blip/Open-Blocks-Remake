@@ -8,21 +8,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "b": {
-      "item": "minecraft:book"
-    },
-    "e": {
-      "item": "minecraft:enchanting_table"
-    },
-    "i": {
-      "tag": "c:ingots/iron"
-    },
-    "o": {
-      "tag": "c:obsidians"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    }
+    "b": "minecraft:book",
+    "e": "minecraft:enchanting_table",
+    "i": "#c:ingots/iron",
+    "o": "#c:obsidians",
+    "r": "minecraft:redstone"
   },
   "pattern": [
     " o ",
@@ -30,7 +20,6 @@
     "rbr"
   ],
   "result": {
-    "count": 1,
     "id": "openblocks:auto_enchantment_table"
   }
 }

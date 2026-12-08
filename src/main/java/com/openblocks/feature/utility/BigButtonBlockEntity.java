@@ -2,10 +2,10 @@ package com.openblocks.feature.utility;
 
 import com.openblocks.core.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class BigButtonBlockEntity extends BlockEntity {
     private static final int[] PULSE_PRESETS = {20, 40, 60, 100, 200};
@@ -35,16 +35,14 @@ public class BigButtonBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.putInt(TAG_PULSE_TICKS, pulseTicks);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putInt(TAG_PULSE_TICKS, pulseTicks);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        if (tag.contains(TAG_PULSE_TICKS)) {
-            pulseTicks = Math.clamp(tag.getInt(TAG_PULSE_TICKS), 10, 400);
-        }
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        pulseTicks = Math.clamp(input.getIntOr(TAG_PULSE_TICKS, PULSE_PRESETS[0]), 10, 400);
     }
 }

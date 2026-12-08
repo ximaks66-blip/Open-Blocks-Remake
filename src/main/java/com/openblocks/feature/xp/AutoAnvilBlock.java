@@ -1,6 +1,6 @@
 package com.openblocks.feature.xp;
+import com.openblocks.core.util.OpenBlocksBlockProperties;
 
-import com.mojang.serialization.MapCodec;
 import com.openblocks.Config;
 import com.openblocks.core.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -27,11 +27,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class AutoAnvilBlock extends HorizontalDirectionalBlock implements EntityBlock {
-    public static final MapCodec<AutoAnvilBlock> CODEC = simpleCodec(AutoAnvilBlock::new);
     private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 16.0, 14.0);
 
     public AutoAnvilBlock() {
-        this(BlockBehaviour.Properties.of()
+        this(OpenBlocksBlockProperties.of()
                 .mapColor(MapColor.METAL)
                 .strength(5.0F, 1200.0F)
                 .sound(SoundType.ANVIL)
@@ -41,11 +40,6 @@ public class AutoAnvilBlock extends HorizontalDirectionalBlock implements Entity
     private AutoAnvilBlock(BlockBehaviour.Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -70,7 +64,7 @@ public class AutoAnvilBlock extends HorizontalDirectionalBlock implements Entity
         if (!Config.isFeatureEnabled("auto_anvil")) {
             return InteractionResult.PASS;
         }
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
         if (level.getBlockEntity(pos) instanceof AutoAnvilBlockEntity anvil) {
@@ -80,11 +74,10 @@ public class AutoAnvilBlock extends HorizontalDirectionalBlock implements Entity
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof AutoAnvilBlockEntity anvil) {
-            anvil.dropContents(level, pos);
+    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        if (level.getBlockEntity(pos) instanceof AutoAnvilBlockEntity anvil) {anvil.dropContents(level, pos);
         }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
     @Nullable
@@ -96,7 +89,7 @@ public class AutoAnvilBlock extends HorizontalDirectionalBlock implements Entity
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return null;
         }
         return type == ModBlockEntities.AUTO_ANVIL.get()

@@ -1,4 +1,5 @@
 {
+  "replace": false,
   "values": [
     "openblocks:white_elevator",
     "openblocks:orange_elevator",
@@ -18,6 +19,7 @@
     "openblocks:black_elevator",
     "openblocks:fan",
     "openblocks:bear_trap",
+    "openblocks:liquid_xp",
     "openblocks:tank",
     "openblocks:vacuum_hopper",
     "openblocks:xp_drain",
@@ -25,6 +27,7 @@
     "openblocks:grave",
     "openblocks:guide",
     "openblocks:enhanced_guide",
+    "openblocks:canvas",
     "openblocks:paint_mixer",
     "openblocks:sky_block",
     "openblocks:inverted_sky_block",
@@ -36,8 +39,10 @@
     "openblocks:block_breaker",
     "openblocks:block_placer",
     "openblocks:item_cannon",
+    "openblocks:big_button",
     "openblocks:target",
     "openblocks:path",
+    "openblocks:rope_ladder",
     "openblocks:slimalizer",
     "openblocks:projector"
   ]

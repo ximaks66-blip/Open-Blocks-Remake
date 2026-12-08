@@ -105,3 +105,29 @@
 - **Context:** Final acceptance inspection across all 8 risk zones checked packet handlers, DataComponents, texture completeness, optional dependency metadata, and real dedicated server lifecycle.
 - **Decision:** Added missing `Config.isFeatureEnabled(...)` guards to `VacuumHopperSidePayload` and `ElevatorTeleportPayload`, added `level.isLoaded(pos)` check to `GuideConfigPayload`, declared optional `curios`/`jei`/`jade` dependencies in `neoforge.mods.toml`, bumped `gradle.properties` to `0.1.0-beta.1`, and expanded GameTest coverage via `AcceptanceGameTests` (32 total GameTests).
 - **Consequences:** All 7 menu screens, all multi-block BlockEntities, all 64 model textures, Dedicated Server startup/shutdown (`runServer`), and negative/security invariants are verified for release `v0.1.0-beta.1`.
+## ADR-013: Port Baseline to Minecraft 26.1.2 and Java 25
+
+- Status: Accepted
+- Context: The completed NeoForge 1.21.1 implementation is the migration source. The requested _reference/neoforge-1.21.1 checkout is not present; the matching source and documentation are available at Git commit b0f7ccc. Minecraft 26.1.2 updates the development runtime to Java 25 and requires a fresh audit of the game and loader APIs.
+- Decision: Create branch `mc/26.1.2` from `b0f7ccc`. Use Minecraft 26.1.2, NeoForge 26.1.2.130, ModDevGradle 2.0.149, Gradle 9.2.1, official Mojang names, and Java 25. Retain feature packages, feature flags, MIT licensing, OpenMods Team attribution, 1 XP = 20 mB, `c:experience`, server-side grave backups, and optional Curios/JEI/Jade integrations as `compileOnly` dependencies. Verify migrated signatures against the resolved artifacts and keep the cheatsheet aligned with successful compilation.
+- Consequences: The 26.1.2 branch compiles, its JUnit suite and 33 mod GameTests pass, DataGen and the full build succeed, and the packaged jar is available for client testing. The requested NeoForge 1.21.1 reference directory was absent, so migration was checked against the Git baseline `b0f7ccc` and the remaining read-only 1.12.2 reference.
+
+## ADR-014: Registry-Based GameTests and 26.1 DataGen/Rendering
+
+- Status: Accepted
+- Context: Minecraft 26.1.2 replaces legacy annotation/function-driven GameTest registration and the 1.21 model/render APIs. The prior test-function loader runs before mod construction, and persistent `VertexBuffer` use is not part of the new render path.
+- Decision: Register `GameTestInstance` values from NeoForge's `RegisterGameTestsEvent`, using direct server-side callbacks. Put model/language generation and client render hooks in `/client/` packages guarded by `Dist.CLIENT`. Retain the audited baseline block/item model definitions as DataGen input under `src/main/model_specs/`, emit them through the vanilla 26.1 `ModelProvider` pipeline, and submit Building Guide geometry through deferred render-state collection rather than retaining a `VertexBuffer`.
+- Consequences: GameTests execute after registry loading and cover invalid remote Guide payloads; common/server source imports no client API outside `/client/` paths; all 109 generated model definitions resolve OpenBlocks texture references; no source retains a `VertexBuffer`.
+
+## ADR-015: Minecraft 26.3 / NeoForge API Acceptance
+
+- Status: Accepted
+- Context: Minecraft 26.3 is the release target for `v0.3.0-beta.1+neoforge.26.3`. It requires Java 25 and changes several 26.1.2-era APIs while the migration must retain feature packages, flags, XP economy, grave backups, and MIT attribution.
+- Decision:
+  - Pin Minecraft 26.3, NeoForge 26.3.0.119 (loader 12.0.17), ModDevGradle 2.0.149, Gradle 9.2.1, and Java 25. Keep the matching NeoForge and Minecraft metadata ranges narrow to 26.3.
+  - Use NeoForge transactional `ResourceHandler` / `ItemStacksResourceHandler`, `ItemAccess`, and explicit `Transaction` commits for item/fluid capabilities. Gate each exposed feature capability. Reject insertion into machine output slots while allowing server-owned machine writes.
+  - Use `GatherDataRegistryEntriesEvent` and registry `BootstrapContext` for recipes/loot, `ContextIntProviders` for loot roll counts, `Tags.BlockItems` instead of the 26.3-deprecated `Tags.Items` block/item tag fields, and Minecraft's `ColorCollection` for dyed registries.
+  - Keep client rendering on deferred submission. Building Guide owns no persistent `VertexBuffer`; Sky Blocks use `RenderType.endPortal()` without stencil/OpenGL calls.
+  - Require an explicitly matching `GuideConfigMenuAccess` for Guide configuration packets. No Guide configuration menu currently exists, so generic open menus fail closed; existing Guide interaction remains server-side.
+  - Keep Curios 17.0.2+26.3, JEI 31.25.0.136, and Jade 26.3.5 as `compileOnly` APIs guarded by `ModList`. API resolution and launch without those mods are verified; plugin behavior with each optional mod installed is not.
+- Consequences: `compileJava`, JUnit, DataGen, 35 GameTests, dedicated-server startup/stop, and the release build pass on the pinned stack. The complete versioned evidence is recorded in `docs/ACCEPTANCE_26_3.md`.

@@ -8,22 +8,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "g": {
-      "item": "minecraft:glass_pane"
-    },
-    "i": {
-      "tag": "c:ingots/iron"
-    },
-    "n": {
-      "item": "minecraft:note_block"
-    }
+    "g": "minecraft:glass_pane",
+    "i": "#c:ingots/iron",
+    "n": "minecraft:note_block"
   },
   "pattern": [
     "ini",
     "g g"
   ],
   "result": {
-    "count": 1,
     "id": "openblocks:sonic_glasses"
   }
 }

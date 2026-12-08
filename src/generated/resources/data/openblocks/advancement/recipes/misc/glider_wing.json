@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:glider_wing"
+        "recipes": "openblocks:glider_wing"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

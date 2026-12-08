@@ -1,4 +1,5 @@
 package com.openblocks.feature.fan;
+import com.openblocks.core.util.OpenBlocksBlockProperties;
 
 import com.openblocks.core.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -19,7 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
 import org.jetbrains.annotations.Nullable;
 
@@ -27,11 +28,11 @@ import org.jetbrains.annotations.Nullable;
  * Redstone-powered Fan block that pushes entities along {@link #FACING}.
  */
 public class FanBlock extends Block implements EntityBlock {
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
     public FanBlock() {
-        super(Properties.of()
+        super(OpenBlocksBlockProperties.of()
             .mapColor(MapColor.METAL)
             .strength(2.0F)
             .sound(SoundType.METAL)
@@ -66,7 +67,7 @@ public class FanBlock extends Block implements EntityBlock {
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
-        if (!level.isClientSide && !oldState.is(this)) {
+        if (!level.isClientSide() && !oldState.is(this)) {
             updatePowered(level, pos, state);
         }
     }
@@ -77,11 +78,11 @@ public class FanBlock extends Block implements EntityBlock {
         Level level,
         BlockPos pos,
         Block neighborBlock,
-        BlockPos neighborPos,
+        net.minecraft.world.level.redstone.Orientation orientation,
         boolean movedByPiston
     ) {
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
-        if (!level.isClientSide) {
+        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
+        if (!level.isClientSide()) {
             updatePowered(level, pos, state);
         }
     }
@@ -120,7 +121,7 @@ public class FanBlock extends Block implements EntityBlock {
         BlockState state,
         BlockEntityType<T> type
     ) {
-        if (level.isClientSide || type != ModBlockEntities.FAN.get()) {
+        if (level.isClientSide() || type != ModBlockEntities.FAN.get()) {
             return null;
         }
         return (lvl, pos, st, be) -> FanBlockEntity.serverTick(lvl, pos, st, (FanBlockEntity) be);

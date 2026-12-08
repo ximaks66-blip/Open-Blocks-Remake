@@ -33,12 +33,16 @@ public record AutoEnchantmentSelectPayload(BlockPos pos, int slotIndex) implemen
                     || !(context.player() instanceof ServerPlayer player)) {
                 return;
             }
+            if (payload.slotIndex() < 0 || payload.slotIndex() > 2) {
+                return;
+            }
             if (!(player.containerMenu instanceof AutoEnchantmentTableMenu menu)
                     || !menu.getBlockPos().equals(payload.pos())
+                    || !player.level().isLoaded(payload.pos())
                     || player.distanceToSqr(Vec3.atCenterOf(payload.pos())) > 64.0) {
                 return;
             }
-            if (player.serverLevel().getBlockEntity(payload.pos()) instanceof AutoEnchantmentTableBlockEntity table) {
+            if (player.level().getBlockEntity(payload.pos()) instanceof AutoEnchantmentTableBlockEntity table) {
                 table.enchantSlot(payload.slotIndex());
             }
         });

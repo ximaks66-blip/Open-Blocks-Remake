@@ -4,6 +4,8 @@ import com.openblocks.core.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -31,7 +33,7 @@ public class ProjectorBlockEntity extends BlockEntity {
     public void setMapData(@Nullable HeightMapData mapData) {
         this.mapData = mapData;
         setChanged();
-        if (level != null && !level.isClientSide) {
+        if (level != null && !level.isClientSide()) {
             BlockState state = getBlockState();
             level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
         }
@@ -44,25 +46,15 @@ public class ProjectorBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        if (mapData != null) {
-            HeightMapData.CODEC.encodeStart(NbtOps.INSTANCE, mapData)
-                    .result()
-                    .ifPresent(encoded -> tag.put(TAG_MAP_DATA, encoded));
-        }
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.storeNullable(TAG_MAP_DATA, HeightMapData.CODEC, mapData);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        if (tag.contains(TAG_MAP_DATA)) {
-            mapData = HeightMapData.CODEC.parse(NbtOps.INSTANCE, tag.get(TAG_MAP_DATA))
-                    .result()
-                    .orElse(null);
-        } else {
-            mapData = null;
-        }
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        mapData = input.read(TAG_MAP_DATA, HeightMapData.CODEC).orElse(null);
     }
 
     @Override

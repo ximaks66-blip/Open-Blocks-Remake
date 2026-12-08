@@ -7,6 +7,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -24,10 +26,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EnchantingTableBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.openblocks.core.util.OpenBlocksFluidStorage;
+import com.openblocks.core.util.OpenBlocksItemStorage;
 import org.jetbrains.annotations.Nullable;
 
 public class AutoEnchantmentTableBlockEntity extends BlockEntity implements MenuProvider {
@@ -43,9 +43,10 @@ public class AutoEnchantmentTableBlockEntity extends BlockEntity implements Menu
 
     private final RandomSource random = RandomSource.create();
     private final int[] costs = new int[3];
+    private final int[] clientData = new int[6];
     private int enchantSeed;
 
-    private final ItemStackHandler inventory = new ItemStackHandler(SLOT_COUNT) {
+    private final OpenBlocksItemStorage inventory = new OpenBlocksItemStorage(SLOT_COUNT) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return switch (slot) {
@@ -56,7 +57,7 @@ public class AutoEnchantmentTableBlockEntity extends BlockEntity implements Menu
         }
 
         @Override
-        protected void onContentsChanged(int slot) {
+        protected void onStackContentsChanged(int slot) {
             if (slot == SLOT_INPUT) {
                 recomputeCosts();
             }
@@ -64,47 +65,9 @@ public class AutoEnchantmentTableBlockEntity extends BlockEntity implements Menu
         }
     };
 
-    private final IItemHandler automationHandler = new IItemHandler() {
+    private final OpenBlocksFluidStorage tank = new OpenBlocksFluidStorage(TANK_CAPACITY, stack -> stack.is(ModTags.Fluids.EXPERIENCE)) {
         @Override
-        public int getSlots() {
-            return SLOT_COUNT;
-        }
-
-        @Override
-        public ItemStack getStackInSlot(int slot) {
-            return inventory.getStackInSlot(slot);
-        }
-
-        @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (slot == SLOT_OUTPUT) {
-                return stack;
-            }
-            return inventory.insertItem(slot, stack, simulate);
-        }
-
-        @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            if (slot != SLOT_OUTPUT) {
-                return ItemStack.EMPTY;
-            }
-            return inventory.extractItem(slot, amount, simulate);
-        }
-
-        @Override
-        public int getSlotLimit(int slot) {
-            return inventory.getSlotLimit(slot);
-        }
-
-        @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
-            return inventory.isItemValid(slot, stack);
-        }
-    };
-
-    private final FluidTank tank = new FluidTank(TANK_CAPACITY, stack -> stack.is(ModTags.Fluids.EXPERIENCE)) {
-        @Override
-        protected void onContentsChanged() {
+        protected void onFluidContentsChanged() {
             setChanged();
         }
     };
@@ -112,6 +75,12 @@ public class AutoEnchantmentTableBlockEntity extends BlockEntity implements Menu
     private final ContainerData dataAccess = new ContainerData() {
         @Override
         public int get(int index) {
+            if (index < 0 || index >= getCount()) {
+                return 0;
+            }
+            if (level != null && level.isClientSide()) {
+                return clientData[index];
+            }
             return switch (index) {
                 case 0 -> costs[0];
                 case 1 -> costs[1];
@@ -124,7 +93,14 @@ public class AutoEnchantmentTableBlockEntity extends BlockEntity implements Menu
         }
 
         @Override
-        public void set(int index, int value) {}
+        public void set(int index, int value) {
+            if (index < 0 || index >= getCount()) {
+                throw new IndexOutOfBoundsException(index);
+            }
+            if (level != null && level.isClientSide()) {
+                clientData[index] = value;
+            }
+        }
 
         @Override
         public int getCount() {
@@ -137,15 +113,11 @@ public class AutoEnchantmentTableBlockEntity extends BlockEntity implements Menu
         this.enchantSeed = (int) pos.asLong();
     }
 
-    public ItemStackHandler getInventory() {
+    public OpenBlocksItemStorage getInventory() {
         return inventory;
     }
 
-    public IItemHandler getAutomationItemHandler() {
-        return automationHandler;
-    }
-
-    public IFluidHandler getFluidHandler() {
+    public OpenBlocksFluidStorage getFluidHandler() {
         return tank;
     }
 
@@ -186,7 +158,7 @@ public class AutoEnchantmentTableBlockEntity extends BlockEntity implements Menu
     }
 
     public boolean enchantSlot(int slotIndex) {
-        if (level == null || level.isClientSide || !Config.isFeatureEnabled("auto_enchantment_table")) {
+        if (level == null || level.isClientSide() || !Config.isFeatureEnabled("auto_enchantment_table")) {
             return false;
         }
         if (slotIndex < 0 || slotIndex > 2) {
@@ -213,8 +185,8 @@ public class AutoEnchantmentTableBlockEntity extends BlockEntity implements Menu
             return false;
         }
 
-        var enchantments = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT)
-                .getTag(net.minecraft.tags.EnchantmentTags.IN_ENCHANTING_TABLE);
+        var enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                .get(net.minecraft.tags.EnchantmentTags.IN_ENCHANTING_TABLE);
         if (enchantments.isEmpty()) {
             return false;
         }
@@ -227,11 +199,11 @@ public class AutoEnchantmentTableBlockEntity extends BlockEntity implements Menu
                 enchantments.get().stream()
         );
 
-        tank.drain(costMb, IFluidHandler.FluidAction.EXECUTE);
+        tank.drain(costMb, true);
         inventory.extractItem(SLOT_INPUT, 1, false);
         inventory.extractItem(SLOT_LAPIS, lapisNeeded, false);
         inventory.setStackInSlot(SLOT_OUTPUT, enchanted);
-        enchantSeed = level.random.nextInt();
+        enchantSeed = level.getRandom().nextInt();
         recomputeCosts();
         level.playSound(null, worldPosition, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 0.8F, 1.0F);
         setChanged();
@@ -248,25 +220,19 @@ public class AutoEnchantmentTableBlockEntity extends BlockEntity implements Menu
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.put(TAG_INVENTORY, inventory.serializeNBT(registries));
-        tag.put(TAG_TANK, tank.writeToNBT(registries, new CompoundTag()));
-        tag.putInt(TAG_SEED, enchantSeed);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putChild(TAG_INVENTORY, inventory);
+        output.putChild(TAG_TANK, tank);
+        output.putInt(TAG_SEED, enchantSeed);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        if (tag.contains(TAG_INVENTORY)) {
-            inventory.deserializeNBT(registries, tag.getCompound(TAG_INVENTORY));
-        }
-        if (tag.contains(TAG_TANK)) {
-            tank.readFromNBT(registries, tag.getCompound(TAG_TANK));
-        }
-        if (tag.contains(TAG_SEED)) {
-            enchantSeed = tag.getInt(TAG_SEED);
-        }
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        input.readChild(TAG_INVENTORY, inventory);
+        input.readChild(TAG_TANK, tank);
+        enchantSeed = input.getIntOr(TAG_SEED, 0);
         recomputeCosts();
     }
 

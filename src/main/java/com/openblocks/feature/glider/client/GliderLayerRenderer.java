@@ -2,97 +2,52 @@ package com.openblocks.feature.glider.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import com.openblocks.OpenBlocks;
 import com.openblocks.feature.glider.GliderHandler;
-import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
 
-/**
- * Client-only player render layer drawing the deployed Hang Glider wings above the player.
- */
-public class GliderLayerRenderer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-    public static final ModelLayerLocation LAYER_LOCATION =
-        new ModelLayerLocation(OpenBlocks.id("hang_glider"), "main");
-    private static final ResourceLocation TEXTURE = OpenBlocks.id("textures/entity/hang_glider.png");
+/** Player glider layer drawing fabric wings through the deferred collector. */
+public final class GliderLayerRenderer extends RenderLayer<AvatarRenderState, PlayerModel> {
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(OpenBlocks.id("hang_glider"), "main");
+    private static final Identifier TEXTURE = OpenBlocks.id("textures/entity/hang_glider.png");
 
-    private final ModelPart root;
-
-    public GliderLayerRenderer(
-        RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> renderer,
-        ModelPart root
-    ) {
-        super(renderer);
-        this.root = root;
-    }
-
-    public static LayerDefinition createLayerDefinition() {
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition partDef = mesh.getRoot();
-
-        partDef.addOrReplaceChild(
-            "left_wing",
-            CubeListBuilder.create()
-                .texOffs(0, 0)
-                .addBox(-24.0F, -1.0F, -8.0F, 24.0F, 1.0F, 16.0F),
-            PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.08F)
-        );
-        partDef.addOrReplaceChild(
-            "right_wing",
-            CubeListBuilder.create()
-                .texOffs(0, 0)
-                .mirror()
-                .addBox(0.0F, -1.0F, -8.0F, 24.0F, 1.0F, 16.0F),
-            PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.08F)
-        );
-        partDef.addOrReplaceChild(
-            "cross_bar",
-            CubeListBuilder.create()
-                .texOffs(0, 17)
-                .addBox(-1.0F, 0.0F, -10.0F, 2.0F, 2.0F, 20.0F),
-            PartPose.ZERO
-        );
-
-        return LayerDefinition.create(mesh, 64, 32);
-    }
+    public GliderLayerRenderer(RenderLayerParent<AvatarRenderState, PlayerModel> renderer) { super(renderer); }
 
     @Override
-    public void render(
-        PoseStack poseStack,
-        MultiBufferSource bufferSource,
-        int packedLight,
-        AbstractClientPlayer player,
-        float limbSwing,
-        float limbSwingAmount,
-        float partialTick,
-        float ageInTicks,
-        float netHeadYaw,
-        float headPitch
-    ) {
-        if (!GliderHandler.isDeployed(player)) {
-            return;
-        }
-
+    public void submit(PoseStack poseStack, SubmitNodeCollector collector, int packedLight,
+            AvatarRenderState state, float limbSwing, float limbSwingAmount) {
+        if (Minecraft.getInstance().level == null
+                || !(Minecraft.getInstance().level.getEntity(state.id) instanceof Player player)
+                || !GliderHandler.isDeployed(player)) return;
         poseStack.pushPose();
         poseStack.translate(0.0F, -0.55F, 0.0F);
-        if (player.isShiftKeyDown()) {
-            poseStack.mulPose(Axis.XP.rotationDegrees(15.0F));
-        }
-        VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
-        this.root.render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);
+        if (state.isCrouching) poseStack.translate(0.0F, 0.12F, 0.0F);
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(TEXTURE, false), (pose, consumer) -> {
+            consumer.setNormal(pose, 0.0F, 1.0F, 0.0F);
+            wing(consumer, pose, -1.5F, -0.05F, -0.5F, 0.0F, -0.05F, 0.5F, packedLight);
+            wing(consumer, pose, 0.0F, -0.05F, 0.5F, 1.5F, -0.05F, -0.5F, packedLight);
+            consumer.addVertex(pose, -0.04F, 0.0F, -0.6F).setColor(255,255,255,255).setUv(0,0.5F).setLight(packedLight);
+            consumer.addVertex(pose, 0.04F, 0.0F, -0.6F).setColor(255,255,255,255).setUv(0.1F,0.5F).setLight(packedLight);
+            consumer.addVertex(pose, 0.04F, 0.0F, 0.6F).setColor(255,255,255,255).setUv(0.1F,1).setLight(packedLight);
+            consumer.addVertex(pose, -0.04F, 0.0F, 0.6F).setColor(255,255,255,255).setUv(0,1).setLight(packedLight);
+        });
         poseStack.popPose();
+    }
+
+    private static void wing(VertexConsumer out, PoseStack.Pose pose,
+            float x0,float y0,float z0,float x1,float y1,float z1,int light) {
+        out.addVertex(pose,x0,y0,z0).setColor(255,255,255,255).setUv(0,0).setLight(light);
+        out.addVertex(pose,x1,y1,z1).setColor(255,255,255,255).setUv(1,0).setLight(light);
+        out.addVertex(pose,x1,0.0F,z1).setColor(255,255,255,255).setUv(1,1).setLight(light);
+        out.addVertex(pose,x0,0.0F,z0).setColor(255,255,255,255).setUv(0,1).setLight(light);
     }
 }

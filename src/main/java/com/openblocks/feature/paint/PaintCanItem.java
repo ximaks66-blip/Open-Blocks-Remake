@@ -3,11 +3,13 @@ package com.openblocks.feature.paint;
 import com.openblocks.Config;
 import com.openblocks.core.registry.ModDataComponents;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 /**
  * Paint Can item holding colored paint stored inside {@link ModDataComponents#PAINT_CAN_DATA}.
@@ -35,13 +37,13 @@ public class PaintCanItem extends Item {
     public void appendHoverText(
         ItemStack stack,
         TooltipContext context,
-        List<Component> tooltipComponents,
+        TooltipDisplay display, Consumer<Component> tooltipComponents,
         TooltipFlag tooltipFlag
     ) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+        super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
         PaintCanData data = getData(stack);
         if (data.amount() > 0) {
-            tooltipComponents.add(
+            tooltipComponents.accept(
                 Component.translatable(
                     "tooltip.openblocks.paint_can",
                     String.format("#%06X", data.color() & 0xFFFFFF),

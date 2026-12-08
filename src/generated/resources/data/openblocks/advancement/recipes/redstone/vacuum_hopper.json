@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:vacuum_hopper"
+        "recipes": "openblocks:vacuum_hopper"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

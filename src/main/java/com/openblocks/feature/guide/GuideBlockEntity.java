@@ -2,11 +2,12 @@ package com.openblocks.feature.guide;
 
 import com.openblocks.Config;
 import com.openblocks.core.registry.ModBlockEntities;
-import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -26,9 +27,6 @@ public class GuideBlockEntity extends BlockEntity {
     private static final String TAG_COLOR = "Color";
     private static final String TAG_ACTIVE = "Active";
 
-    @Nullable
-    private static Consumer<BlockPos> clientVboReleaseHook;
-
     private GuideShape shape = GuideShape.SPHERE;
     private int sizeX = 8;
     private int sizeY = 8;
@@ -39,10 +37,6 @@ public class GuideBlockEntity extends BlockEntity {
 
     public GuideBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.GUIDE.get(), pos, state);
-    }
-
-    public static void setClientVboReleaseHook(@Nullable Consumer<BlockPos> hook) {
-        clientVboReleaseHook = hook;
     }
 
     public GuideShape getShape() {
@@ -127,53 +121,35 @@ public class GuideBlockEntity extends BlockEntity {
         this.active = newActive;
         this.geometryVersion++;
         setChanged();
-        if (this.level != null && !this.level.isClientSide) {
+        if (this.level != null && !this.level.isClientSide()) {
             BlockState state = getBlockState();
             this.level.sendBlockUpdated(this.worldPosition, state, state, Block.UPDATE_CLIENTS);
         }
     }
 
-    private void releaseClientVbo() {
-        if (this.level != null && this.level.isClientSide && clientVboReleaseHook != null) {
-            clientVboReleaseHook.accept(this.worldPosition);
-        }
+    @Override
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putInt(TAG_SHAPE, this.shape.ordinal());
+        output.putInt(TAG_SIZE_X, this.sizeX);
+        output.putInt(TAG_SIZE_Y, this.sizeY);
+        output.putInt(TAG_SIZE_Z, this.sizeZ);
+        output.putInt(TAG_COLOR, this.color);
+        output.putBoolean(TAG_ACTIVE, this.active);
     }
 
     @Override
-    public void setRemoved() {
-        super.setRemoved();
-        releaseClientVbo();
-    }
-
-    @Override
-    public void onChunkUnloaded() {
-        super.onChunkUnloaded();
-        releaseClientVbo();
-    }
-
-    @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.putInt(TAG_SHAPE, this.shape.ordinal());
-        tag.putInt(TAG_SIZE_X, this.sizeX);
-        tag.putInt(TAG_SIZE_Y, this.sizeY);
-        tag.putInt(TAG_SIZE_Z, this.sizeZ);
-        tag.putInt(TAG_COLOR, this.color);
-        tag.putBoolean(TAG_ACTIVE, this.active);
-    }
-
-    @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
         GuideShape[] shapes = GuideShape.values();
-        int ordinal = tag.getInt(TAG_SHAPE);
+        int ordinal = input.getIntOr(TAG_SHAPE, 0);
         this.shape = shapes[Math.floorMod(ordinal, shapes.length)];
         int maxRadius = Config.COMMON_SPEC.isLoaded() ? Config.GUIDE_MAX_RADIUS.get() : 32;
-        this.sizeX = Math.clamp(tag.getInt(TAG_SIZE_X), 1, maxRadius);
-        this.sizeY = Math.clamp(tag.getInt(TAG_SIZE_Y), 1, maxRadius);
-        this.sizeZ = Math.clamp(tag.getInt(TAG_SIZE_Z), 1, maxRadius);
-        this.color = tag.contains(TAG_COLOR) ? tag.getInt(TAG_COLOR) : 0xFFFFFF;
-        this.active = !tag.contains(TAG_ACTIVE) || tag.getBoolean(TAG_ACTIVE);
+        this.sizeX = Math.clamp(input.getIntOr(TAG_SIZE_X, 1), 1, maxRadius);
+        this.sizeY = Math.clamp(input.getIntOr(TAG_SIZE_Y, 1), 1, maxRadius);
+        this.sizeZ = Math.clamp(input.getIntOr(TAG_SIZE_Z, 1), 1, maxRadius);
+        this.color = input.getIntOr(TAG_COLOR, 0xFFFFFF);
+        this.active = input.getBooleanOr(TAG_ACTIVE, true);
         this.geometryVersion++;
     }
 

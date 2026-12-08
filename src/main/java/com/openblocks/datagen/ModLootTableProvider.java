@@ -4,10 +4,10 @@ import com.openblocks.core.registry.ModBlocks;
 import com.openblocks.core.registry.ModDataComponents;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.BlockLootSubProvider;
+import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.DyeColor;
@@ -18,23 +18,19 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 
 public final class ModLootTableProvider {
     private ModLootTableProvider() {}
 
-    public static LootTableProvider create(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        return new LootTableProvider(
-            output,
-            Set.of(),
-            List.of(new LootTableProvider.SubProviderEntry(ModBlockLoot::new, LootContextParamSets.BLOCK)),
-            registries
-        );
+    public static LootTableProvider.SubProviderEntry blockLootEntry() {
+        return new LootTableProvider.SubProviderEntry(ModBlockLoot::new, LootContextParamSets.BLOCK);
     }
 
-    private static final class ModBlockLoot extends BlockLootSubProvider {
-        ModBlockLoot(HolderLookup.Provider registries) {
-            super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);
+    public static final class ModBlockLoot extends BlockLootSubProvider {
+        ModBlockLoot(LootTableSubProvider.Context context) {
+            super(Set.of(), FeatureFlags.REGISTRY.allFlags(), context);
         }
 
         @Override
@@ -53,10 +49,10 @@ public final class ModLootTableProvider {
                     applyExplosionCondition(
                         tank,
                         LootPool.lootPool()
-                            .setRolls(ConstantValue.exactly(1.0F))
+                            .setRolls(ContextIntProviders.exactly(1))
                             .add(
                                 LootItem.lootTableItem(tank).apply(
-                                    CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                    CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                                         .include(ModDataComponents.FLUID_CONTENT.get())
                                 )
                             )
@@ -77,9 +73,9 @@ public final class ModLootTableProvider {
 
             Block trophy = ModBlocks.TROPHY.get();
             add(trophy, LootTable.lootTable().withPool(
-                applyExplosionCondition(trophy, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                applyExplosionCondition(trophy, LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
                     .add(LootItem.lootTableItem(trophy).apply(
-                        CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                        CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                             .include(ModDataComponents.TROPHY_DATA.get())
                     )))
             ));

@@ -13,9 +13,8 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import com.openblocks.core.util.OpenBlocksItemStorage;
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 
 public class XpBottlerMenu extends AbstractContainerMenu {
     private final ContainerLevelAccess access;
@@ -43,17 +42,17 @@ public class XpBottlerMenu extends AbstractContainerMenu {
         this.access = ContainerLevelAccess.create(playerInventory.player.level(), pos);
         this.data = blockEntity != null ? blockEntity.getDataAccess() : new SimpleContainerData(4);
 
-        IItemHandler itemHandler = blockEntity != null
+        OpenBlocksItemStorage itemHandler = blockEntity != null
                 ? blockEntity.getInventory()
-                : new ItemStackHandler(XpBottlerBlockEntity.SLOT_COUNT);
+                : new OpenBlocksItemStorage(XpBottlerBlockEntity.SLOT_COUNT);
 
-        addSlot(new SlotItemHandler(itemHandler, XpBottlerBlockEntity.SLOT_INPUT, 44, 35) {
+        addSlot(new ResourceHandlerSlot(itemHandler, itemHandler::set, XpBottlerBlockEntity.SLOT_INPUT, 44, 35) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(Items.GLASS_BOTTLE);
             }
         });
-        addSlot(new SlotItemHandler(itemHandler, XpBottlerBlockEntity.SLOT_OUTPUT, 116, 35) {
+        addSlot(new ResourceHandlerSlot(itemHandler, itemHandler::set, XpBottlerBlockEntity.SLOT_OUTPUT, 116, 35) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;

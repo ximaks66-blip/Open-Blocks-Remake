@@ -1,6 +1,6 @@
 package com.openblocks.feature.utility;
+import com.openblocks.core.util.OpenBlocksBlockProperties;
 
-import com.mojang.serialization.MapCodec;
 import com.openblocks.Config;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,7 +23,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class RopeLadderBlock extends HorizontalDirectionalBlock {
-    public static final MapCodec<RopeLadderBlock> CODEC = simpleCodec(RopeLadderBlock::new);
 
     private static final VoxelShape NORTH_SHAPE = Block.box(0.0, 0.0, 13.0, 16.0, 16.0, 16.0);
     private static final VoxelShape SOUTH_SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 3.0);
@@ -31,7 +30,7 @@ public class RopeLadderBlock extends HorizontalDirectionalBlock {
     private static final VoxelShape EAST_SHAPE = Block.box(0.0, 0.0, 0.0, 3.0, 16.0, 16.0);
 
     public RopeLadderBlock() {
-        this(BlockBehaviour.Properties.of()
+        this(OpenBlocksBlockProperties.of()
                 .mapColor(MapColor.WOOD)
                 .strength(0.4F)
                 .sound(SoundType.LADDER)
@@ -41,11 +40,6 @@ public class RopeLadderBlock extends HorizontalDirectionalBlock {
     private RopeLadderBlock(BlockBehaviour.Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -78,11 +72,11 @@ public class RopeLadderBlock extends HorizontalDirectionalBlock {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        if (level.isClientSide || !Config.isFeatureEnabled("rope_ladder") || !(placer instanceof Player player)) {
+        if (level.isClientSide() || !Config.isFeatureEnabled("rope_ladder") || !(placer instanceof Player player)) {
             return;
         }
         BlockPos.MutableBlockPos cursor = pos.below().mutable();
-        while (cursor.getY() >= level.getMinBuildHeight() && level.getBlockState(cursor).isAir()) {
+        while (cursor.getY() >= level.getMinY() && level.getBlockState(cursor).isAir()) {
             if (!player.getAbilities().instabuild) {
                 if (stack.getCount() <= 1) {
                     break;
@@ -97,13 +91,16 @@ public class RopeLadderBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        super.onRemove(state, level, pos, newState, movedByPiston);
-        if (!level.isClientSide && !state.is(newState.getBlock())) {
-            BlockPos below = pos.below();
-            if (level.getBlockState(below).is(this)) {
-                level.destroyBlock(below, true);
-            }
+    protected void affectNeighborsAfterRemoval(
+        BlockState state,
+        net.minecraft.server.level.ServerLevel level,
+        BlockPos pos,
+        boolean movedByPiston
+    ) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        BlockPos below = pos.below();
+        if (level.getBlockState(below).is(this)) {
+            level.destroyBlock(below, true);
         }
     }
 }

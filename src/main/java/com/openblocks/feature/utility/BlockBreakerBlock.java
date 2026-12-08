@@ -1,6 +1,6 @@
 package com.openblocks.feature.utility;
+import com.openblocks.core.util.OpenBlocksBlockProperties;
 
-import com.mojang.serialization.MapCodec;
 import com.openblocks.Config;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -21,16 +21,16 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
 
 public class BlockBreakerBlock extends DirectionalBlock {
-    public static final MapCodec<BlockBreakerBlock> CODEC = simpleCodec(BlockBreakerBlock::new);
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
     public BlockBreakerBlock() {
-        this(BlockBehaviour.Properties.of()
+        this(OpenBlocksBlockProperties.of()
                 .mapColor(MapColor.STONE)
                 .strength(2.5F, 6.0F)
                 .sound(SoundType.STONE));
@@ -41,11 +41,6 @@ public class BlockBreakerBlock extends DirectionalBlock {
         registerDefaultState(stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(POWERED, Boolean.FALSE));
-    }
-
-    @Override
-    protected MapCodec<? extends DirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -63,7 +58,7 @@ public class BlockBreakerBlock extends DirectionalBlock {
 
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock,
-            BlockPos neighborPos, boolean movedByPiston) {
+            net.minecraft.world.level.redstone.Orientation orientation, boolean movedByPiston) {
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
@@ -100,12 +95,20 @@ public class BlockBreakerBlock extends DirectionalBlock {
         }
 
         BlockPos backPos = pos.relative(facing.getOpposite());
-        IItemHandler backHandler = level.getCapability(Capabilities.ItemHandler.BLOCK, backPos, facing);
+        ResourceHandler<ItemResource> backHandler = level.getCapability(Capabilities.Item.BLOCK, backPos, facing);
         Vec3 dropOrigin = Vec3.atCenterOf(backPos);
         for (ItemStack drop : drops) {
-            ItemStack remaining = backHandler != null
-                    ? ItemHandlerHelper.insertItemStacked(backHandler, drop, false)
-                    : drop;
+            int inserted = 0;
+            if (backHandler != null) {
+                try (Transaction transaction = Transaction.openRoot()) {
+                    inserted = backHandler.insert(ItemResource.of(drop), drop.getCount(), transaction);
+                    if (inserted > 0) {
+                        transaction.commit();
+                    }
+                }
+            }
+            int remainingCount = drop.getCount() - inserted;
+            ItemStack remaining = remainingCount == 0 ? ItemStack.EMPTY : drop.copyWithCount(remainingCount);
             if (!remaining.isEmpty()) {
                 Containers.dropItemStack(level, dropOrigin.x, dropOrigin.y, dropOrigin.z, remaining);
             }

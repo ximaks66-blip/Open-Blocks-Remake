@@ -10,7 +10,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -39,8 +39,10 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.openblocks.core.util.OpenBlocksItemStorage;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -58,7 +60,7 @@ public class LuggageEntity extends PathfinderMob implements MenuProvider {
     private static final String TAG_OWNER = "Owner";
     private static final String TAG_SPECIAL = "Special";
 
-    private final ItemStackHandler inventory = new ItemStackHandler(SPECIAL_SLOTS);
+    private final OpenBlocksItemStorage inventory = new OpenBlocksItemStorage(SPECIAL_SLOTS);
     @Nullable
     private UUID ownerUuid;
 
@@ -97,7 +99,7 @@ public class LuggageEntity extends PathfinderMob implements MenuProvider {
         return isSpecial() ? SPECIAL_SLOTS : NORMAL_SLOTS;
     }
 
-    public ItemStackHandler getInventory() {
+    public OpenBlocksItemStorage getInventory() {
         return this.inventory;
     }
 
@@ -110,9 +112,9 @@ public class LuggageEntity extends PathfinderMob implements MenuProvider {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            return super.hurt(source, amount);
+            return super.hurtServer(level, source, amount);
         }
         return false;
     }
@@ -197,8 +199,10 @@ public class LuggageEntity extends PathfinderMob implements MenuProvider {
         }
         ItemContainerContents contents = data.items();
         int copyCount = Math.min(getInventorySize(), contents.getSlots());
+        NonNullList<ItemStack> copiedItems = NonNullList.withSize(contents.getSlots(), ItemStack.EMPTY);
+        contents.copyInto(copiedItems);
         for (int i = 0; i < copyCount; i++) {
-            this.inventory.setStackInSlot(i, contents.getStackInSlot(i).copy());
+            this.inventory.setStackInSlot(i, copiedItems.get(i));
         }
     }
 
@@ -207,7 +211,7 @@ public class LuggageEntity extends PathfinderMob implements MenuProvider {
         if (!Config.isFeatureEnabled("luggage")) {
             return InteractionResult.PASS;
         }
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             return InteractionResult.SUCCESS;
         }
 
@@ -230,23 +234,29 @@ public class LuggageEntity extends PathfinderMob implements MenuProvider {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.put(TAG_INVENTORY, this.inventory.serializeNBT(registryAccess()));
+    public void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putChild(TAG_INVENTORY, this.inventory);
         if (this.ownerUuid != null) {
-            tag.putUUID(TAG_OWNER, this.ownerUuid);
+            output.putString(TAG_OWNER, this.ownerUuid.toString());
         }
-        tag.putBoolean(TAG_SPECIAL, isSpecial());
+        output.putBoolean(TAG_SPECIAL, isSpecial());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        if (tag.contains(TAG_INVENTORY)) {
-            this.inventory.deserializeNBT(registryAccess(), tag.getCompound(TAG_INVENTORY));
-        }
-        this.ownerUuid = tag.hasUUID(TAG_OWNER) ? tag.getUUID(TAG_OWNER) : null;
-        setSpecial(tag.getBoolean(TAG_SPECIAL));
+    public void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        input.readChild(TAG_INVENTORY, this.inventory);
+        this.ownerUuid = input.getString(TAG_OWNER)
+            .flatMap(value -> {
+                try {
+                    return java.util.Optional.of(UUID.fromString(value));
+                } catch (IllegalArgumentException ignored) {
+                    return java.util.Optional.empty();
+                }
+            })
+            .orElse(null);
+        setSpecial(input.getBooleanOr(TAG_SPECIAL, false));
     }
 
     @Override
@@ -315,13 +325,7 @@ public class LuggageEntity extends PathfinderMob implements MenuProvider {
                 double distSqr = this.luggage.distanceToSqr(this.owner);
                 if (distSqr >= 144.0) {
                     BlockPos targetPos = this.owner.blockPosition();
-                    this.luggage.moveTo(
-                        targetPos.getX() + 0.5,
-                        targetPos.getY(),
-                        targetPos.getZ() + 0.5,
-                        this.luggage.getYRot(),
-                        this.luggage.getXRot()
-                    );
+                    this.luggage.setPos(targetPos.getX() + 0.5, targetPos.getY(), targetPos.getZ() + 0.5);
                     this.luggage.getNavigation().stop();
                 } else {
                     this.luggage.getNavigation().moveTo(this.owner, 1.15);

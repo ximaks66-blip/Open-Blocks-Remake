@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:green_elevator"
+        "recipes": "openblocks:green_elevator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

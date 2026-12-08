@@ -31,7 +31,7 @@ public final class GliderHandler {
             return;
         }
         player.setData(ModAttachments.GLIDER_DEPLOYED, deployed);
-        if (!player.level().isClientSide
+        if (!player.level().isClientSide()
             && player instanceof ServerPlayer serverPlayer
             && serverPlayer.connection != null
             && serverPlayer.connection.hasChannel(GliderSyncPayload.TYPE)) {
@@ -79,7 +79,7 @@ public final class GliderHandler {
             || player.isPassenger()
             || player.isFallFlying()
             || player.getAbilities().flying) {
-            if (!player.level().isClientSide) {
+            if (!player.level().isClientSide()) {
                 setDeployed(player, false);
             }
             return;

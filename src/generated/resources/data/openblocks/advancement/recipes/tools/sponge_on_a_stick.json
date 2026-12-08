@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:sponge_on_a_stick"
+        "recipes": "openblocks:sponge_on_a_stick"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

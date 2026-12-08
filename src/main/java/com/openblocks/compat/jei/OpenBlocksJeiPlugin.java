@@ -6,21 +6,25 @@ import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.registration.IRecipeRegistration;
+import net.neoforged.fml.ModList;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 @JeiPlugin
 public class OpenBlocksJeiPlugin implements IModPlugin {
-    private static final ResourceLocation PLUGIN_UID = OpenBlocks.id("jei_plugin");
+    private static final Identifier PLUGIN_UID = OpenBlocks.id("jei_plugin");
 
     @Override
-    public ResourceLocation getPluginUid() {
+    public Identifier getPluginUid() {
         return PLUGIN_UID;
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
+        if (!ModList.get().isLoaded("jei")) {
+            return;
+        }
         registration.addIngredientInfo(
                 new ItemStack(ModItems.PAINT_MIXER.get()),
                 VanillaTypes.ITEM_STACK,

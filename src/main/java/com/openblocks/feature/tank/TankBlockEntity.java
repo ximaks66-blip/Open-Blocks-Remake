@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -15,10 +16,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import com.openblocks.core.util.OpenBlocksFluidStorage;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -26,9 +28,9 @@ import org.jetbrains.annotations.Nullable;
  * and {@link SimpleFluidContent} item persistence.
  */
 public class TankBlockEntity extends BlockEntity {
-    private final FluidTank tank = new FluidTank(Config.getTankCapacityMb()) {
+    private final OpenBlocksFluidStorage tank = new OpenBlocksFluidStorage(Config.getTankCapacityMb()) {
         @Override
-        protected void onContentsChanged() {
+        protected void onFluidContentsChanged() {
             setChanged();
             markNeedsEqualize();
             syncIfNeeded();
@@ -43,7 +45,7 @@ public class TankBlockEntity extends BlockEntity {
         super(ModBlockEntities.TANK.get(), pos, state);
     }
 
-    public IFluidHandler getFluidHandler() {
+    public OpenBlocksFluidStorage getFluidHandler() {
         return this.tank;
     }
 
@@ -128,23 +130,23 @@ public class TankBlockEntity extends BlockEntity {
         return moved;
     }
 
-    private static int transferFluid(FluidTank from, FluidTank to, int maxAmount) {
+    private static int transferFluid(OpenBlocksFluidStorage from, OpenBlocksFluidStorage to, int maxAmount) {
         if (maxAmount <= 0 || from.isEmpty()) {
             return 0;
         }
-        FluidStack drainedSim = from.drain(maxAmount, IFluidHandler.FluidAction.SIMULATE);
+        FluidStack drainedSim = from.drain(maxAmount, false);
         if (drainedSim.isEmpty()) {
             return 0;
         }
-        int accepted = to.fill(drainedSim, IFluidHandler.FluidAction.EXECUTE);
+        int accepted = to.fill(drainedSim, true);
         if (accepted > 0) {
-            from.drain(accepted, IFluidHandler.FluidAction.EXECUTE);
+            from.drain(accepted, true);
         }
         return accepted;
     }
 
     private void syncIfNeeded() {
-        if (this.level == null || this.level.isClientSide) {
+        if (this.level == null || this.level.isClientSide()) {
             return;
         }
         FluidStack current = this.tank.getFluid();
@@ -165,16 +167,16 @@ public class TankBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        this.tank.writeToNBT(registries, tag);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        this.tank.serialize(output);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
         this.tank.setCapacity(Config.getTankCapacityMb());
-        this.tank.readFromNBT(registries, tag);
+        this.tank.deserialize(input);
         this.lastSyncedFluid = this.tank.getFluid().copy();
         this.lastSyncedAmount = this.tank.getFluidAmount();
     }
@@ -182,7 +184,6 @@ public class TankBlockEntity extends BlockEntity {
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
-        this.tank.writeToNBT(registries, tag);
         return tag;
     }
 
@@ -200,7 +201,7 @@ public class TankBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentInput componentInput) {
+    protected void applyImplicitComponents(DataComponentGetter componentInput) {
         super.applyImplicitComponents(componentInput);
         SimpleFluidContent content = componentInput.get(ModDataComponents.FLUID_CONTENT.get());
         if (content != null && !content.isEmpty()) {

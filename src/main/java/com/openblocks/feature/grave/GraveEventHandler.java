@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
@@ -47,8 +47,8 @@ public final class GraveEventHandler {
         if (!Config.isFeatureEnabled("grave")) {
             return Optional.empty();
         }
-        ServerLevel level = player.serverLevel();
-        if (level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) {
+        ServerLevel level = player.level();
+        if (level.getGameRules().get(GameRules.KEEP_INVENTORY)) {
             return Optional.empty();
         }
 
@@ -94,7 +94,7 @@ public final class GraveEventHandler {
         if (level.getBlockEntity(gravePos) instanceof GraveBlockEntity grave) {
             grave.setDeathData(
                 toStore,
-                player.getGameProfile().getName(),
+                player.getPlainTextName(),
                 player.getUUID(),
                 System.currentTimeMillis(),
                 deathMessage != null ? deathMessage.getString() : ""
@@ -106,7 +106,7 @@ public final class GraveEventHandler {
     }
 
     public static Optional<BlockPos> findSafeGravePos(ServerLevel level, BlockPos deathPos, int radius) {
-        int clampedY = Math.clamp(deathPos.getY(), level.getMinBuildHeight() + 1, level.getMaxBuildHeight() - 1);
+        int clampedY = Math.clamp(deathPos.getY(), level.getMinY() + 1, level.getMaxY() - 1);
         BlockPos start = new BlockPos(deathPos.getX(), clampedY, deathPos.getZ());
 
         if (isSafeToReplace(level, start)) {

@@ -12,9 +12,8 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import com.openblocks.core.util.OpenBlocksItemStorage;
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 
 public class AutoAnvilMenu extends AbstractContainerMenu {
     private final ContainerLevelAccess access;
@@ -42,13 +41,13 @@ public class AutoAnvilMenu extends AbstractContainerMenu {
         this.access = ContainerLevelAccess.create(playerInventory.player.level(), pos);
         this.data = blockEntity != null ? blockEntity.getDataAccess() : new SimpleContainerData(3);
 
-        IItemHandler itemHandler = blockEntity != null
+        OpenBlocksItemStorage itemHandler = blockEntity != null
                 ? blockEntity.getInventory()
-                : new ItemStackHandler(AutoAnvilBlockEntity.SLOT_COUNT);
+                : new OpenBlocksItemStorage(AutoAnvilBlockEntity.SLOT_COUNT);
 
-        addSlot(new SlotItemHandler(itemHandler, AutoAnvilBlockEntity.SLOT_LEFT, 44, 35));
-        addSlot(new SlotItemHandler(itemHandler, AutoAnvilBlockEntity.SLOT_RIGHT, 76, 35));
-        addSlot(new SlotItemHandler(itemHandler, AutoAnvilBlockEntity.SLOT_OUTPUT, 134, 35) {
+        addSlot(new ResourceHandlerSlot(itemHandler, itemHandler::set, AutoAnvilBlockEntity.SLOT_LEFT, 44, 35));
+        addSlot(new ResourceHandlerSlot(itemHandler, itemHandler::set, AutoAnvilBlockEntity.SLOT_RIGHT, 76, 35));
+        addSlot(new ResourceHandlerSlot(itemHandler, itemHandler::set, AutoAnvilBlockEntity.SLOT_OUTPUT, 134, 35) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;

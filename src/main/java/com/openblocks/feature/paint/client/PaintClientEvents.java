@@ -7,17 +7,14 @@ import com.openblocks.core.registry.ModMenus;
 import com.openblocks.feature.paint.CanvasBlockEntity;
 import com.openblocks.feature.paint.PaintBrushItem;
 import com.openblocks.feature.paint.PaintCanItem;
-import net.minecraft.client.renderer.block.BlockModelShaper;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.core.Direction;
+import java.util.List;
+import java.util.stream.IntStream;
+import net.minecraft.client.color.block.BlockTintSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.model.data.ModelData;
 
 /**
  * Client-only baked model wrapping, color handlers, and screen registration for Paint & Canvas.
@@ -27,49 +24,26 @@ public final class PaintClientEvents {
     private PaintClientEvents() {}
 
     @SubscribeEvent
-    public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
-        ModelResourceLocation canvasLoc = BlockModelShaper.stateToModelLocation(ModBlocks.CANVAS.get().defaultBlockState());
-        BakedModel original = event.getModels().get(canvasLoc);
-        if (original != null) {
-            event.getModels().put(canvasLoc, new CanvasBakedModel(original));
-        }
-    }
-
-    @SubscribeEvent
-    public static void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) {
-        event.register((state, level, pos, tintIndex) -> {
-            if (level == null || pos == null || tintIndex < 0 || tintIndex >= 6) {
+    public static void onRegisterBlockColors(RegisterColorHandlersEvent.BlockTintSources event) {
+        List<BlockTintSource> faces = IntStream.range(0, 6).mapToObj(tintIndex -> (BlockTintSource) new BlockTintSource() {
+            @Override
+            public int color(net.minecraft.world.level.block.state.BlockState state) {
                 return 0xFFFFFFFF;
             }
-            ModelData modelData = level.getModelData(pos);
-            int[] colors = modelData.get(CanvasBlockEntity.FACE_COLORS);
-            if (colors != null && tintIndex < colors.length) {
-                return colors[tintIndex] & 0xFFFFFF;
-            }
-            if (level.getBlockEntity(pos) instanceof CanvasBlockEntity canvas) {
-                return canvas.getFaceColor(Direction.from3DDataValue(tintIndex)) & 0xFFFFFF;
-            }
-            return 0xFFFFFFFF;
-        }, ModBlocks.CANVAS.get());
-    }
 
-    @SubscribeEvent
-    public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
-        event.register((stack, tintIndex) -> {
-            if (tintIndex == 1) {
-                var data = PaintBrushItem.getData(stack);
-                return data.charges() > 0 ? (0xFF000000 | (data.color() & 0xFFFFFF)) : 0xFFFFFFFF;
+            @Override
+            public int colorInWorld(
+                net.minecraft.world.level.block.state.BlockState state,
+                net.minecraft.client.renderer.block.BlockAndTintGetter level,
+                net.minecraft.core.BlockPos pos
+            ) {
+                if (level != null && pos != null && level.getBlockEntity(pos) instanceof CanvasBlockEntity canvas) {
+                    return canvas.getFaceColor(net.minecraft.core.Direction.from3DDataValue(tintIndex)) & 0xFFFFFF;
+                }
+                return 0xFFFFFFFF;
             }
-            return -1;
-        }, ModItems.PAINT_BRUSH.get());
-
-        event.register((stack, tintIndex) -> {
-            if (tintIndex == 1) {
-                var data = PaintCanItem.getData(stack);
-                return data.amount() > 0 ? (0xFF000000 | (data.color() & 0xFFFFFF)) : 0xFFFFFFFF;
-            }
-            return -1;
-        }, ModItems.PAINT_CAN.get());
+        }).toList();
+        event.register(faces, ModBlocks.CANVAS.get());
     }
 
     @SubscribeEvent

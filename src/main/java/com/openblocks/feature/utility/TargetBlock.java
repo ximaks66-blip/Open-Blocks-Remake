@@ -1,6 +1,6 @@
 package com.openblocks.feature.utility;
+import com.openblocks.core.util.OpenBlocksBlockProperties;
 
-import com.mojang.serialization.MapCodec;
 import com.openblocks.Config;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,11 +27,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public class TargetBlock extends HorizontalDirectionalBlock {
-    public static final MapCodec<TargetBlock> CODEC = simpleCodec(TargetBlock::new);
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
 
     public TargetBlock() {
-        this(BlockBehaviour.Properties.of()
+        this(OpenBlocksBlockProperties.of()
                 .mapColor(MapColor.METAL)
                 .strength(1.5F, 4.0F)
                 .sound(SoundType.METAL));
@@ -42,11 +41,6 @@ public class TargetBlock extends HorizontalDirectionalBlock {
         registerDefaultState(stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(POWER, 0));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -62,7 +56,7 @@ public class TargetBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
-        if (level.isClientSide || !Config.isFeatureEnabled("target")) {
+        if (level.isClientSide() || !Config.isFeatureEnabled("target")) {
             return;
         }
         int power = computeAccuracyPower(hit);

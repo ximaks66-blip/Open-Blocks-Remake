@@ -6,6 +6,8 @@ import com.openblocks.core.registry.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -20,10 +22,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.openblocks.core.util.OpenBlocksFluidStorage;
+import com.openblocks.core.util.OpenBlocksItemStorage;
 import org.jetbrains.annotations.Nullable;
 
 public class XpBottlerBlockEntity extends BlockEntity implements MenuProvider {
@@ -38,64 +38,29 @@ public class XpBottlerBlockEntity extends BlockEntity implements MenuProvider {
     private static final String TAG_PROGRESS = "Progress";
 
     private int progress;
+    private final int[] clientData = new int[4];
 
-    private final ItemStackHandler inventory = new ItemStackHandler(SLOT_COUNT) {
+    private final OpenBlocksItemStorage inventory = new OpenBlocksItemStorage(SLOT_COUNT) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return switch (slot) {
                 case SLOT_INPUT -> stack.is(Items.GLASS_BOTTLE);
-                case SLOT_OUTPUT -> stack.is(Items.EXPERIENCE_BOTTLE);
+                // The output is filled by the machine itself. Exposing it as invalid
+                // prevents hoppers and automation from inserting bottles into it.
+                case SLOT_OUTPUT -> false;
                 default -> false;
             };
         }
 
         @Override
-        protected void onContentsChanged(int slot) {
+        protected void onStackContentsChanged(int slot) {
             setChanged();
         }
     };
 
-    private final IItemHandler automationHandler = new IItemHandler() {
+    private final OpenBlocksFluidStorage tank = new OpenBlocksFluidStorage(TANK_CAPACITY, stack -> stack.is(ModTags.Fluids.EXPERIENCE)) {
         @Override
-        public int getSlots() {
-            return SLOT_COUNT;
-        }
-
-        @Override
-        public ItemStack getStackInSlot(int slot) {
-            return inventory.getStackInSlot(slot);
-        }
-
-        @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (slot != SLOT_INPUT) {
-                return stack;
-            }
-            return inventory.insertItem(slot, stack, simulate);
-        }
-
-        @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            if (slot != SLOT_OUTPUT) {
-                return ItemStack.EMPTY;
-            }
-            return inventory.extractItem(slot, amount, simulate);
-        }
-
-        @Override
-        public int getSlotLimit(int slot) {
-            return inventory.getSlotLimit(slot);
-        }
-
-        @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
-            return slot == SLOT_INPUT && inventory.isItemValid(slot, stack);
-        }
-    };
-
-    private final FluidTank tank = new FluidTank(TANK_CAPACITY, stack -> stack.is(ModTags.Fluids.EXPERIENCE)) {
-        @Override
-        protected void onContentsChanged() {
+        protected void onFluidContentsChanged() {
             setChanged();
         }
     };
@@ -103,6 +68,12 @@ public class XpBottlerBlockEntity extends BlockEntity implements MenuProvider {
     private final ContainerData dataAccess = new ContainerData() {
         @Override
         public int get(int index) {
+            if (index < 0 || index >= getCount()) {
+                return 0;
+            }
+            if (level != null && level.isClientSide()) {
+                return clientData[index];
+            }
             return switch (index) {
                 case 0 -> progress;
                 case 1 -> PROGRESS_TICKS;
@@ -113,7 +84,14 @@ public class XpBottlerBlockEntity extends BlockEntity implements MenuProvider {
         }
 
         @Override
-        public void set(int index, int value) {}
+        public void set(int index, int value) {
+            if (index < 0 || index >= getCount()) {
+                throw new IndexOutOfBoundsException(index);
+            }
+            if (level != null && level.isClientSide()) {
+                clientData[index] = value;
+            }
+        }
 
         @Override
         public int getCount() {
@@ -125,15 +103,11 @@ public class XpBottlerBlockEntity extends BlockEntity implements MenuProvider {
         super(ModBlockEntities.XP_BOTTLER.get(), pos, state);
     }
 
-    public ItemStackHandler getInventory() {
+    public OpenBlocksItemStorage getInventory() {
         return inventory;
     }
 
-    public IItemHandler getAutomationItemHandler() {
-        return automationHandler;
-    }
-
-    public IFluidHandler getFluidHandler() {
+    public OpenBlocksFluidStorage getFluidHandler() {
         return tank;
     }
 
@@ -146,7 +120,7 @@ public class XpBottlerBlockEntity extends BlockEntity implements MenuProvider {
     }
 
     public void tickServer() {
-        if (level == null || level.isClientSide || !Config.isFeatureEnabled("xp_bottler")) {
+        if (level == null || level.isClientSide() || !Config.isFeatureEnabled("xp_bottler")) {
             return;
         }
 
@@ -162,9 +136,16 @@ public class XpBottlerBlockEntity extends BlockEntity implements MenuProvider {
         progress++;
         if (progress >= PROGRESS_TICKS) {
             progress = 0;
-            tank.drain(mbPerBottle, IFluidHandler.FluidAction.EXECUTE);
+            tank.drain(mbPerBottle, true);
             inventory.extractItem(SLOT_INPUT, 1, false);
-            inventory.insertItem(SLOT_OUTPUT, new ItemStack(Items.EXPERIENCE_BOTTLE), false);
+            // Machine output is written internally; external insertions into this slot are rejected.
+            ItemStack output = inventory.getStackInSlot(SLOT_OUTPUT);
+            if (output.isEmpty()) {
+                inventory.setStackInSlot(SLOT_OUTPUT, new ItemStack(Items.EXPERIENCE_BOTTLE));
+            } else {
+                output.grow(1);
+                inventory.setStackInSlot(SLOT_OUTPUT, output);
+            }
             level.playSound(null, worldPosition, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.7F, 1.0F);
         }
         setChanged();
@@ -195,23 +176,19 @@ public class XpBottlerBlockEntity extends BlockEntity implements MenuProvider {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.put(TAG_INVENTORY, inventory.serializeNBT(registries));
-        tag.put(TAG_TANK, tank.writeToNBT(registries, new CompoundTag()));
-        tag.putInt(TAG_PROGRESS, progress);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putChild(TAG_INVENTORY, inventory);
+        output.putChild(TAG_TANK, tank);
+        output.putInt(TAG_PROGRESS, progress);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        if (tag.contains(TAG_INVENTORY)) {
-            inventory.deserializeNBT(registries, tag.getCompound(TAG_INVENTORY));
-        }
-        if (tag.contains(TAG_TANK)) {
-            tank.readFromNBT(registries, tag.getCompound(TAG_TANK));
-        }
-        progress = tag.getInt(TAG_PROGRESS);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        input.readChild(TAG_INVENTORY, inventory);
+        input.readChild(TAG_TANK, tank);
+        progress = input.getIntOr(TAG_PROGRESS, 0);
     }
 
     @Override

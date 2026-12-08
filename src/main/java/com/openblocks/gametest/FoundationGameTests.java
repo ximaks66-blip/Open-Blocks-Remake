@@ -4,19 +4,12 @@ import com.openblocks.Config;
 import com.openblocks.OpenBlocks;
 import com.openblocks.core.condition.FeatureEnabledCondition;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
-@GameTestHolder(OpenBlocks.MOD_ID)
-@PrefixGameTestTemplate(false)
 public final class FoundationGameTests {
     private FoundationGameTests() {}
-
-    @GameTest(template = "empty")
     public static void configAndRegistriesLoaded(GameTestHelper helper) {
         helper.assertTrue(Config.COMMON_SPEC.isLoaded(), "Config.COMMON_SPEC should be loaded");
         helper.assertTrue(
@@ -29,8 +22,6 @@ public final class FoundationGameTests {
         );
         helper.succeed();
     }
-
-    @GameTest(template = "empty")
     public static void featureEnabledConditionRespectsFlag(GameTestHelper helper) {
         FeatureEnabledCondition elevatorCondition = new FeatureEnabledCondition("elevator");
         helper.assertTrue(

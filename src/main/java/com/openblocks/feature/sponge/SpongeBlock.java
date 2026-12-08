@@ -1,4 +1,5 @@
 package com.openblocks.feature.sponge;
+import com.openblocks.core.util.OpenBlocksBlockProperties;
 
 import com.openblocks.Config;
 import net.minecraft.core.BlockPos;
@@ -16,7 +17,7 @@ import net.minecraft.world.level.material.MapColor;
  */
 public class SpongeBlock extends Block {
     public SpongeBlock() {
-        super(Properties.of()
+        super(OpenBlocksBlockProperties.of()
             .mapColor(MapColor.COLOR_YELLOW)
             .strength(0.6F)
             .sound(SoundType.SPONGE));
@@ -25,7 +26,7 @@ public class SpongeBlock extends Block {
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
-        if (!level.isClientSide && !oldState.is(this)) {
+        if (!level.isClientSide() && !oldState.is(this)) {
             tryDrain(level, pos);
         }
     }
@@ -36,11 +37,11 @@ public class SpongeBlock extends Block {
         Level level,
         BlockPos pos,
         Block neighborBlock,
-        BlockPos neighborPos,
+        net.minecraft.world.level.redstone.Orientation orientation,
         boolean movedByPiston
     ) {
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
-        if (!level.isClientSide) {
+        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
+        if (!level.isClientSide()) {
             tryDrain(level, pos);
         }
     }

@@ -1,4 +1,5 @@
 package com.openblocks.feature.xp;
+import com.openblocks.core.util.OpenBlocksBlockProperties;
 
 import com.openblocks.Config;
 import net.minecraft.core.BlockPos;
@@ -22,7 +23,7 @@ public class AutoEnchantmentTableBlock extends Block implements EntityBlock {
     private static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 12.0, 16.0);
 
     public AutoEnchantmentTableBlock() {
-        super(BlockBehaviour.Properties.of()
+        super(OpenBlocksBlockProperties.of()
                 .mapColor(MapColor.COLOR_RED)
                 .strength(5.0F, 1200.0F)
                 .sound(SoundType.STONE)
@@ -40,7 +41,7 @@ public class AutoEnchantmentTableBlock extends Block implements EntityBlock {
         if (!Config.isFeatureEnabled("auto_enchantment_table")) {
             return InteractionResult.PASS;
         }
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
         if (level.getBlockEntity(pos) instanceof AutoEnchantmentTableBlockEntity table) {
@@ -51,11 +52,10 @@ public class AutoEnchantmentTableBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof AutoEnchantmentTableBlockEntity table) {
-            table.dropContents(level, pos);
+    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        if (level.getBlockEntity(pos) instanceof AutoEnchantmentTableBlockEntity table) {table.dropContents(level, pos);
         }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
     @Nullable

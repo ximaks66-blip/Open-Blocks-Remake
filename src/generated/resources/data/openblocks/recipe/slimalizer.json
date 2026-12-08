@@ -8,15 +8,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "i": {
-      "tag": "c:ingots/iron"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    },
-    "s": {
-      "item": "minecraft:slime_ball"
-    }
+    "i": "#c:ingots/iron",
+    "r": "minecraft:redstone",
+    "s": "minecraft:slime_ball"
   },
   "pattern": [
     "isi",
@@ -24,7 +18,6 @@
     "isi"
   ],
   "result": {
-    "count": 1,
     "id": "openblocks:slimalizer"
   }
 }

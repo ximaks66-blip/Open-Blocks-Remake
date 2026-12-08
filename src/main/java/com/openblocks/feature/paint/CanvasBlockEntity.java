@@ -6,6 +6,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -13,17 +15,13 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Stores 6 per-face RGB colors for {@link CanvasBlock} and pushes chunk model updates via {@link ModelData}.
+ * Stores 6 per-face RGB colors for {@link CanvasBlock}.
  */
 public class CanvasBlockEntity extends BlockEntity {
     public static final int DEFAULT_COLOR = 0xFFFFFF;
-    public static final ModelProperty<int[]> FACE_COLORS = new ModelProperty<>();
-
     private static final String TAG_FACE_COLORS = "FaceColors";
 
     private final int[] faceColors = new int[6];
@@ -65,7 +63,6 @@ public class CanvasBlockEntity extends BlockEntity {
 
     private void notifyColorChanged() {
         setChanged();
-        requestModelDataUpdate();
         if (this.level != null) {
             BlockState state = getBlockState();
             this.level.sendBlockUpdated(this.worldPosition, state, state, Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
@@ -73,36 +70,17 @@ public class CanvasBlockEntity extends BlockEntity {
     }
 
     @Override
-    public ModelData getModelData() {
-        return ModelData.builder()
-            .with(FACE_COLORS, Arrays.copyOf(this.faceColors, this.faceColors.length))
-            .build();
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putIntArray(TAG_FACE_COLORS, this.faceColors);
     }
 
     @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt, HolderLookup.Provider lookupProvider) {
-        super.onDataPacket(net, pkt, lookupProvider);
-        requestModelDataUpdate();
-        if (this.level != null) {
-            BlockState state = getBlockState();
-            this.level.sendBlockUpdated(this.worldPosition, state, state, Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
-        }
-    }
-
-    @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.putIntArray(TAG_FACE_COLORS, this.faceColors);
-    }
-
-    @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        if (tag.contains(TAG_FACE_COLORS)) {
-            int[] loaded = tag.getIntArray(TAG_FACE_COLORS);
-            for (int i = 0; i < Math.min(this.faceColors.length, loaded.length); i++) {
-                this.faceColors[i] = loaded[i] & 0xFFFFFF;
-            }
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        int[] loaded = input.getIntArray(TAG_FACE_COLORS).orElse(new int[0]);
+        for (int i = 0; i < Math.min(this.faceColors.length, loaded.length); i++) {
+            this.faceColors[i] = loaded[i] & 0xFFFFFF;
         }
     }
 

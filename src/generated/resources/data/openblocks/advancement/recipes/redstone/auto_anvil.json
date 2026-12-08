@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:auto_anvil"
+        "recipes": "openblocks:auto_anvil"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

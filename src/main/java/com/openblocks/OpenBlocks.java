@@ -16,7 +16,8 @@ import com.openblocks.core.registry.ModItems;
 import com.openblocks.core.registry.ModMenus;
 import com.openblocks.core.registry.ModSounds;
 import com.openblocks.datagen.DataGenerators;
-import net.minecraft.resources.ResourceLocation;
+import com.openblocks.gametest.GameTestRegistration;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -31,9 +32,8 @@ public final class OpenBlocks {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public OpenBlocks(IEventBus modEventBus, ModContainer modContainer) {
-        modContainer.registerConfig(ModConfig.Type.COMMON, Config.COMMON_SPEC);
+        modContainer.registerConfig(ModConfig.Type.SYNCED, Config.COMMON_SPEC);
         NeoForgeMod.enableMilkFluid();
-
         ModBlocks.register(modEventBus);
         ModItems.register(modEventBus);
         ModBlockEntities.register(modEventBus);
@@ -48,13 +48,15 @@ public final class OpenBlocks {
 
         modEventBus.addListener(ModCapabilities::register);
         modEventBus.addListener(ModNetworking::register);
-        modEventBus.addListener(DataGenerators::gatherData);
+        modEventBus.addListener(DataGenerators::gatherServerData);
+        modEventBus.addListener(DataGenerators::gatherRegistryEntries);
+        modEventBus.addListener(GameTestRegistration::register);
         modEventBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(CompatBootstrap::init));
 
         LOGGER.info("OpenBlocks Modern foundation initialized.");
     }
 
-    public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 }

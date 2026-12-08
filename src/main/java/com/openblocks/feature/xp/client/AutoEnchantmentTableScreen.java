@@ -3,20 +3,20 @@ package com.openblocks.feature.xp.client;
 import com.openblocks.feature.xp.AutoEnchantmentSelectPayload;
 import com.openblocks.feature.xp.AutoEnchantmentTableMenu;
 import com.openblocks.feature.xp.XpMachineMath;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public class AutoEnchantmentTableScreen extends AbstractContainerScreen<AutoEnchantmentTableMenu> {
     private final Button[] slotButtons = new Button[3];
 
     public AutoEnchantmentTableScreen(AutoEnchantmentTableMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageWidth = 176;
-        this.imageHeight = 166;
+
+
     }
 
     @Override
@@ -26,7 +26,7 @@ public class AutoEnchantmentTableScreen extends AbstractContainerScreen<AutoEnch
             final int slotIndex = i;
             slotButtons[i] = addRenderableWidget(Button.builder(
                     Component.literal("Lv -"),
-                    btn -> PacketDistributor.sendToServer(new AutoEnchantmentSelectPayload(menu.getBlockPos(), slotIndex)))
+                    btn -> ClientPacketDistributor.sendToServer(new AutoEnchantmentSelectPayload(menu.getBlockPos(), slotIndex)))
                     .bounds(leftPos + 60, topPos + 15 + i * 19, 76, 17)
                     .build());
         }
@@ -47,7 +47,7 @@ public class AutoEnchantmentTableScreen extends AbstractContainerScreen<AutoEnch
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         int x = leftPos;
         int y = topPos;
         guiGraphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
@@ -63,11 +63,5 @@ public class AutoEnchantmentTableScreen extends AbstractContainerScreen<AutoEnch
         if (fillHeight > 0) {
             guiGraphics.fill(x + 14, y + 68 - fillHeight, x + 28, y + 68, 0xFF70FF30);
         }
-    }
-
-    @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-        renderTooltip(guiGraphics, mouseX, mouseY);
     }
 }

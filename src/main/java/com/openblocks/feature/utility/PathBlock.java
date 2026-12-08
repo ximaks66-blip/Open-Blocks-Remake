@@ -1,4 +1,5 @@
 package com.openblocks.feature.utility;
+import com.openblocks.core.util.OpenBlocksBlockProperties;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
@@ -14,7 +15,7 @@ public class PathBlock extends Block {
     private static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 1.5, 16.0);
 
     public PathBlock() {
-        super(BlockBehaviour.Properties.of()
+        super(OpenBlocksBlockProperties.of()
                 .mapColor(MapColor.STONE)
                 .strength(1.0F, 3.0F)
                 .sound(SoundType.STONE)

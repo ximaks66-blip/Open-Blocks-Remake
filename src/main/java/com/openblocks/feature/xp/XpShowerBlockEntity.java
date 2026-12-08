@@ -11,8 +11,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /**
  * Extracts any fluid tagged {@code c:experience} from behind {@link XpShowerBlock} and spawns {@link ExperienceOrb}s.
@@ -38,32 +39,37 @@ public class XpShowerBlockEntity extends BlockEntity {
             return;
         }
 
-        IFluidHandler source = level.getCapability(Capabilities.FluidHandler.BLOCK, sourcePos, facing);
+        ResourceHandler<FluidResource> source = level.getCapability(Capabilities.Fluid.BLOCK, sourcePos, facing);
         if (source == null) {
             return;
         }
 
         int maxMb = Config.XP_SHOWER_MB_PER_CYCLE.get();
-        for (int tank = 0; tank < source.getTanks(); tank++) {
-            FluidStack inTank = source.getFluidInTank(tank);
-            if (inTank.isEmpty() || !inTank.is(ModTags.Fluids.EXPERIENCE)) {
+        for (int tank = 0; tank < source.size(); tank++) {
+            FluidResource resource = source.getResource(tank);
+            if (resource.isEmpty() || !resource.toStack(1).is(ModTags.Fluids.EXPERIENCE)) {
                 continue;
             }
 
-            FluidStack request = new FluidStack(inTank.getFluidHolder(), maxMb);
-            FluidStack sim = source.drain(request, IFluidHandler.FluidAction.SIMULATE);
-            int xp = XpUtils.liquidToXp(sim.getAmount());
+            int simulatedAmount;
+            try (Transaction simulation = Transaction.openRoot()) {
+                simulatedAmount = source.extract(tank, resource, maxMb, simulation);
+            }
+            int xp = XpUtils.liquidToXp(simulatedAmount);
             if (xp <= 0) {
                 continue;
             }
 
             int exactMb = XpUtils.xpToLiquid(xp);
-            FluidStack drained = source.drain(
-                new FluidStack(inTank.getFluidHolder(), exactMb),
-                IFluidHandler.FluidAction.EXECUTE
-            );
-            int actualXp = XpUtils.liquidToXp(drained.getAmount());
-            if (actualXp > 0) {
+            int drained;
+            try (Transaction transaction = Transaction.openRoot()) {
+                drained = source.extract(tank, resource, exactMb, transaction);
+                if (drained == exactMb) {
+                    transaction.commit();
+                }
+            }
+            int actualXp = XpUtils.liquidToXp(drained);
+            if (drained == exactMb && actualXp > 0) {
                 ExperienceOrb orb = new ExperienceOrb(
                     level,
                     pos.getX() + 0.5,

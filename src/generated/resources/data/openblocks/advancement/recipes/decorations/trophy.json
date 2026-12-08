@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:trophy"
+        "recipes": "openblocks:trophy"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

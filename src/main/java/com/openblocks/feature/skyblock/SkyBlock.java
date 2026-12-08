@@ -1,4 +1,5 @@
 package com.openblocks.feature.skyblock;
+import com.openblocks.core.util.OpenBlocksBlockProperties;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -22,7 +23,7 @@ public class SkyBlock extends Block implements EntityBlock {
     private final boolean inverted;
 
     public SkyBlock(boolean inverted) {
-        super(BlockBehaviour.Properties.of()
+        super(OpenBlocksBlockProperties.of()
                 .mapColor(MapColor.COLOR_BLACK)
                 .strength(1.5F, 6.0F)
                 .sound(SoundType.STONE));
@@ -53,8 +54,8 @@ public class SkyBlock extends Block implements EntityBlock {
 
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock,
-            BlockPos neighborPos, boolean movedByPiston) {
-        if (!level.isClientSide) {
+            net.minecraft.world.level.redstone.Orientation orientation, boolean movedByPiston) {
+        if (!level.isClientSide()) {
             boolean powered = level.hasNeighborSignal(pos);
             if (state.getValue(POWERED) != powered) {
                 level.setBlock(pos, state.setValue(POWERED, powered), Block.UPDATE_CLIENTS);
@@ -64,7 +65,7 @@ public class SkyBlock extends Block implements EntityBlock {
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
-        return isActive(state) ? RenderShape.ENTITYBLOCK_ANIMATED : RenderShape.MODEL;
+        return isActive(state) ? RenderShape.INVISIBLE : RenderShape.MODEL;
     }
 
     @Nullable

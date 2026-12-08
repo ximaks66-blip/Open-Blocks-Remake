@@ -1,6 +1,7 @@
 package com.openblocks.feature.glider;
 
 import com.openblocks.OpenBlocks;
+import com.openblocks.Config;
 import com.openblocks.core.registry.ModAttachments;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -30,6 +31,9 @@ public record GliderSyncPayload(int entityId, boolean deployed) implements Custo
 
     public static void handleOnClient(GliderSyncPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
+            if (!Config.isFeatureEnabled("hang_glider")) {
+                return;
+            }
             Entity entity = context.player().level().getEntity(payload.entityId());
             if (entity != null) {
                 entity.setData(ModAttachments.GLIDER_DEPLOYED, payload.deployed());

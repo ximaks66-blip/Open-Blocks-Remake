@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:golden_egg"
+        "recipes": "openblocks:golden_egg"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -1,4 +1,5 @@
 package com.openblocks.feature.xp;
+import com.openblocks.core.util.OpenBlocksBlockProperties;
 
 import com.openblocks.Config;
 import com.openblocks.core.registry.ModFluids;
@@ -20,7 +21,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /**
  * Grate block that drains standing players' XP and XP orbs into a fluid container directly below,
@@ -31,7 +34,7 @@ public class XpDrainBlock extends Block {
     private static final int MAX_PLAYER_XP_PER_TICK = 4;
 
     public XpDrainBlock() {
-        super(Properties.of()
+        super(OpenBlocksBlockProperties.of()
             .mapColor(MapColor.METAL)
             .strength(1.5F)
             .sound(SoundType.METAL)
@@ -45,22 +48,29 @@ public class XpDrainBlock extends Block {
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (level.isClientSide || !Config.isFeatureEnabled("xp_drain")) {
+    protected void entityInside(
+        BlockState state,
+        Level level,
+        BlockPos pos,
+        Entity entity,
+        net.minecraft.world.entity.InsideBlockEffectApplier effectApplier,
+        boolean isInside
+    ) {
+        if (level.isClientSide() || !Config.isFeatureEnabled("xp_drain")) {
             return;
         }
         tryDrainEntity(level, pos, entity);
     }
 
     public static boolean tryDrainEntity(Level level, BlockPos pos, Entity entity) {
-        if (level.isClientSide || !Config.isFeatureEnabled("xp_drain")) {
+        if (level.isClientSide() || !Config.isFeatureEnabled("xp_drain")) {
             return false;
         }
         BlockPos belowPos = pos.below();
         if (!level.isLoaded(belowPos)) {
             return false;
         }
-        IFluidHandler belowHandler = level.getCapability(Capabilities.FluidHandler.BLOCK, belowPos, Direction.UP);
+        ResourceHandler<FluidResource> belowHandler = level.getCapability(Capabilities.Fluid.BLOCK, belowPos, Direction.UP);
         if (belowHandler == null) {
             return false;
         }
@@ -74,7 +84,7 @@ public class XpDrainBlock extends Block {
         return false;
     }
 
-    private static boolean drainPlayer(Level level, BlockPos pos, IFluidHandler tank, Player player) {
+    private static boolean drainPlayer(Level level, BlockPos pos, ResourceHandler<FluidResource> tank, Player player) {
         int playerXp = XpUtils.getPlayerTotalXp(player);
         if (playerXp <= 0) {
             return false;
@@ -82,39 +92,52 @@ public class XpDrainBlock extends Block {
 
         int attemptXp = Math.min(MAX_PLAYER_XP_PER_TICK, playerXp);
         FluidStack simStack = new FluidStack(ModFluids.LIQUID_XP_SOURCE.get(), XpUtils.xpToLiquid(attemptXp));
-        int acceptedMb = tank.fill(simStack, IFluidHandler.FluidAction.SIMULATE);
+        int acceptedMb;
+        try (Transaction simulation = Transaction.openRoot()) {
+            acceptedMb = tank.insert(FluidResource.of(simStack), simStack.getAmount(), simulation);
+        }
         int acceptedXp = XpUtils.liquidToXp(acceptedMb);
         if (acceptedXp <= 0) {
             return false;
         }
 
         int exactMb = XpUtils.xpToLiquid(acceptedXp);
-        int filled = tank.fill(
-            new FluidStack(ModFluids.LIQUID_XP_SOURCE.get(), exactMb),
-            IFluidHandler.FluidAction.EXECUTE
-        );
-        int actualXp = XpUtils.liquidToXp(filled);
-        if (actualXp <= 0) {
+        int filled;
+        try (Transaction transaction = Transaction.openRoot()) {
+            FluidStack exactStack = new FluidStack(ModFluids.LIQUID_XP_SOURCE.get(), exactMb);
+            filled = tank.insert(FluidResource.of(exactStack), exactMb, transaction);
+            if (filled == exactMb) {
+                transaction.commit();
+            }
+        }
+        if (filled != exactMb) {
             return false;
         }
 
-        XpUtils.addPlayerXp(player, -actualXp);
+        XpUtils.addPlayerXp(player, -acceptedXp);
         if (level.getGameTime() % 4 == 0) {
-            float pitch = 0.5F * ((level.random.nextFloat() - level.random.nextFloat()) * 0.7F + 1.8F);
+            float pitch = 0.5F * ((level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.7F + 1.8F);
             level.playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.1F, pitch);
         }
         return true;
     }
 
-    private static boolean drainOrb(IFluidHandler tank, ExperienceOrb orb) {
+    private static boolean drainOrb(ResourceHandler<FluidResource> tank, ExperienceOrb orb) {
         int xp = orb.getValue();
         if (xp <= 0) {
             orb.discard();
             return false;
         }
         FluidStack stack = new FluidStack(ModFluids.LIQUID_XP_SOURCE.get(), XpUtils.xpToLiquid(xp));
-        if (tank.fill(stack, IFluidHandler.FluidAction.SIMULATE) == stack.getAmount()) {
-            tank.fill(stack, IFluidHandler.FluidAction.EXECUTE);
+        boolean inserted;
+        try (Transaction transaction = Transaction.openRoot()) {
+            int amount = tank.insert(FluidResource.of(stack), stack.getAmount(), transaction);
+            inserted = amount == stack.getAmount();
+            if (inserted) {
+                transaction.commit();
+            }
+        }
+        if (inserted) {
             orb.discard();
             return true;
         }

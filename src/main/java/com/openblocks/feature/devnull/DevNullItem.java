@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -26,18 +26,18 @@ public class DevNullItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!Config.isFeatureEnabled("dev_null")) {
-            return InteractionResultHolder.pass(stack);
+            return InteractionResult.PASS;
         }
         if (player.isShiftKeyDown()) {
-            if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
+            if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
                 openGui(serverPlayer, hand);
             }
-            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+            return InteractionResult.SUCCESS;
         }
-        return InteractionResultHolder.pass(stack);
+        return InteractionResult.PASS;
     }
 
     @Override
@@ -47,10 +47,10 @@ public class DevNullItem extends Item {
             return InteractionResult.PASS;
         }
         if (player != null && player.isShiftKeyDown()) {
-            if (!context.getLevel().isClientSide && player instanceof ServerPlayer serverPlayer) {
+            if (!context.getLevel().isClientSide() && player instanceof ServerPlayer serverPlayer) {
                 openGui(serverPlayer, context.getHand());
             }
-            return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
+            return InteractionResult.SUCCESS;
         }
 
         ItemStack devNullStack = context.getItemInHand();
@@ -78,7 +78,7 @@ public class DevNullItem extends Item {
         );
         InteractionResult placeResult = blockItem.place(placeContext);
         if (placeResult.consumesAction()
-            && !context.getLevel().isClientSide
+            && !context.getLevel().isClientSide()
             && (player == null || !player.getAbilities().instabuild)) {
             devNullStack.set(ModDataComponents.DEV_NULL_DATA.get(), DevNullData.of(placementStack));
         }
@@ -86,7 +86,7 @@ public class DevNullItem extends Item {
     }
 
     private static void openGui(ServerPlayer player, InteractionHand hand) {
-        int slotIndex = hand == InteractionHand.MAIN_HAND ? player.getInventory().selected : 40;
+        int slotIndex = hand == InteractionHand.MAIN_HAND ? player.getInventory().getSelectedSlot() : 40;
         player.openMenu(
             new SimpleMenuProvider(
                 (id, inv, p) -> new DevNullMenu(id, inv, slotIndex),

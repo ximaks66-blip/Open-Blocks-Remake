@@ -3,7 +3,7 @@ package com.openblocks.core.util;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Exact vanilla Minecraft 1.21.1 experience math and Liquid XP conversion utilities.
+ * Vanilla Minecraft experience math and Liquid XP conversion utilities.
  *
  * <p>Standard ecosystem exchange rate: {@code 1 XP = 20 mB} ({@link #XP_TO_MB_RATIO}).
  */

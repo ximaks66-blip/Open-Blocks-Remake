@@ -24,7 +24,7 @@ public class SqueegeeItem extends Item {
         }
         Level level = context.getLevel();
         if (level.getBlockEntity(context.getClickedPos()) instanceof CanvasBlockEntity canvas) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 Player player = context.getPlayer();
                 if (player != null && player.isShiftKeyDown()) {
                     canvas.clearAll();
@@ -33,7 +33,7 @@ public class SqueegeeItem extends Item {
                 }
                 level.playSound(null, context.getClickedPos(), SoundEvents.SPONGE_ABSORB, SoundSource.BLOCKS, 0.7F, 1.4F);
             }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
     }

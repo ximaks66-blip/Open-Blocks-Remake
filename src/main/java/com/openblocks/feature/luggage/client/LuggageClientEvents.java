@@ -17,11 +17,6 @@ public final class LuggageClientEvents {
     private LuggageClientEvents() {}
 
     @SubscribeEvent
-    public static void onRegisterLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        event.registerLayerDefinition(LuggageModel.LAYER_LOCATION, LuggageModel::createLayerDefinition);
-    }
-
-    @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.LUGGAGE.get(), LuggageRenderer::new);
     }

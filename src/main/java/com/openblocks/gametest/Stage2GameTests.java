@@ -13,7 +13,6 @@ import com.openblocks.feature.xp.XpShowerBlock;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.player.Player;
@@ -25,18 +24,14 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
-@GameTestHolder(OpenBlocks.MOD_ID)
-@PrefixGameTestTemplate(false)
 public final class Stage2GameTests {
     private Stage2GameTests() {}
-
-    @GameTest(template = "empty_arena")
     public static void tankEqualizationAndItemPersistence(GameTestHelper helper) {
         BlockPos tankAPos = new BlockPos(3, 2, 4);
         BlockPos tankBPos = new BlockPos(4, 2, 4);
@@ -48,27 +43,34 @@ public final class Stage2GameTests {
         helper.setBlock(tankCPos, ModBlocks.TANK.get());
         helper.setBlock(emptyTankPos, ModBlocks.TANK.get());
 
-        TankBlockEntity tankA = helper.getBlockEntity(tankAPos);
-        TankBlockEntity tankB = helper.getBlockEntity(tankBPos);
-        TankBlockEntity tankC = helper.getBlockEntity(tankCPos);
-        TankBlockEntity emptyTank = helper.getBlockEntity(emptyTankPos);
+        TankBlockEntity tankA = helper.getBlockEntity(tankAPos, TankBlockEntity.class);
+        TankBlockEntity tankB = helper.getBlockEntity(tankBPos, TankBlockEntity.class);
+        TankBlockEntity tankC = helper.getBlockEntity(tankCPos, TankBlockEntity.class);
+        TankBlockEntity emptyTank = helper.getBlockEntity(emptyTankPos, TankBlockEntity.class);
 
         int filled = tankA.getFluidHandler().fill(
             new FluidStack(ModFluids.LIQUID_XP_SOURCE.get(), 4000),
-            IFluidHandler.FluidAction.EXECUTE
+            true
         );
         helper.assertTrue(filled == 4000, "Tank A should accept 4000 mB Liquid XP");
 
         // Verify item FluidHandler capability and empty-stackability
         ItemStack itemTank = new ItemStack(ModItems.TANK.get());
-        IFluidHandlerItem itemCap = itemTank.getCapability(Capabilities.FluidHandler.ITEM);
-        helper.assertTrue(itemCap != null, "TankBlockItem must expose Capabilities.FluidHandler.ITEM");
-        itemCap.fill(new FluidStack(ModFluids.LIQUID_XP_SOURCE.get(), 1500), IFluidHandler.FluidAction.EXECUTE);
+        ResourceHandler<FluidResource> itemCap = ItemAccess.forStack(itemTank).getCapability(Capabilities.Fluid.ITEM);
+        helper.assertTrue(itemCap != null, "TankBlockItem must expose Capabilities.Fluid.ITEM");
+        FluidResource xpResource = FluidResource.of(new FluidStack(ModFluids.LIQUID_XP_SOURCE.get(), 1500));
+        try (Transaction transaction = Transaction.openRoot()) {
+            helper.assertTrue(itemCap.insert(0, xpResource, 1500, transaction) == 1500, "Tank item should accept XP fluid");
+            transaction.commit();
+        }
         helper.assertTrue(
             itemTank.has(ModDataComponents.FLUID_CONTENT.get()),
             "Filled TankBlockItem must store SimpleFluidContent"
         );
-        itemCap.drain(1500, IFluidHandler.FluidAction.EXECUTE);
+        try (Transaction transaction = Transaction.openRoot()) {
+            helper.assertTrue(itemCap.extract(0, xpResource, 1500, transaction) == 1500, "Tank item should extract XP fluid");
+            transaction.commit();
+        }
         helper.assertFalse(
             itemTank.has(ModDataComponents.FLUID_CONTENT.get()),
             "Drained TankBlockItem must remove FLUID_CONTENT component so empty tanks stack"
@@ -102,8 +104,6 @@ public final class Stage2GameTests {
             helper.succeed();
         });
     }
-
-    @GameTest(template = "empty_arena")
     public static void vacuumHopperAbsorbsItemsXpAndExports(GameTestHelper helper) {
         for (int x = 2; x <= 6; x++) {
             for (int z = 2; z <= 6; z++) {
@@ -118,7 +118,7 @@ public final class Stage2GameTests {
         helper.setBlock(hopperPos, ModBlocks.VACUUM_HOPPER.get());
         helper.setBlock(tankPos, ModBlocks.TANK.get());
 
-        VacuumHopperBlockEntity hopper = helper.getBlockEntity(hopperPos);
+        VacuumHopperBlockEntity hopper = helper.getBlockEntity(hopperPos, VacuumHopperBlockEntity.class);
         hopper.setItemOutput(Direction.WEST, true);
         hopper.setFluidOutput(Direction.EAST, true);
 
@@ -127,22 +127,22 @@ public final class Stage2GameTests {
         helper.getLevel().addFreshEntity(new ExperienceOrb(helper.getLevel(), orbVec.x, orbVec.y, orbVec.z, 10));
 
         helper.runAfterDelay(30, () -> {
-            IItemHandler chestCap = helper.getLevel().getCapability(
-                Capabilities.ItemHandler.BLOCK,
+            ResourceHandler<ItemResource> chestCap = helper.getLevel().getCapability(
+                Capabilities.Item.BLOCK,
                 helper.absolutePos(chestPos),
                 Direction.EAST
             );
             helper.assertTrue(chestCap != null, "Chest ItemHandler should exist");
             boolean foundDiamond = false;
-            for (int i = 0; i < chestCap.getSlots(); i++) {
-                if (chestCap.getStackInSlot(i).is(Items.DIAMOND)) {
+            for (int i = 0; i < chestCap.size(); i++) {
+                if (chestCap.getResource(i).is(Items.DIAMOND) && chestCap.getAmountAsLong(i) > 0) {
                     foundDiamond = true;
                     break;
                 }
             }
             helper.assertTrue(foundDiamond, "Vacuum Hopper must absorb diamond and export it to Chest");
 
-            TankBlockEntity tank = helper.getBlockEntity(tankPos);
+            TankBlockEntity tank = helper.getBlockEntity(tankPos, TankBlockEntity.class);
             helper.assertTrue(
                 tank.getFluidAmount() == 200,
                 "10 XP orb must convert to exactly 200 mB and export to Tank, got " + tank.getFluidAmount()
@@ -150,8 +150,6 @@ public final class Stage2GameTests {
             helper.succeed();
         });
     }
-
-    @GameTest(template = "empty_arena")
     public static void xpDrainTransfersPlayerXpToTank(GameTestHelper helper) {
         BlockPos tankPos = new BlockPos(4, 2, 4);
         BlockPos drainPos = new BlockPos(4, 3, 4);
@@ -168,7 +166,7 @@ public final class Stage2GameTests {
             XpDrainBlock.tryDrainEntity(helper.getLevel(), absDrain, player);
         }
 
-        TankBlockEntity tank = helper.getBlockEntity(tankPos);
+        TankBlockEntity tank = helper.getBlockEntity(tankPos, TankBlockEntity.class);
         helper.assertTrue(
             XpUtils.getPlayerTotalXp(player) == 0,
             "Player XP should be drained to 0, remaining=" + XpUtils.getPlayerTotalXp(player)
@@ -179,8 +177,6 @@ public final class Stage2GameTests {
         );
         helper.succeed();
     }
-
-    @GameTest(template = "empty_arena")
     public static void xpShowerSpawnsOrbsAndStopsOnRedstone(GameTestHelper helper) {
         BlockPos tankPos = new BlockPos(4, 3, 4);
         BlockPos showerPos = new BlockPos(5, 3, 4);
@@ -190,10 +186,10 @@ public final class Stage2GameTests {
             ModBlocks.XP_SHOWER.get().defaultBlockState().setValue(XpShowerBlock.FACING, Direction.EAST)
         );
 
-        TankBlockEntity tank = helper.getBlockEntity(tankPos);
+        TankBlockEntity tank = helper.getBlockEntity(tankPos, TankBlockEntity.class);
         tank.getFluidHandler().fill(
             new FluidStack(ModFluids.LIQUID_XP_SOURCE.get(), 1000),
-            IFluidHandler.FluidAction.EXECUTE
+            true
         );
 
         final int[] amountAfterRedstone = new int[1];

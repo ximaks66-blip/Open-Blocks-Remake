@@ -1,7 +1,8 @@
 package com.openblocks.feature.utility;
+import com.openblocks.core.util.OpenBlocksBlockProperties;
 
-import com.mojang.serialization.MapCodec;
 import com.openblocks.Config;
+import com.openblocks.core.util.PlayerMessageUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -31,7 +32,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class BigButtonBlock extends FaceAttachedHorizontalDirectionalBlock implements EntityBlock {
-    public static final MapCodec<BigButtonBlock> CODEC = simpleCodec(BigButtonBlock::new);
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
     private static final VoxelShape FLOOR_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 3.0, 14.0);
@@ -42,11 +42,11 @@ public class BigButtonBlock extends FaceAttachedHorizontalDirectionalBlock imple
     private static final VoxelShape EAST_SHAPE = Block.box(0.0, 2.0, 2.0, 3.0, 14.0, 14.0);
 
     public BigButtonBlock() {
-        this(BlockBehaviour.Properties.of()
+        this(OpenBlocksBlockProperties.of()
                 .mapColor(MapColor.STONE)
                 .strength(0.5F)
                 .sound(SoundType.STONE)
-                .noCollission());
+                .noCollision());
     }
 
     private BigButtonBlock(BlockBehaviour.Properties properties) {
@@ -55,11 +55,6 @@ public class BigButtonBlock extends FaceAttachedHorizontalDirectionalBlock imple
                 .setValue(FACING, Direction.NORTH)
                 .setValue(FACE, AttachFace.WALL)
                 .setValue(POWERED, Boolean.FALSE));
-    }
-
-    @Override
-    protected MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -88,14 +83,14 @@ public class BigButtonBlock extends FaceAttachedHorizontalDirectionalBlock imple
         if (!Config.isFeatureEnabled("big_button")) {
             return InteractionResult.PASS;
         }
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
         if (level.getBlockEntity(pos) instanceof BigButtonBlockEntity button) {
             if (player.isShiftKeyDown()) {
                 int nextTicks = button.cyclePulseTicks();
-                player.displayClientMessage(
-                        Component.translatable("message.openblocks.big_button.duration", nextTicks), true);
+                PlayerMessageUtil.sendActionBar(
+                        player, Component.translatable("message.openblocks.big_button.duration", nextTicks));
                 return InteractionResult.CONSUME;
             }
             if (!state.getValue(POWERED)) {

@@ -1,7 +1,7 @@
 package com.openblocks.core.registry;
 
 import com.openblocks.OpenBlocks;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
@@ -30,7 +30,7 @@ public final class ModTags {
 
     public static final class Fluids {
         public static final TagKey<Fluid> EXPERIENCE =
-            FluidTags.create(ResourceLocation.fromNamespaceAndPath("c", "experience"));
+            FluidTags.create(Identifier.fromNamespaceAndPath("c", "experience"));
 
         private Fluids() {}
     }

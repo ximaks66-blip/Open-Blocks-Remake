@@ -1,4 +1,5 @@
 package com.openblocks.feature.elevator;
+import com.openblocks.core.util.OpenBlocksBlockProperties;
 
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
@@ -11,7 +12,7 @@ public class ElevatorBlock extends Block {
     private final DyeColor color;
 
     public ElevatorBlock(DyeColor color) {
-        super(Properties.of()
+        super(OpenBlocksBlockProperties.of()
             .mapColor(color)
             .strength(0.8F)
             .sound(SoundType.WOOL));

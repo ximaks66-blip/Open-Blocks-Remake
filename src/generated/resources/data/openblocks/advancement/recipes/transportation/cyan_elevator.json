@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:cyan_elevator"
+        "recipes": "openblocks:cyan_elevator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -36,7 +36,7 @@ public record ElevatorTeleportPayload(boolean up) implements CustomPacketPayload
             }
             if (context.player() instanceof ServerPlayer serverPlayer) {
                 ElevatorHandler.tryTeleport(
-                    serverPlayer.serverLevel(),
+                    serverPlayer.level(),
                     serverPlayer,
                     payload.up() ? Direction.UP : Direction.DOWN
                 );

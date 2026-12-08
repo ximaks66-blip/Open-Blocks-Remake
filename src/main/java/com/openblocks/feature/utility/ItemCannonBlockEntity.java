@@ -4,6 +4,8 @@ import com.openblocks.core.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
@@ -12,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.openblocks.core.util.OpenBlocksItemStorage;
 import org.jetbrains.annotations.Nullable;
 
 public class ItemCannonBlockEntity extends BlockEntity {
@@ -20,9 +22,9 @@ public class ItemCannonBlockEntity extends BlockEntity {
     private static final String TAG_INVENTORY = "Inventory";
     private static final String TAG_TARGET_POS = "TargetPos";
 
-    private final ItemStackHandler inventory = new ItemStackHandler(SLOT_COUNT) {
+    private final OpenBlocksItemStorage inventory = new OpenBlocksItemStorage(SLOT_COUNT) {
         @Override
-        protected void onContentsChanged(int slot) {
+        protected void onStackContentsChanged(int slot) {
             setChanged();
         }
     };
@@ -34,7 +36,7 @@ public class ItemCannonBlockEntity extends BlockEntity {
         super(ModBlockEntities.ITEM_CANNON.get(), pos, state);
     }
 
-    public ItemStackHandler getInventory() {
+    public OpenBlocksItemStorage getInventory() {
         return inventory;
     }
 
@@ -49,7 +51,7 @@ public class ItemCannonBlockEntity extends BlockEntity {
     }
 
     public boolean fireOneItem() {
-        if (level == null || level.isClientSide) {
+        if (level == null || level.isClientSide()) {
             return false;
         }
         for (int i = 0; i < inventory.getSlots(); i++) {
@@ -85,20 +87,18 @@ public class ItemCannonBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.put(TAG_INVENTORY, inventory.serializeNBT(registries));
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putChild(TAG_INVENTORY, inventory);
         if (targetPos != null) {
-            tag.putLong(TAG_TARGET_POS, targetPos.asLong());
+            output.putLong(TAG_TARGET_POS, targetPos.asLong());
         }
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        if (tag.contains(TAG_INVENTORY)) {
-            inventory.deserializeNBT(registries, tag.getCompound(TAG_INVENTORY));
-        }
-        targetPos = tag.contains(TAG_TARGET_POS) ? BlockPos.of(tag.getLong(TAG_TARGET_POS)) : null;
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        input.readChild(TAG_INVENTORY, inventory);
+        targetPos = input.getLong(TAG_TARGET_POS).map(BlockPos::of).orElse(null);
     }
 }

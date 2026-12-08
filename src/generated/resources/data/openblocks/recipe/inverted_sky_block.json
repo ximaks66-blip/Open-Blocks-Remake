@@ -6,17 +6,11 @@
     }
   ],
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
   "ingredients": [
-    {
-      "item": "openblocks:sky_block"
-    },
-    {
-      "item": "minecraft:redstone"
-    }
+    "openblocks:sky_block",
+    "minecraft:redstone"
   ],
   "result": {
-    "count": 1,
     "id": "openblocks:inverted_sky_block"
   }
 }

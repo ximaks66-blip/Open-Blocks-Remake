@@ -15,7 +15,6 @@ import com.openblocks.feature.utility.SlimalizerBlock;
 import com.openblocks.feature.xp.XpBottlerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -29,27 +28,20 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-@GameTestHolder(OpenBlocks.MOD_ID)
-@PrefixGameTestTemplate(false)
 public final class Stage5GameTests {
     private Stage5GameTests() {}
-
-    @GameTest(template = "empty_arena", timeoutTicks = 80)
     public static void xpBottlerConvertsLiquidXpAndGlassBottle(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 2, 2);
         helper.setBlock(pos, ModBlocks.XP_BOTTLER.get().defaultBlockState());
 
-        XpBottlerBlockEntity bottler = helper.getBlockEntity(pos);
+        XpBottlerBlockEntity bottler = helper.getBlockEntity(pos, XpBottlerBlockEntity.class);
         helper.assertTrue(bottler != null, "Expected XpBottlerBlockEntity");
 
-        IFluidHandler fluidCap = helper.getLevel().getCapability(
-                Capabilities.FluidHandler.BLOCK, helper.absolutePos(pos), Direction.UP);
-        helper.assertTrue(fluidCap != null, "Expected FluidHandler capability on XpBottler");
-        int filled = fluidCap.fill(new FluidStack(ModFluids.LIQUID_XP_SOURCE.get(), 160), IFluidHandler.FluidAction.EXECUTE);
+        int filled = GameTestUtil.fillFluid(
+            helper.getLevel(), helper.absolutePos(pos), Direction.UP,
+            new FluidStack(ModFluids.LIQUID_XP_SOURCE.get(), 160)
+        );
         helper.assertTrue(filled == 160, "Expected 160 mB filled, got " + filled);
 
         bottler.getInventory().setStackInSlot(XpBottlerBlockEntity.SLOT_INPUT, new ItemStack(Items.GLASS_BOTTLE));
@@ -63,8 +55,6 @@ public final class Stage5GameTests {
             helper.succeed();
         });
     }
-
-    @GameTest(template = "empty_arena")
     public static void blockPlacerAndBlockBreakerCycle(GameTestHelper helper) {
         BlockPos placerPos = new BlockPos(2, 2, 2);
         BlockPos targetPos = new BlockPos(3, 2, 2);
@@ -72,7 +62,7 @@ public final class Stage5GameTests {
 
         helper.setBlock(placerPos, ModBlocks.BLOCK_PLACER.get().defaultBlockState()
                 .setValue(BlockPlacerBlock.FACING, Direction.EAST));
-        BlockPlacerBlockEntity placer = helper.getBlockEntity(placerPos);
+        BlockPlacerBlockEntity placer = helper.getBlockEntity(placerPos, BlockPlacerBlockEntity.class);
         helper.assertTrue(placer != null, "Expected BlockPlacerBlockEntity");
         placer.getInventory().setStackInSlot(0, new ItemStack(Items.STONE));
 
@@ -89,13 +79,11 @@ public final class Stage5GameTests {
         helper.setBlock(breakerSignal, Blocks.REDSTONE_BLOCK.defaultBlockState());
 
         helper.assertBlockPresent(Blocks.AIR, targetPos);
-        ChestBlockEntity chest = helper.getBlockEntity(chestPos);
+        ChestBlockEntity chest = helper.getBlockEntity(chestPos, ChestBlockEntity.class);
         helper.assertTrue(chest != null && chest.getItem(0).is(Items.COBBLESTONE),
                 "Expected BlockBreaker to deposit mined cobblestone into chest");
         helper.succeed();
     }
-
-    @GameTest(template = "empty_arena")
     public static void ropeLadderAutoExtendsAndCascades(GameTestHelper helper) {
         BlockPos topPos = new BlockPos(4, 5, 4);
         BlockPos supportPos = new BlockPos(4, 5, 3);
@@ -120,8 +108,6 @@ public final class Stage5GameTests {
         helper.assertBlockPresent(Blocks.AIR, topPos.below(2));
         helper.succeed();
     }
-
-    @GameTest(template = "empty_arena")
     public static void slimalizerDetectsSlimeChunkAndRedstone(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 2, 2);
         helper.setBlock(pos, ModBlocks.SLIMALIZER.get().defaultBlockState());
@@ -133,14 +119,12 @@ public final class Stage5GameTests {
         helper.assertTrue(signal == (expected ? 15 : 0), "Expected Slimalizer signal to match slime chunk check");
         helper.succeed();
     }
-
-    @GameTest(template = "empty_arena")
     public static void cursorRemoteInteractionAndDistanceLimit(GameTestHelper helper) {
         BlockPos btnPos = new BlockPos(2, 2, 2);
         helper.setBlock(btnPos, ModBlocks.BIG_BUTTON.get().defaultBlockState());
 
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        player.moveTo(helper.absolutePos(new BlockPos(4, 2, 4)).getCenter());
+        player.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(4, 2, 4))));
 
         ItemStack cursor = new ItemStack(ModItems.CURSOR.get());
         cursor.set(ModDataComponents.CURSOR_TARGET.get(),
@@ -158,7 +142,7 @@ public final class Stage5GameTests {
                 new CursorTargetData(helper.absolutePos(btnPos).offset(500, 0, 0),
                         helper.getLevel().dimension(), Direction.UP));
         var farResult = cursor.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
-        helper.assertTrue(!farResult.getResult().consumesAction(),
+        helper.assertTrue(!farResult.consumesAction(),
                 "Expected Cursor to reject targets beyond max distance");
         helper.succeed();
     }

@@ -24,7 +24,7 @@ public final class ModEntities {
             () -> EntityType.Builder.<LuggageEntity>of(LuggageEntity::new, MobCategory.MISC)
                 .sized(0.6F, 0.6F)
                 .clientTrackingRange(8)
-                .build("luggage")
+                .build(net.minecraft.resources.ResourceKey.create(Registries.ENTITY_TYPE, OpenBlocks.id("luggage")))
         );
 
     public static final DeferredHolder<EntityType<?>, EntityType<MiniMeEntity>> MINI_ME =
@@ -33,7 +33,7 @@ public final class ModEntities {
             () -> EntityType.Builder.<MiniMeEntity>of(MiniMeEntity::new, MobCategory.CREATURE)
                 .sized(0.4F, 0.9F)
                 .clientTrackingRange(8)
-                .build("mini_me")
+                .build(net.minecraft.resources.ResourceKey.create(Registries.ENTITY_TYPE, OpenBlocks.id("mini_me")))
         );
 
     private ModEntities() {}

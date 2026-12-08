@@ -8,15 +8,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "i": {
-      "tag": "c:ingots/iron"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    },
-    "s": {
-      "tag": "c:rods/wooden"
-    }
+    "i": "#c:ingots/iron",
+    "r": "minecraft:redstone",
+    "s": "#c:rods/wooden"
   },
   "pattern": [
     "  i",
@@ -24,7 +18,6 @@
     "s  "
   ],
   "result": {
-    "count": 1,
     "id": "openblocks:pointer"
   }
 }

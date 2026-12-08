@@ -2,16 +2,18 @@ package com.openblocks.feature.gadgets;
 
 import com.openblocks.Config;
 import com.openblocks.core.registry.ModDataComponents;
+import com.openblocks.core.util.PlayerMessageUtil;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,68 +33,66 @@ public class CursorItem extends Item {
         Player player = context.getPlayer();
         Level level = context.getLevel();
         if (player != null && player.isShiftKeyDown()) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 context.getItemInHand().set(
                         ModDataComponents.CURSOR_TARGET.get(),
                         new CursorTargetData(context.getClickedPos(), level.dimension(), context.getClickedFace())
                 );
-                player.displayClientMessage(
+                PlayerMessageUtil.sendActionBar(player,
                         Component.translatable("message.openblocks.cursor.bound",
                                 context.getClickedPos().getX(),
                                 context.getClickedPos().getY(),
-                                context.getClickedPos().getZ()),
-                        true
-                );
+                                context.getClickedPos().getZ()));
             }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.SUCCESS;
         }
-        return triggerRemote(level, player, context.getItemInHand()).getResult();
+        return triggerRemote(level, player, context.getItemInHand());
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         return triggerRemote(level, player, player.getItemInHand(hand));
     }
 
-    private static InteractionResultHolder<ItemStack> triggerRemote(Level level, Player player, ItemStack stack) {
+    private static InteractionResult triggerRemote(Level level, Player player, ItemStack stack) {
         if (!Config.isFeatureEnabled("cursor") || player == null) {
-            return InteractionResultHolder.pass(stack);
+            return InteractionResult.PASS;
         }
         CursorTargetData target = stack.get(ModDataComponents.CURSOR_TARGET.get());
         if (target == null) {
-            return InteractionResultHolder.pass(stack);
+            return InteractionResult.PASS;
         }
-        if (level.isClientSide) {
-            return InteractionResultHolder.success(stack);
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
         }
         if (!target.dimension().equals(level.dimension())) {
-            return InteractionResultHolder.fail(stack);
+            return InteractionResult.FAIL;
         }
         int maxDist = Config.COMMON_SPEC.isLoaded() ? Config.CURSOR_MAX_DISTANCE.get() : 64;
         if (player.blockPosition().distSqr(target.pos()) > (double) maxDist * maxDist) {
-            player.displayClientMessage(Component.translatable("message.openblocks.cursor.too_far"), true);
-            return InteractionResultHolder.fail(stack);
+            PlayerMessageUtil.sendActionBar(player, Component.translatable("message.openblocks.cursor.too_far"));
+            return InteractionResult.FAIL;
         }
         if (!level.isLoaded(target.pos())) {
-            player.displayClientMessage(Component.translatable("message.openblocks.cursor.unloaded"), true);
-            return InteractionResultHolder.fail(stack);
+            PlayerMessageUtil.sendActionBar(player, Component.translatable("message.openblocks.cursor.unloaded"));
+            return InteractionResult.FAIL;
         }
 
         BlockState state = level.getBlockState(target.pos());
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(target.pos()), target.face(), target.pos(), false);
         InteractionResult result = state.useWithoutItem(level, player, hit);
         return result.consumesAction()
-                ? InteractionResultHolder.consume(stack)
-                : InteractionResultHolder.pass(stack);
+                ? InteractionResult.CONSUME
+                : InteractionResult.PASS;
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents,
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipComponents,
             TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+        super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
         CursorTargetData target = stack.get(ModDataComponents.CURSOR_TARGET.get());
         if (target != null) {
-            tooltipComponents.add(Component.translatable(
+            tooltipComponents.accept(Component.translatable(
                     "tooltip.openblocks.cursor.target",
                     target.pos().getX(), target.pos().getY(), target.pos().getZ())
                     .withStyle(ChatFormatting.GRAY));

@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:xp_drain"
+        "recipes": "openblocks:xp_drain"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

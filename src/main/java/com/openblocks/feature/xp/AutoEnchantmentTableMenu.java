@@ -13,9 +13,8 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import com.openblocks.core.util.OpenBlocksItemStorage;
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 
 public class AutoEnchantmentTableMenu extends AbstractContainerMenu {
     private final ContainerLevelAccess access;
@@ -46,18 +45,18 @@ public class AutoEnchantmentTableMenu extends AbstractContainerMenu {
         this.access = ContainerLevelAccess.create(playerInventory.player.level(), pos);
         this.data = blockEntity != null ? blockEntity.getDataAccess() : new SimpleContainerData(6);
 
-        IItemHandler itemHandler = blockEntity != null
+        OpenBlocksItemStorage itemHandler = blockEntity != null
                 ? blockEntity.getInventory()
-                : new ItemStackHandler(AutoEnchantmentTableBlockEntity.SLOT_COUNT);
+                : new OpenBlocksItemStorage(AutoEnchantmentTableBlockEntity.SLOT_COUNT);
 
-        addSlot(new SlotItemHandler(itemHandler, AutoEnchantmentTableBlockEntity.SLOT_INPUT, 35, 24));
-        addSlot(new SlotItemHandler(itemHandler, AutoEnchantmentTableBlockEntity.SLOT_LAPIS, 35, 48) {
+        addSlot(new ResourceHandlerSlot(itemHandler, itemHandler::set, AutoEnchantmentTableBlockEntity.SLOT_INPUT, 35, 24));
+        addSlot(new ResourceHandlerSlot(itemHandler, itemHandler::set, AutoEnchantmentTableBlockEntity.SLOT_LAPIS, 35, 48) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(Items.LAPIS_LAZULI);
             }
         });
-        addSlot(new SlotItemHandler(itemHandler, AutoEnchantmentTableBlockEntity.SLOT_OUTPUT, 145, 36) {
+        addSlot(new ResourceHandlerSlot(itemHandler, itemHandler::set, AutoEnchantmentTableBlockEntity.SLOT_OUTPUT, 145, 36) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;

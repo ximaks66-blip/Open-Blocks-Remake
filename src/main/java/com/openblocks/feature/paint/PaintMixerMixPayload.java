@@ -33,15 +33,17 @@ public record PaintMixerMixPayload(BlockPos pos, int targetColor) implements Cus
     public static void handleOnServer(PaintMixerMixPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!Config.isFeatureEnabled("canvas")
+                || payload.targetColor() != -1
                 || !(context.player() instanceof ServerPlayer player)) {
                 return;
             }
             if (!(player.containerMenu instanceof PaintMixerMenu menu)
                 || !menu.getBlockPos().equals(payload.pos())
+                || !player.level().isLoaded(payload.pos())
                 || player.distanceToSqr(Vec3.atCenterOf(payload.pos())) > 64.0) {
                 return;
             }
-            if (player.serverLevel().getBlockEntity(payload.pos()) instanceof PaintMixerBlockEntity mixer) {
+            if (player.level().getBlockEntity(payload.pos()) instanceof PaintMixerBlockEntity mixer) {
                 mixer.mixPaint(payload.targetColor());
             }
         });

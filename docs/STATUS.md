@@ -1,67 +1,48 @@
-# Project Status — OpenBlocks Modern (MC 1.21.1 / NeoForge)
+# Project Status — OpenBlocks Modern (Minecraft 26.3 / NeoForge)
 
-> Legend: `Not Started` | `In Progress` | `In Review` | `Done`
+> Target stack: Minecraft 26.3, NeoForge 26.3.0.119, FML 12.0.17, ModDevGradle 2.0.149, Gradle 9.2.1, Temurin Java 25.0.5.1+2.
+> Branch: `mc/26.3`; baseline commit `b0f7ccc`. The current acceptance changes are recorded in `docs/ACCEPTANCE_26_3.md`.
+> Reference: `_reference/neoforge-1.21.1/` is not present. The 1.21.1 implementation is available from the Git baseline; `_reference/OpenBlocks-1.12.2/` remains read-only.
 
-## Stage Tracker
+## Feature Status
 
-| Фича | Этап | Статус | DataGen | Tests/GameTest | Примечания |
-| --- | --- | --- | --- | --- | --- |
-| Инициализация Git, `.gitignore`, ветка `feat/stage-0-foundation` | Этап 0 | Done | — | — | Репозиторий настроен, `_reference/` исключён |
-| Аудит лицензии и ассетов 1.12.2 (`docs/ASSET_AUDIT.md`) | Этап 0 | Done | — | — | MIT + OpenMods Team сохранены |
-| Сборка Gradle / ModDevGradle / Parchment / JUnit 5 / CI | Этап 0 | Done | — | `XpUtilsTest` | Проверены `compileJava`, `test`, `runData`, `build`, `runGameTestServer` |
-| Память агента (`AGENTS.md`, `DECISIONS.md`, `NEOFORGE_1_21_1_CHEATSHEET.md`) | Этап 0 | Done | — | — | ADR-001..006 и проверенные сниппеты 1.21.1 |
-| Каркас ядра (`OpenBlocks`, `Config`, реестры, `XpUtils`, `ModNetworking`, DataGen) | Этап 0 | Done | `en_us` / `ru_ru` | `XpUtilsTest`, `FoundationGameTests` | Без игровых фич (строго фундамент) |
-| Elevator (16 цветов + тег `openblocks:elevators`) | Этап 1 | Done | Done | `Stage1GameTests` (3 теста) | Серверная валидация, кулдаун, XP через `XpUtils`, цвет |
-| Sponge | Этап 1 | Done | Done | `Stage1GameTests` (1 тест) | Осушение жидкостей + снятие `WATERLOGGED`, защита от рекурсии |
-| Sponge on a Stick | Этап 1 | Done | Done | `Stage1GameTests` / `runData` | Прочность 256, без траты в креативе |
-| Fan | Этап 1 | Done | Done | `FanMathTest` + `Stage1GameTests` | `FACING` + `POWERED`, сила/дальность от редстоуна, блокировка стенами |
-| Bear Trap | Этап 1 | Done | Done | `Stage1GameTests` (1 тест) | Захват `entityInside`, удержание, редстоун / ПКМ |
-| Big Button | Этап 5 | Done | Done | `BigButtonBlock` | Настраиваемый импульс (20/40/60/100/200 тиков по Shift+ПКМ) |
-| Target | Этап 5 | Done | Done | `TargetBlock` | Редстоун-сигнал пропорционально точности попадания стрелы |
-| Path | Этап 5 | Done | Done | `PathBlock` | Низкий декоративный блок дорожки (`1.5px`) |
-| Rope Ladder | Этап 5 | Done | Done | `Stage5GameTests` | Авто-разворачивание вниз + каскадный слом |
-| Vacuum Hopper | Этап 2 | Done | Done | `Stage2GameTests` (1 тест) | 10 слотов, 1100 mB танк XP, раздельная настройка сторон + `invalidateCapabilities`, Menu/Screen |
-| Liquid XP (`c:experience`, ведро) | Этап 2 | Done | Done | `Stage2GameTests` | `1 XP = 20 mB`, общий тег `c:experience`, светимость 10, `RegisterClientExtensionsEvent` |
-| Tank | Этап 2 | Done | Done | `Stage2GameTests` (1 тест) | `SimpleFluidContent` + `copy_components`, выравнивание, BER (`MultiBufferSource`) |
-| XP Drain | Этап 2 | Done | Done | `Stage2GameTests` (1 тест) | Без `BlockEntityTicker` (`entityInside`), слив XP игрока и сфер в нижний `IFluidHandler` |
-| XP Shower | Этап 2 | Done | Done | `Stage2GameTests` (1 тест) | Любой `c:experience` флюид с тыла, спавн `ExperienceOrb`, пауза по редстоуну |
-| XP Bottler | Этап 5 | Done | Done | `Stage5GameTests` | `c:experience` (`160 mB`) + стеклянный пузырёк -> пузырёк опыта, Menu/Screen + Capabilities |
-| Auto Anvil | Этап 5 | Done | Done | `XpMachineMathTest` | Ремонт/объединение за Liquid XP (`c:experience`), Menu/Screen + Capabilities |
-| Auto Enchantment Table | Этап 5 | Done | Done | `XpMachineMathTest` | Зачарование за Liquid XP, подсчёт книжных полок, `AutoEnchantmentSelectPayload` |
-| Grave | Этап 3 | Done | Done | `Stage3GameTests` (1 тест) | `LOWEST`, защита `BlockEntity`/бедрока/пустоты, `keepInventory`, сжатые бэкапы + `/ob_inventory`, `IGraveExtraInventoryProvider` |
-| Hang Glider | Этап 3 | Done | Done | `Stage3GameTests` (1 тест) | `AttachmentType` + `GliderSyncPayload`, единая физика, `GliderLayerRenderer` |
-| Luggage | Этап 3 | Done | Done | `Stage3GameTests` (1 тест) | 27/54 слота, неуязвимость, AI, перенос в `LuggageData`, `LuggageModel` + `LuggageRenderer` |
-| Sleeping Bag | Этап 3 | Done | Done | `Stage3GameTests` (1 тест) | Zero-Mixin (`PlayerSetSpawnEvent` + `CanContinueSleepingEvent` + `PlayerWakeUpEvent`) |
-| Dev Null | Этап 3 | Done | Done | `Stage3GameTests` (1 тест) | `DevNullData`, перехват `ItemEntityPickupEvent.Pre`, установка блока, `DevNullScreen` |
-| Cursor | Этап 5 | Done | Done | `Stage5GameTests` | `CursorTargetData`, проверка дистанции (`CURSOR_MAX_DISTANCE`) и `level.isLoaded` |
-| Golden Egg | Этап 5 | Done | Done | `MiniMeEntity` | Призыв `MiniMeEntity` (копия владельца с безопасной очисткой) |
-| Building Guide | Этап 4 | Done | Done | `GuideShapeTest` + `Stage4GameTests` | VBO lifecycle; server radius clamping |
-| Canvas / Paint system | Этап 4 | Done | Done | `PaintColorMathTest` + `Stage4GameTests` | `CanvasBakedModel` + `ModelData`; Mixer, Brush, Paint Can, Squeegee |
-| Sky Blocks | Этап 4 | Done | Done | `Stage4GameTests` | Exposed portal faces use `RenderType.endPortal()`; no ticker or stencil |
-| Trophy | Этап 4 | Done | Done | `Stage4GameTests` | `TrophyData`, `copy_components`, cached safe BER, cooldown actions |
-| Sonic Glasses | Этап 5 | Done | Done | `GadgetsClientEvents` | Шлем с визуализацией источников звуков на клиенте (+ слот Curios) |
-| Height Map / Projector | Этап 5 | Done | Done | `CartographerItem` | `HeightMapData` + 3D-голограмма в `ProjectorBlockEntityRenderer` |
-| Item Cannon | Этап 5 | Done | Done | `BallisticsMathTest` | `PointerItem` (`CannonTargetData`) + баллистика `BallisticsMath` |
-| Sprinkler | Этап 5 | Done | Done | `SprinklerBlockEntity` | Вода + костная мука с троттлингом `SPRINKLER_INTERVAL_TICKS` |
-| Block Breaker & Block Placer | Этап 5 | Done | Done | `Stage5GameTests` | Срабатывание строго по переднему фронту `POWERED`, уважение `destroySpeed < 0` |
-| Slimalizer | Этап 5 | Done | Done | `Stage5GameTests` | Определение Slime Chunk через `WorldgenRandom.seedSlimeChunk` |
-| Heal Block | Этап 5 | Done | Done | — | Креативный блок без крафта, лечит игрока наступившего сверху |
-| Curios / JEI / Jade compatibility | Этап 5 | Done | — | — | `compileOnly` + барьер `ModList.isLoaded(...)` в `com.openblocks.compat.*` |
-| Sound provenance audit / replacement | Этап 5 | Done | — | — | Закрыт в `ASSET_AUDIT.md`: 28 спорных `.ogg` заменены на ванильные `SoundEvents` |
+| Stage | Status | Verification |
+| --- | --- | --- |
+| Core, registries, flags, conditions, networking, XP, DataGen | Done | Java 25 compilation and 26.3 registry bootstrap; recipes, loot, tags, models, blockstates, `en_us`, and `ru_ru` generate. |
+| Stage 1: Elevators, Sponge, Fan, Bear Trap | Done | 16 elevator colors retained; GameTests pass. |
+| Stage 2: Liquid XP, Tank, Vacuum Hopper, XP Drain/Shower | Done | 1 XP = 20 mB, shared `c:experience`; transactional storage and capability gating verified. |
+| Stage 3: Grave, Hang Glider, Luggage, Sleeping Bag, Dev Null | Done | Server backups, `/ob_inventory`, keep-inventory, and persistence GameTests pass. |
+| Stage 4: Guides, Canvas/Paint, Sky Blocks, Trophy | Done | GameTests pass; deferred render submission, no retained `VertexBuffer` or direct stencil/OpenGL calls. |
+| Stage 5: Machines, utilities, gadgets, optional APIs | Done | Behavior, payload, and output-slot GameTests pass. Optional API artifacts resolve as `compileOnly`; installed-mod plugin behavior is not tested. |
+| MIT license and attribution | Done | MIT and OpenMods Team attribution (Mikeemoo, boq) retained. |
 
-## Stage 4 Verification
+## Zero-Error Gate
 
-- `runData`: exit 0; 254 generated JSON resources cached under `src/generated/resources/`.
-- `compileJava`, `test`, `build`, and `runGameTestServer`: exit 0.
-- Automated coverage: 23 JUnit tests and 20 GameTests passed; Stage 4 adds 7 JUnit tests and 4 GameTests.
-- Dist Safety audit found no `net.minecraft.client.*` imports outside client packages.
-- Guide VBOs close on rebuild, block removal, chunk unload, and client-level unload.
+| Check | Result |
+| --- | --- |
+| `java -version` | Passed — Temurin 25.0.5.1+2 |
+| `gradlew --version` | Passed — Gradle 9.2.1 on Java 25 |
+| `compileJava` | Passed — no compiler warnings on the final run |
+| `test` | Passed — 29 JUnit tests, 0 failures/errors/skips |
+| `runData` | Passed — 26.3 DataGen exits 0 |
+| Resource audit | Passed — 217 JSON files parse; 49 model JSON files contain 64 unique texture references; 0 missing PNGs |
+| `runGameTestServer` | Passed — 35 tests completed, 0 required failures |
+| `runServer` smoke | Passed — server reported `Done`, only Minecraft/NeoForge/OpenBlocks loaded, RCON `stop` issued, Gradle exited 0 |
+| `build` | Passed — `build/libs/openblocks-0.3.0-beta.1+neoforge.26.3.jar` (816,979 bytes) |
+| Dist safety | Passed — 0 Minecraft/Fabric client imports outside `/client/` paths |
+| Tickers | Passed — Grave, Trophy, XP Drain, Guide, and Sky Blocks have no ticker; active machine tickers remain only where required |
+| GPU / OpenGL | Passed — 0 `VertexBuffer`, stencil, or `org.lwjgl.opengl` references in source |
+| Placeholders | Passed — 0 TODO/FIXME/XXX/HACK/UnsupportedOperationException markers; read-only menu data now syncs through client mirrors |
+| Audio assets | Passed — 0 `.ogg` files under `src/main/resources`; gameplay uses vanilla `SoundEvents` |
+| XP and shared tag | Passed — 1 XP = 20 mB; generated `c:experience` tag contains both Liquid XP fluids |
+| Build ignores | Passed — `build/`, `.gradle/`, `run/`, `_reference/` are ignored by Git |
 
-## Stage 5 & Final Acceptance Verification (`v0.1.0-beta.1`)
+## Optional Integrations and Remaining Manual Validation
 
-- `runData`: exit 0; 363 generated files under `src/generated/resources/`; 64/64 unique model texture references verified against `.png` files on disk (`0` missing).
-- `test`: exit 0; 29 JUnit tests (`XpUtilsTest`: 15, `FanMathTest`: 1, `GuideShapeTest`: 4, `PaintColorMathTest`: 3, `BallisticsMathTest`: 3, `XpMachineMathTest`: 3).
-- `runGameTestServer`: exit 0; 32 GameTests passed in 1.720 s (Stages 0–5 + `AcceptanceGameTests`, without Curios/JEI/Jade on runtime classpath).
-- `runServer` (Dedicated Server Smoke-Test): exit 0; clean boot (`Done (0.419s)`), loaded `openblocks-common.toml` and `1364` recipes, clean shutdown via RCON `stop` (`All dimensions are saved`), `0` mod/runtime errors.
-- `build`: exit 0; packaged `build/libs/openblocks-0.1.0-beta.1.jar` (786,656 bytes).
-- Dist Safety & Clean-Room audits: `0` `net.minecraft.client.*` imports outside `client/` packages, `0` `TODO`/`FIXME`/`XXX`/`HACK` markers, `0` unverified `.ogg` files in `src/main/resources/`.
+- Curios `17.0.2+26.3`, JEI `31.25.0.136`, and Jade `26.3.5+neoforge` resolve as `compileOnly`; startup without them passed. Their plugin behavior with each mod installed has not been exercised.
+- No client visual launch was performed. The build and dedicated-server checks pass, but final in-client rendering/tint inspection remains a manual check.
+- Guide configuration packets fail closed unless a Guide-specific `GuideConfigMenuAccess` is open. No Guide configuration menu currently implements this contract; existing Guide configuration remains through its server-side block interaction.
+
+## Release Artifact
+
+The build produced `build/libs/openblocks-0.3.0-beta.1+neoforge.26.3.jar`, ready for client testing. The branch is prepared for curator review and tag `v0.3.0-beta.1+neoforge.26.3`.

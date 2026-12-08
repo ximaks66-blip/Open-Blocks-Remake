@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:tank"
+        "recipes": "openblocks:tank"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

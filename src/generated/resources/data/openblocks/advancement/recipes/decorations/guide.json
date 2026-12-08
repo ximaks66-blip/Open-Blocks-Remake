@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:guide"
+        "recipes": "openblocks:guide"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

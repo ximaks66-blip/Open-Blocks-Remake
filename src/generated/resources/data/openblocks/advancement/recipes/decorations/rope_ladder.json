@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:rope_ladder"
+        "recipes": "openblocks:rope_ladder"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

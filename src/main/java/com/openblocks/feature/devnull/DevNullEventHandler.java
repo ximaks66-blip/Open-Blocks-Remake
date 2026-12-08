@@ -10,7 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.util.TriState;
+import net.minecraft.util.TriState;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 
 /**
@@ -23,7 +23,7 @@ public final class DevNullEventHandler {
     @SubscribeEvent
     public static void onItemPickup(ItemEntityPickupEvent.Pre event) {
         Player player = event.getPlayer();
-        if (player.level().isClientSide || !Config.isFeatureEnabled("dev_null")) {
+        if (player.level().isClientSide() || !Config.isFeatureEnabled("dev_null")) {
             return;
         }
         if (handlePickup(player, event.getItemEntity())) {

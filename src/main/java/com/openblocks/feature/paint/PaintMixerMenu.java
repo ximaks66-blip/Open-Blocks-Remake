@@ -12,9 +12,8 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import com.openblocks.core.util.OpenBlocksItemStorage;
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 
 /**
  * Container menu for {@link PaintMixerBlockEntity}.
@@ -31,7 +30,7 @@ public class PaintMixerMenu extends AbstractContainerMenu {
             containerId,
             playerInventory,
             extraData.readBlockPos(),
-            new ItemStackHandler(MIXER_SLOTS),
+            new OpenBlocksItemStorage(MIXER_SLOTS),
             new SimpleContainerData(3),
             ContainerLevelAccess.NULL
         );
@@ -52,7 +51,7 @@ public class PaintMixerMenu extends AbstractContainerMenu {
         int containerId,
         Inventory playerInventory,
         BlockPos blockPos,
-        IItemHandler mixerInventory,
+        OpenBlocksItemStorage mixerInventory,
         ContainerData data,
         ContainerLevelAccess levelAccess
     ) {
@@ -62,14 +61,14 @@ public class PaintMixerMenu extends AbstractContainerMenu {
         this.data = data;
 
         // Paint Can + Milk Bucket
-        addSlot(new SlotItemHandler(mixerInventory, PaintMixerBlockEntity.SLOT_CAN, 134, 24));
-        addSlot(new SlotItemHandler(mixerInventory, PaintMixerBlockEntity.SLOT_MILK_BUCKET, 20, 48));
+        addSlot(new ResourceHandlerSlot(mixerInventory, mixerInventory::set, PaintMixerBlockEntity.SLOT_CAN, 134, 24));
+        addSlot(new ResourceHandlerSlot(mixerInventory, mixerInventory::set, PaintMixerBlockEntity.SLOT_MILK_BUCKET, 20, 48));
 
         // CMYK Dye slots
-        addSlot(new SlotItemHandler(mixerInventory, PaintMixerBlockEntity.SLOT_CYAN, 52, 20));
-        addSlot(new SlotItemHandler(mixerInventory, PaintMixerBlockEntity.SLOT_MAGENTA, 72, 20));
-        addSlot(new SlotItemHandler(mixerInventory, PaintMixerBlockEntity.SLOT_YELLOW, 92, 20));
-        addSlot(new SlotItemHandler(mixerInventory, PaintMixerBlockEntity.SLOT_BLACK, 112, 20));
+        addSlot(new ResourceHandlerSlot(mixerInventory, mixerInventory::set, PaintMixerBlockEntity.SLOT_CYAN, 52, 20));
+        addSlot(new ResourceHandlerSlot(mixerInventory, mixerInventory::set, PaintMixerBlockEntity.SLOT_MAGENTA, 72, 20));
+        addSlot(new ResourceHandlerSlot(mixerInventory, mixerInventory::set, PaintMixerBlockEntity.SLOT_YELLOW, 92, 20));
+        addSlot(new ResourceHandlerSlot(mixerInventory, mixerInventory::set, PaintMixerBlockEntity.SLOT_BLACK, 112, 20));
 
         // Player inventory
         for (int row = 0; row < 3; row++) {

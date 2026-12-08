@@ -9,6 +9,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -27,10 +29,8 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import com.openblocks.core.util.OpenBlocksFluidStorage;
+import com.openblocks.core.util.OpenBlocksItemStorage;
 import org.jetbrains.annotations.Nullable;
 
 public class AutoAnvilBlockEntity extends BlockEntity implements MenuProvider {
@@ -45,10 +45,16 @@ public class AutoAnvilBlockEntity extends BlockEntity implements MenuProvider {
 
     private int tickCounter;
     private int lastRequiredMb;
+    private final int[] clientData = new int[3];
 
-    private final ItemStackHandler inventory = new ItemStackHandler(SLOT_COUNT) {
+    private final OpenBlocksItemStorage inventory = new OpenBlocksItemStorage(SLOT_COUNT) {
         @Override
-        protected void onContentsChanged(int slot) {
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return slot != SLOT_OUTPUT && !stack.isEmpty();
+        }
+
+        @Override
+        protected void onStackContentsChanged(int slot) {
             if (slot != SLOT_OUTPUT) {
                 recalculatePreview();
             }
@@ -56,47 +62,9 @@ public class AutoAnvilBlockEntity extends BlockEntity implements MenuProvider {
         }
     };
 
-    private final IItemHandler automationHandler = new IItemHandler() {
+    private final OpenBlocksFluidStorage tank = new OpenBlocksFluidStorage(TANK_CAPACITY, stack -> stack.is(ModTags.Fluids.EXPERIENCE)) {
         @Override
-        public int getSlots() {
-            return SLOT_COUNT;
-        }
-
-        @Override
-        public ItemStack getStackInSlot(int slot) {
-            return inventory.getStackInSlot(slot);
-        }
-
-        @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (slot == SLOT_OUTPUT) {
-                return stack;
-            }
-            return inventory.insertItem(slot, stack, simulate);
-        }
-
-        @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            if (slot != SLOT_OUTPUT) {
-                return ItemStack.EMPTY;
-            }
-            return inventory.extractItem(slot, amount, simulate);
-        }
-
-        @Override
-        public int getSlotLimit(int slot) {
-            return inventory.getSlotLimit(slot);
-        }
-
-        @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
-            return slot != SLOT_OUTPUT;
-        }
-    };
-
-    private final FluidTank tank = new FluidTank(TANK_CAPACITY, stack -> stack.is(ModTags.Fluids.EXPERIENCE)) {
-        @Override
-        protected void onContentsChanged() {
+        protected void onFluidContentsChanged() {
             setChanged();
         }
     };
@@ -104,6 +72,12 @@ public class AutoAnvilBlockEntity extends BlockEntity implements MenuProvider {
     private final ContainerData dataAccess = new ContainerData() {
         @Override
         public int get(int index) {
+            if (index < 0 || index >= getCount()) {
+                return 0;
+            }
+            if (level != null && level.isClientSide()) {
+                return clientData[index];
+            }
             return switch (index) {
                 case 0 -> tank.getFluidAmount();
                 case 1 -> tank.getCapacity();
@@ -113,7 +87,14 @@ public class AutoAnvilBlockEntity extends BlockEntity implements MenuProvider {
         }
 
         @Override
-        public void set(int index, int value) {}
+        public void set(int index, int value) {
+            if (index < 0 || index >= getCount()) {
+                throw new IndexOutOfBoundsException(index);
+            }
+            if (level != null && level.isClientSide()) {
+                clientData[index] = value;
+            }
+        }
 
         @Override
         public int getCount() {
@@ -125,15 +106,11 @@ public class AutoAnvilBlockEntity extends BlockEntity implements MenuProvider {
         super(ModBlockEntities.AUTO_ANVIL.get(), pos, state);
     }
 
-    public ItemStackHandler getInventory() {
+    public OpenBlocksItemStorage getInventory() {
         return inventory;
     }
 
-    public IItemHandler getAutomationItemHandler() {
-        return automationHandler;
-    }
-
-    public IFluidHandler getFluidHandler() {
+    public OpenBlocksFluidStorage getFluidHandler() {
         return tank;
     }
 
@@ -142,7 +119,7 @@ public class AutoAnvilBlockEntity extends BlockEntity implements MenuProvider {
     }
 
     public void tickServer() {
-        if (level == null || level.isClientSide || !Config.isFeatureEnabled("auto_anvil")) {
+        if (level == null || level.isClientSide() || !Config.isFeatureEnabled("auto_anvil")) {
             return;
         }
         tickCounter++;
@@ -166,7 +143,7 @@ public class AutoAnvilBlockEntity extends BlockEntity implements MenuProvider {
             return false;
         }
 
-        tank.drain(outcome.costMb(), IFluidHandler.FluidAction.EXECUTE);
+        tank.drain(outcome.costMb(), true);
         inventory.extractItem(SLOT_LEFT, 1, false);
         inventory.extractItem(SLOT_RIGHT, outcome.rightConsumed(), false);
         inventory.setStackInSlot(SLOT_OUTPUT, outcome.result());
@@ -197,7 +174,7 @@ public class AutoAnvilBlockEntity extends BlockEntity implements MenuProvider {
         int operationCost = 0;
         int rightConsumed = 1;
 
-        if (left.isDamageableItem() && left.getItem().isValidRepairItem(left, right)) {
+        if (left.isDamageableItem() && left.isValidRepairItem(right)) {
             int repairPerItem = Math.max(1, left.getMaxDamage() / 4);
             int damage = result.getDamageValue();
             if (damage <= 0) {
@@ -274,21 +251,17 @@ public class AutoAnvilBlockEntity extends BlockEntity implements MenuProvider {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.put(TAG_INVENTORY, inventory.serializeNBT(registries));
-        tag.put(TAG_TANK, tank.writeToNBT(registries, new CompoundTag()));
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putChild(TAG_INVENTORY, inventory);
+        output.putChild(TAG_TANK, tank);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        if (tag.contains(TAG_INVENTORY)) {
-            inventory.deserializeNBT(registries, tag.getCompound(TAG_INVENTORY));
-        }
-        if (tag.contains(TAG_TANK)) {
-            tank.readFromNBT(registries, tag.getCompound(TAG_TANK));
-        }
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        input.readChild(TAG_INVENTORY, inventory);
+        input.readChild(TAG_TANK, tank);
         recalculatePreview();
     }
 

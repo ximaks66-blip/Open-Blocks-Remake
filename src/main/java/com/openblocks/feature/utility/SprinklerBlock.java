@@ -1,10 +1,11 @@
 package com.openblocks.feature.utility;
+import com.openblocks.core.util.OpenBlocksBlockProperties;
 
 import com.openblocks.Config;
 import com.openblocks.core.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -22,14 +23,15 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
 
 public class SprinklerBlock extends Block implements EntityBlock {
     private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 6.0, 14.0);
 
     public SprinklerBlock() {
-        super(BlockBehaviour.Properties.of()
+        super(OpenBlocksBlockProperties.of()
                 .mapColor(MapColor.METAL)
                 .strength(1.5F, 4.0F)
                 .sound(SoundType.METAL)
@@ -42,17 +44,20 @@ public class SprinklerBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (!Config.isFeatureEnabled("sprinkler")) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         }
-        if (level.isClientSide) {
-            return ItemInteractionResult.SUCCESS;
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
         }
         if (level.getBlockEntity(pos) instanceof SprinklerBlockEntity sprinkler) {
-            if (FluidUtil.interactWithFluidHandler(player, hand, sprinkler.getFluidHandler())) {
-                return ItemInteractionResult.CONSUME;
+            try (Transaction transaction = Transaction.openRoot()) {
+                if (FluidUtil.interactWithFluidHandler(player, hand, pos, sprinkler.getFluidHandler(), transaction)) {
+                    transaction.commit();
+                    return InteractionResult.CONSUME;
+                }
             }
             if (stack.is(Items.BONE_MEAL)) {
                 ItemStack remainder = sprinkler.getInventory().insertItem(0, stack, false);
@@ -60,19 +65,18 @@ public class SprinklerBlock extends Block implements EntityBlock {
                     if (!player.getAbilities().instabuild) {
                         player.setItemInHand(hand, remainder);
                     }
-                    return ItemInteractionResult.CONSUME;
+                    return InteractionResult.CONSUME;
                 }
             }
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.PASS;
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof SprinklerBlockEntity sprinkler) {
-            sprinkler.dropContents(level, pos);
+    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        if (level.getBlockEntity(pos) instanceof SprinklerBlockEntity sprinkler) {sprinkler.dropContents(level, pos);
         }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
     @Nullable
@@ -84,7 +88,7 @@ public class SprinklerBlock extends Block implements EntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return null;
         }
         return type == ModBlockEntities.SPRINKLER.get()

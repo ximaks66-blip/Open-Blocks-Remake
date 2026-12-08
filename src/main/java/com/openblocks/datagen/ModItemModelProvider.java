@@ -1,6 +1,7 @@
 package com.openblocks.datagen;
 
 import com.openblocks.OpenBlocks;
+import com.openblocks.core.registry.ModItems;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
@@ -12,6 +13,6 @@ public class ModItemModelProvider extends ItemModelProvider {
 
     @Override
     protected void registerModels() {
-        // Feature item models are generated here in Stages 1–4.
+        basicItem(ModItems.SPONGE_ON_A_STICK.get());
     }
 }

@@ -1,11 +1,37 @@
 package com.openblocks.core.registry;
 
 import com.openblocks.OpenBlocks;
+import com.openblocks.feature.beartrap.BearTrapBlock;
+import com.openblocks.feature.elevator.ElevatorBlock;
+import com.openblocks.feature.fan.FanBlock;
+import com.openblocks.feature.sponge.SpongeBlock;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
+import net.minecraft.world.item.DyeColor;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(OpenBlocks.MOD_ID);
+
+    public static final Map<DyeColor, DeferredBlock<ElevatorBlock>> ELEVATORS;
+
+    static {
+        Map<DyeColor, DeferredBlock<ElevatorBlock>> elevators = new EnumMap<>(DyeColor.class);
+        for (DyeColor color : DyeColor.values()) {
+            elevators.put(
+                color,
+                BLOCKS.register(color.getName() + "_elevator", () -> new ElevatorBlock(color))
+            );
+        }
+        ELEVATORS = Collections.unmodifiableMap(elevators);
+    }
+
+    public static final DeferredBlock<SpongeBlock> SPONGE = BLOCKS.register("sponge", SpongeBlock::new);
+    public static final DeferredBlock<FanBlock> FAN = BLOCKS.register("fan", FanBlock::new);
+    public static final DeferredBlock<BearTrapBlock> BEAR_TRAP = BLOCKS.register("bear_trap", BearTrapBlock::new);
 
     private ModBlocks() {}
 

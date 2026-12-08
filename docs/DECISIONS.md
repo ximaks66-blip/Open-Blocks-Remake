@@ -42,3 +42,9 @@
   - Handle void deaths (`y < level.getMinBuildHeight()`) and never overwrite indestructible blocks (bedrock, End portals) or existing `BlockEntity` blocks.
   - Always persist a server-side NBT inventory backup under `world/data/openblocks_backups/<uuid>_<timestamp>.nbt` and provide `/ob_inventory restore` for admins.
 - **Consequences:** Guaranteed inventory safety even in modded edge cases and void deaths.
+
+## ADR-007: Temporary Vanilla SoundEvents & Stage 1 Balance Defaults
+- **Status:** Accepted (Temporary for Stage 1)
+- **Context:** Per `docs/ASSET_AUDIT.md`, all 28 original `.ogg` files in `_reference/OpenBlocks-1.12.2` require provenance / CC-BY verification or clean-room replacement before shipping.
+- **Decision:** For Stage 1 MVP, bind feature audio directly to vanilla `SoundEvents` (`ENDERMAN_TELEPORT` for Elevator, `SPONGE_ABSORB` / `FIRE_EXTINGUISH` for Sponge, `IRON_TRAPDOOR_CLOSE` / `IRON_TRAPDOOR_OPEN` for Bear Trap). Balance defaults match 1.12.2 (`elevatorMaxSearchDistance = 20`, `elevatorMaxPassThroughBlocks = 4`, `spongeRadius = 3`, `spongeStickRadius = 3`, `fanMaxRange = 10.0`, `fanForce = 0.05`, `bearTrapDamage = 2.0`), with `elevatorXpDrain` defaulting to `0` and `elevatorRequireSameColor = true`.
+- **Consequences:** Zero unlicensed `.ogg` assets enter the repository while preserving full audio feedback; custom `ModSounds` entries can be swapped in seamlessly once audio assets are cleared.

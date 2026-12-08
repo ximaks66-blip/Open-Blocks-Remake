@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "openblocks:feature_enabled",
+      "feature": "elevator"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_elevator": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#openblocks:elevators"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "openblocks:light_blue_elevator_redye"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_elevator"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "openblocks:light_blue_elevator_redye"
+    ]
+  }
+}

@@ -1,3 +1,23 @@
 {
+  "block.openblocks.bear_trap": "Bear Trap",
+  "block.openblocks.black_elevator": "Black Elevator",
+  "block.openblocks.blue_elevator": "Blue Elevator",
+  "block.openblocks.brown_elevator": "Brown Elevator",
+  "block.openblocks.cyan_elevator": "Cyan Elevator",
+  "block.openblocks.fan": "Fan",
+  "block.openblocks.gray_elevator": "Gray Elevator",
+  "block.openblocks.green_elevator": "Green Elevator",
+  "block.openblocks.light_blue_elevator": "Light Blue Elevator",
+  "block.openblocks.light_gray_elevator": "Light Gray Elevator",
+  "block.openblocks.lime_elevator": "Lime Elevator",
+  "block.openblocks.magenta_elevator": "Magenta Elevator",
+  "block.openblocks.orange_elevator": "Orange Elevator",
+  "block.openblocks.pink_elevator": "Pink Elevator",
+  "block.openblocks.purple_elevator": "Purple Elevator",
+  "block.openblocks.red_elevator": "Red Elevator",
+  "block.openblocks.sponge": "Sponge",
+  "block.openblocks.white_elevator": "White Elevator",
+  "block.openblocks.yellow_elevator": "Yellow Elevator",
+  "item.openblocks.sponge_on_a_stick": "Sponge on a Stick",
   "itemGroup.openblocks.main": "OpenBlocks Modern"
 }

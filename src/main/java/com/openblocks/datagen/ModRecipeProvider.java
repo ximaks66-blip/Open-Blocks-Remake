@@ -1,10 +1,23 @@
 package com.openblocks.datagen;
 
+import com.openblocks.OpenBlocks;
+import com.openblocks.core.condition.FeatureEnabledCondition;
+import com.openblocks.core.registry.ModItems;
+import com.openblocks.core.registry.ModTags;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.DyeItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.common.Tags;
 
 public class ModRecipeProvider extends RecipeProvider {
     public ModRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
@@ -13,6 +26,89 @@ public class ModRecipeProvider extends RecipeProvider {
 
     @Override
     protected void buildRecipes(RecipeOutput recipeOutput) {
-        // Feature recipes (with FeatureEnabledCondition) are generated here in Stages 1–4.
+        RecipeOutput elevatorOut = recipeOutput.withConditions(new FeatureEnabledCondition("elevator"));
+        for (DyeColor color : DyeColor.values()) {
+            Item wool = woolForColor(color);
+            Item elevatorItem = ModItems.ELEVATOR_ITEMS.get(color).get();
+
+            ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, elevatorItem)
+                .group("openblocks:elevator")
+                .pattern("www")
+                .pattern("wew")
+                .pattern("www")
+                .define('w', wool)
+                .define('e', Items.ENDER_PEARL)
+                .unlockedBy("has_ender_pearl", has(Items.ENDER_PEARL))
+                .save(elevatorOut, OpenBlocks.id(color.getName() + "_elevator"));
+
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.TRANSPORTATION, elevatorItem)
+                .group("openblocks:elevator_redye")
+                .requires(ModTags.Items.ELEVATORS)
+                .requires(DyeItem.byColor(color))
+                .unlockedBy("has_elevator", has(ModTags.Items.ELEVATORS))
+                .save(elevatorOut, OpenBlocks.id(color.getName() + "_elevator_redye"));
+        }
+
+        RecipeOutput spongeOut = recipeOutput.withConditions(new FeatureEnabledCondition("sponge"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.SPONGE.get())
+            .requires(ItemTags.WOOL)
+            .requires(Tags.Items.SLIME_BALLS)
+            .unlockedBy("has_slime_ball", has(Tags.Items.SLIME_BALLS))
+            .save(spongeOut, OpenBlocks.id("sponge"));
+
+        RecipeOutput spongeStickOut = recipeOutput.withConditions(
+            new FeatureEnabledCondition("sponge"),
+            new FeatureEnabledCondition("sponge_on_a_stick")
+        );
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.SPONGE_ON_A_STICK.get())
+            .pattern("s")
+            .pattern("w")
+            .pattern("w")
+            .define('s', ModItems.SPONGE.get())
+            .define('w', Tags.Items.RODS_WOODEN)
+            .unlockedBy("has_sponge", has(ModItems.SPONGE.get()))
+            .save(spongeStickOut, OpenBlocks.id("sponge_on_a_stick"));
+
+        RecipeOutput fanOut = recipeOutput.withConditions(new FeatureEnabledCondition("fan"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.FAN.get())
+            .pattern("f")
+            .pattern("i")
+            .pattern("s")
+            .define('f', Items.IRON_BARS)
+            .define('i', Tags.Items.INGOTS_IRON)
+            .define('s', Items.STONE_SLAB)
+            .unlockedBy("has_iron_ingot", has(Tags.Items.INGOTS_IRON))
+            .save(fanOut, OpenBlocks.id("fan"));
+
+        RecipeOutput bearTrapOut = recipeOutput.withConditions(new FeatureEnabledCondition("bear_trap"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.BEAR_TRAP.get())
+            .pattern("fif")
+            .pattern("fif")
+            .pattern("fif")
+            .define('f', Items.IRON_BARS)
+            .define('i', Tags.Items.INGOTS_IRON)
+            .unlockedBy("has_iron_ingot", has(Tags.Items.INGOTS_IRON))
+            .save(bearTrapOut, OpenBlocks.id("bear_trap"));
+    }
+
+    private static Item woolForColor(DyeColor color) {
+        return switch (color) {
+            case WHITE -> Items.WHITE_WOOL;
+            case ORANGE -> Items.ORANGE_WOOL;
+            case MAGENTA -> Items.MAGENTA_WOOL;
+            case LIGHT_BLUE -> Items.LIGHT_BLUE_WOOL;
+            case YELLOW -> Items.YELLOW_WOOL;
+            case LIME -> Items.LIME_WOOL;
+            case PINK -> Items.PINK_WOOL;
+            case GRAY -> Items.GRAY_WOOL;
+            case LIGHT_GRAY -> Items.LIGHT_GRAY_WOOL;
+            case CYAN -> Items.CYAN_WOOL;
+            case PURPLE -> Items.PURPLE_WOOL;
+            case BLUE -> Items.BLUE_WOOL;
+            case BROWN -> Items.BROWN_WOOL;
+            case GREEN -> Items.GREEN_WOOL;
+            case RED -> Items.RED_WOOL;
+            case BLACK -> Items.BLACK_WOOL;
+        };
     }
 }

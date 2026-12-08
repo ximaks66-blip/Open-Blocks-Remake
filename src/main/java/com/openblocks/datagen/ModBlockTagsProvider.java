@@ -1,9 +1,13 @@
 package com.openblocks.datagen;
 
 import com.openblocks.OpenBlocks;
+import com.openblocks.core.registry.ModBlocks;
+import com.openblocks.core.registry.ModTags;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.DyeColor;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
@@ -19,6 +23,14 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
-        // Feature block tags (e.g., openblocks:elevators) are generated here in Stages 1–4.
+        var elevatorTag = tag(ModTags.Blocks.ELEVATORS);
+        var pickaxeTag = tag(BlockTags.MINEABLE_WITH_PICKAXE);
+        for (DyeColor color : DyeColor.values()) {
+            var block = ModBlocks.ELEVATORS.get(color).get();
+            elevatorTag.add(block);
+            pickaxeTag.add(block);
+        }
+
+        pickaxeTag.add(ModBlocks.FAN.get(), ModBlocks.BEAR_TRAP.get());
     }
 }

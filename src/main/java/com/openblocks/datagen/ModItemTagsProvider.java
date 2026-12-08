@@ -1,6 +1,7 @@
 package com.openblocks.datagen;
 
 import com.openblocks.OpenBlocks;
+import com.openblocks.core.registry.ModTags;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -21,6 +22,6 @@ public class ModItemTagsProvider extends ItemTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
-        // Feature item tags are generated here in Stages 1–4.
+        copy(ModTags.Blocks.ELEVATORS, ModTags.Items.ELEVATORS);
     }
 }

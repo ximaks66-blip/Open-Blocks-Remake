@@ -1,3 +1,23 @@
 {
+  "block.openblocks.bear_trap": "Капкан",
+  "block.openblocks.black_elevator": "Чёрный лифт",
+  "block.openblocks.blue_elevator": "Синий лифт",
+  "block.openblocks.brown_elevator": "Коричневый лифт",
+  "block.openblocks.cyan_elevator": "Бирюзовый лифт",
+  "block.openblocks.fan": "Вентилятор",
+  "block.openblocks.gray_elevator": "Серый лифт",
+  "block.openblocks.green_elevator": "Зелёный лифт",
+  "block.openblocks.light_blue_elevator": "Голубой лифт",
+  "block.openblocks.light_gray_elevator": "Светло-серый лифт",
+  "block.openblocks.lime_elevator": "Лаймовый лифт",
+  "block.openblocks.magenta_elevator": "Пурпурный лифт",
+  "block.openblocks.orange_elevator": "Оранжевый лифт",
+  "block.openblocks.pink_elevator": "Розовый лифт",
+  "block.openblocks.purple_elevator": "Фиолетовый лифт",
+  "block.openblocks.red_elevator": "Красный лифт",
+  "block.openblocks.sponge": "Губка",
+  "block.openblocks.white_elevator": "Белый лифт",
+  "block.openblocks.yellow_elevator": "Жёлтый лифт",
+  "item.openblocks.sponge_on_a_stick": "Губка на палке",
   "itemGroup.openblocks.main": "OpenBlocks Modern"
 }

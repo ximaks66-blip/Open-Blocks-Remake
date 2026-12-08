@@ -11,11 +11,11 @@
 | Сборка Gradle / ModDevGradle / Parchment / JUnit 5 / CI | Этап 0 | Done | — | `XpUtilsTest` | Проверены `compileJava`, `test`, `runData`, `build`, `runGameTestServer` |
 | Память агента (`AGENTS.md`, `DECISIONS.md`, `NEOFORGE_1_21_1_CHEATSHEET.md`) | Этап 0 | Done | — | — | ADR-001..006 и проверенные сниппеты 1.21.1 |
 | Каркас ядра (`OpenBlocks`, `Config`, реестры, `XpUtils`, `ModNetworking`, DataGen) | Этап 0 | Done | `en_us` / `ru_ru` | `XpUtilsTest`, `FoundationGameTests` | Без игровых фич (строго фундамент) |
-| Elevator (16 цветов + тег `openblocks:elevators`) | Этап 1 | Not Started | Pending | Pending | Серверная валидация телепортации, `CustomPacketPayload` |
-| Sponge | Этап 1 | Not Started | Pending | Pending | Осушение жидкостей 3x3x3 |
-| Sponge on a Stick | Этап 1 | Not Started | Pending | Pending | Осушение жидкостей, прочность |
-| Fan | Этап 1 | Not Started | Pending | Pending | Отталкивание от силы редстоуна |
-| Bear Trap | Этап 1 | Not Started | Pending | Pending | Фиксация мобов, редстоун / ПКМ |
+| Elevator (16 цветов + тег `openblocks:elevators`) | Этап 1 | Done | Done | `Stage1GameTests` (3 теста) | Серверная валидация, кулдаун, XP через `XpUtils`, цвет |
+| Sponge | Этап 1 | Done | Done | `Stage1GameTests` (1 тест) | Осушение жидкостей + снятие `WATERLOGGED`, защита от рекурсии |
+| Sponge on a Stick | Этап 1 | Done | Done | `Stage1GameTests` / `runData` | Прочность 256, без траты в креативе |
+| Fan | Этап 1 | Done | Done | `FanMathTest` + `Stage1GameTests` | `FACING` + `POWERED`, сила/дальность от редстоуна, блокировка стенами |
+| Bear Trap | Этап 1 | Done | Done | `Stage1GameTests` (1 тест) | Захват `entityInside`, удержание, редстоун / ПКМ |
 | Big Button | Этап 1 | Not Started | Pending | Pending | Настраиваемый импульс |
 | Target | Этап 1 | Not Started | Pending | Pending | Мишень с редстоун-сигналом от точности |
 | Path | Этап 1 | Not Started | Pending | Pending | Декоративный блок дорожки |

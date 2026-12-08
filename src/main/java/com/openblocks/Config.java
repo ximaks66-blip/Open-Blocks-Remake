@@ -57,6 +57,23 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue ENABLE_ITEM_CANNON;
     public static final ModConfigSpec.BooleanValue ENABLE_SPRINKLER;
 
+    // Stage 1 Balance Settings
+    public static final ModConfigSpec.IntValue ELEVATOR_MAX_SEARCH_DISTANCE;
+    public static final ModConfigSpec.IntValue ELEVATOR_MAX_PASS_THROUGH_BLOCKS;
+    public static final ModConfigSpec.BooleanValue ELEVATOR_REQUIRE_SAME_COLOR;
+    public static final ModConfigSpec.BooleanValue ELEVATOR_CENTER_ON_BLOCK;
+    public static final ModConfigSpec.IntValue ELEVATOR_XP_DRAIN;
+    public static final ModConfigSpec.IntValue ELEVATOR_COOLDOWN_TICKS;
+
+    public static final ModConfigSpec.IntValue SPONGE_RADIUS;
+    public static final ModConfigSpec.IntValue SPONGE_STICK_RADIUS;
+    public static final ModConfigSpec.BooleanValue SPONGE_TRIGGER_BLOCK_UPDATES;
+
+    public static final ModConfigSpec.DoubleValue FAN_MAX_RANGE;
+    public static final ModConfigSpec.DoubleValue FAN_FORCE;
+
+    public static final ModConfigSpec.DoubleValue BEAR_TRAP_DAMAGE;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         Map<String, ModConfigSpec.BooleanValue> flags = new LinkedHashMap<>();
@@ -100,6 +117,54 @@ public final class Config {
         ENABLE_ITEM_CANNON = defineFlag(builder, flags, "item_cannon", "Enable Item Cannon");
         ENABLE_SPRINKLER = defineFlag(builder, flags, "sprinkler", "Enable Sprinkler block");
 
+        builder.pop();
+
+        builder.comment("Elevator settings").push("elevator");
+        ELEVATOR_MAX_SEARCH_DISTANCE = builder
+            .comment("Maximum vertical search distance in blocks between elevators")
+            .defineInRange("maxSearchDistance", 20, 1, 256);
+        ELEVATOR_MAX_PASS_THROUGH_BLOCKS = builder
+            .comment("Maximum number of solid non-air blocks an elevator can pass through")
+            .defineInRange("maxPassThroughBlocks", 4, 0, 256);
+        ELEVATOR_REQUIRE_SAME_COLOR = builder
+            .comment("Whether elevators only connect to elevators of the same color")
+            .define("requireSameColor", true);
+        ELEVATOR_CENTER_ON_BLOCK = builder
+            .comment("Center player horizontally on the destination elevator block")
+            .define("centerOnBlock", true);
+        ELEVATOR_XP_DRAIN = builder
+            .comment("XP points consumed per elevator teleport (0 disables XP cost)")
+            .defineInRange("xpDrain", 0, 0, 1000);
+        ELEVATOR_COOLDOWN_TICKS = builder
+            .comment("Server-side anti-spam cooldown in ticks between elevator teleports")
+            .defineInRange("cooldownTicks", 5, 0, 100);
+        builder.pop();
+
+        builder.comment("Sponge settings").push("sponge");
+        SPONGE_RADIUS = builder
+            .comment("Cube radius drained around a placed Sponge block")
+            .defineInRange("spongeRadius", 3, 1, 8);
+        SPONGE_STICK_RADIUS = builder
+            .comment("Cube radius drained around the target/player when using Sponge on a Stick")
+            .defineInRange("spongeStickRadius", 3, 1, 8);
+        SPONGE_TRIGGER_BLOCK_UPDATES = builder
+            .comment("Whether draining fluids triggers full neighbor block updates")
+            .define("triggerBlockUpdates", false);
+        builder.pop();
+
+        builder.comment("Fan settings").push("fan");
+        FAN_MAX_RANGE = builder
+            .comment("Maximum push range of a Fan at redstone strength 15")
+            .defineInRange("maxRange", 10.0, 1.0, 32.0);
+        FAN_FORCE = builder
+            .comment("Base push acceleration applied by a Fan at redstone strength 15")
+            .defineInRange("force", 0.05, 0.01, 1.0);
+        builder.pop();
+
+        builder.comment("Bear Trap settings").push("bear_trap");
+        BEAR_TRAP_DAMAGE = builder
+            .comment("Damage dealt when a Bear Trap snaps shut on a living entity")
+            .defineInRange("damage", 2.0, 0.0, 20.0);
         builder.pop();
 
         COMMON_SPEC = builder.build();

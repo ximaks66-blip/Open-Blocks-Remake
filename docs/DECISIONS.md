@@ -1,0 +1,44 @@
+# Architecture Decision Records (ADR) — OpenBlocks Modern
+
+## ADR-001: Clean-Room Rewrite Without OpenModsLib
+- **Status:** Accepted
+- **Context:** Original OpenBlocks (1.12.2) depended heavily on `OpenModsLib` for reflection-based `@Sync` networking, annotation-driven block/item registration, ASM transformers, and custom config wiring.
+- **Decision:** Do **not** port `OpenModsLib`. Reimplement every feature cleanly using native NeoForge 1.21.1 APIs: `DeferredRegister`, `DataComponentType<T>` (immutable `record`s with `Codec` and `StreamCodec`), `RegisterCapabilitiesEvent`, `CustomPacketPayload` via `RegisterPayloadHandlersEvent`, and `ModConfigSpec`.
+- **Consequences:** Zero reflection overhead, full compatibility with NeoForge 1.21.1 dedicated servers and modern tooling, simpler onboarding and debugging.
+
+## ADR-002: Feature-Based Package Structure (`com.openblocks.feature.<name>`)
+- **Status:** Accepted
+- **Context:** Putting all blocks, items, tile entities, and GUI classes into flat global packages makes a 30+ feature mod hard to navigate and test.
+- **Decision:** Keep shared infrastructure in `com.openblocks.core.*` (registries, networking bus, `XpUtils`, conditions, client setup), optional mod integrations in `com.openblocks.compat.*`, DataGen in `com.openblocks.datagen.*`, and place each gameplay module in `com.openblocks.feature.<name>.*`.
+- **Consequences:** Clear ownership boundaries per feature, easy dist-safety auditing, and clean incremental delivery across Stages 1–4.
+
+## ADR-003: Feature Flags Preserve Registry Entries
+- **Status:** Accepted
+- **Context:** Disabling a feature by skipping `DeferredRegister` entries breaks existing worlds (missing block/item IDs on load) and invalidates DataGen outputs.
+- **Decision:** Every feature flag in `Config.java` defaults to `true`. Disabling a flag **never** prevents registration in `DeferredRegister`. Instead, it disables:
+  1. Crafting recipes via `FeatureEnabledCondition` (`openblocks:feature_enabled`, implementing NeoForge's `ICondition` with `MapCodec`).
+  2. Creative tab visibility.
+  3. Runtime event/interaction handlers.
+- **Consequences:** Worlds remain safe to load and reload across config changes while allowing pack makers to cleanly disable any feature.
+
+## ADR-004: Liquid XP Economy (`1 XP = 20 mB`, Tag `c:experience`)
+- **Status:** Accepted
+- **Context:** Interoperability across Minecraft 1.21.1 tech/magic mods (Create, Mob Grinding Utils, etc.) relies on a shared liquid experience convention.
+- **Decision:** Standardize Liquid XP conversion at strictly **`1 XP = 20 mB`** (`XpUtils.XP_TO_MB_RATIO = 20`). Use Common Tag `c:experience` (`FluidTags`) instead of legacy `forge:experience`. All level <-> XP <-> mB conversions must go through `XpUtils`, verified by unit tests against vanilla `Player#getXpNeededForNextLevel`.
+- **Consequences:** Exact lossless round-trip math with zero XP duplication or loss, plus seamless fluid compatibility with other mods.
+
+## ADR-005: Elevator as 16 Dye-Colored Blocks Under `openblocks:elevators`
+- **Status:** Accepted
+- **Context:** In 1.12.2, OpenBlocks used metadata/damage values (`0..15`) for colored elevators. Metadata flattening in 1.13+ removed numeric block variants.
+- **Decision:** Register 16 distinct elevator blocks (one per `DyeColor`), unified via the block/item tag `openblocks:elevators` (mirroring vanilla wool). Client jump/sneak detection sends a `CustomPacketPayload` to the server; the server validates standing position, searches along Y, checks 2 blocks of headroom, consumes configured XP, and executes the teleport.
+- **Consequences:** Idiomatic 1.21.1 block model, clean DataGen for all 16 colors, and strict server-authoritative teleportation.
+
+## ADR-006: Graves Safety, Backups, and Recovery Command
+- **Status:** Accepted
+- **Context:** Death-chest/grave mechanics are high-risk for item loss, dupes, and mod conflicts.
+- **Decision:**
+  - Subscribe to `LivingDropsEvent` at `EventPriority.LOWEST` so other mods finish modifying drops first.
+  - Respect `GameRules.RULE_KEEPINVENTORY` (do not spawn a grave if enabled).
+  - Handle void deaths (`y < level.getMinBuildHeight()`) and never overwrite indestructible blocks (bedrock, End portals) or existing `BlockEntity` blocks.
+  - Always persist a server-side NBT inventory backup under `world/data/openblocks_backups/<uuid>_<timestamp>.nbt` and provide `/ob_inventory restore` for admins.
+- **Consequences:** Guaranteed inventory safety even in modded edge cases and void deaths.

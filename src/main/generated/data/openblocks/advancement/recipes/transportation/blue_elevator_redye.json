@@ -1,0 +1,38 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "openblocks:feature_enabled",
+      "feature": "elevator"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_elevator": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#openblocks:elevators"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "openblocks:blue_elevator_redye"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_elevator"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "openblocks:blue_elevator_redye"
+    ]
+  }
+}

@@ -1,12 +1,16 @@
 package com.openblocks.datagen;
 
+import com.openblocks.core.registry.ModBlocks;
+import com.openblocks.core.registry.ModTags;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.DyeColor;
 
 /**
- * Generates block tags (vanilla mineable tags + {@code openblocks:*} + {@code c:*}).
+ * Generates block tags (vanilla mineable tags + {@code openblocks:elevators}).
  */
 public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
     public ModBlockTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
@@ -15,6 +19,13 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider wrapperLookup) {
-        // Feature block tags added incrementally in Stages 1-5.
+        FabricTagBuilder elevatorTag = getOrCreateTagBuilder(ModTags.Blocks.ELEVATORS);
+        for (DyeColor color : DyeColor.values()) {
+            elevatorTag.add(ModBlocks.ELEVATORS.get(color));
+        }
+
+        getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_PICKAXE)
+            .add(ModBlocks.FAN)
+            .add(ModBlocks.BEAR_TRAP);
     }
 }

@@ -183,6 +183,7 @@ public final class OpenBlocksConfig {
         public int spongeRadius = 3;
         public int spongeStickRadius = 3;
         public boolean spongeTriggerBlockUpdates = false;
+        public boolean spongeBurnOnLava = true;
 
         public double fanMaxRange = 10.0;
         public double fanForce = 0.05;
@@ -243,6 +244,7 @@ public final class OpenBlocksConfig {
             this.spongeRadius = Math.clamp(parsed.spongeRadius, 1, 8);
             this.spongeStickRadius = Math.clamp(parsed.spongeStickRadius, 1, 8);
             this.spongeTriggerBlockUpdates = parsed.spongeTriggerBlockUpdates;
+            this.spongeBurnOnLava = parsed.spongeBurnOnLava;
 
             this.fanMaxRange = Math.clamp(parsed.fanMaxRange, 1.0, 32.0);
             this.fanForce = Math.clamp(parsed.fanForce, 0.01, 1.0);

@@ -12,6 +12,7 @@ import com.openblocks.core.registry.ModFluids;
 import com.openblocks.core.registry.ModItems;
 import com.openblocks.core.registry.ModMenus;
 import com.openblocks.core.registry.ModSounds;
+import com.openblocks.feature.elevator.ElevatorHandler;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
@@ -41,7 +42,9 @@ public class OpenBlocks implements ModInitializer {
         ModCreativeTabs.init();
         ModNetworking.init();
 
-        LOGGER.info("OpenBlocks Modern (Fabric) foundation initialized");
+        ElevatorHandler.init();
+
+        LOGGER.info("OpenBlocks Modern (Fabric) Stage 1 initialized");
     }
 
     /**

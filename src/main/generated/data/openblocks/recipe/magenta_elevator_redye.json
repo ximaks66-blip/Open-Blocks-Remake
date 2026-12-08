@@ -1,0 +1,23 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "openblocks:feature_enabled",
+      "feature": "elevator"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "openblocks:elevator_redye",
+  "ingredients": [
+    {
+      "tag": "openblocks:elevators"
+    },
+    {
+      "item": "minecraft:magenta_dye"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "openblocks:magenta_elevator"
+  }
+}

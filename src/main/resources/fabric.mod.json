@@ -23,7 +23,8 @@
       "com.openblocks.datagen.OpenBlocksDataGenerator"
     ],
     "fabric-gametest": [
-      "com.openblocks.gametest.FoundationGameTests"
+      "com.openblocks.gametest.FoundationGameTests",
+      "com.openblocks.gametest.Stage1GameTests"
     ]
   },
   "mixins": [

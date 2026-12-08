@@ -1,5 +1,6 @@
 package com.openblocks.datagen;
 
+import com.openblocks.core.registry.ModTags;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
@@ -7,7 +8,7 @@ import net.minecraft.core.HolderLookup;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Generates item tags (including mirrored block tags and {@code c:*} conventions).
+ * Generates item tags (copying {@code openblocks:elevators} from block tags).
  */
 public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
     public ModItemTagProvider(
@@ -20,6 +21,6 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider wrapperLookup) {
-        // Feature item tags added incrementally in Stages 1-5.
+        copy(ModTags.Blocks.ELEVATORS, ModTags.Items.ELEVATORS);
     }
 }

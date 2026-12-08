@@ -1,6 +1,7 @@
 package com.openblocks.client;
 
 import com.openblocks.OpenBlocks;
+import com.openblocks.client.feature.elevator.ElevatorClientHandler;
 import net.fabricmc.api.ClientModInitializer;
 
 /**
@@ -9,6 +10,7 @@ import net.fabricmc.api.ClientModInitializer;
 public class OpenBlocksClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        ElevatorClientHandler.init();
         OpenBlocks.LOGGER.info("OpenBlocks Modern (Fabric) client initialized");
     }
 }

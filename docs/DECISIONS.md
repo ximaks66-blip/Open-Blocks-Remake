@@ -45,3 +45,13 @@
 - **Context:** Unnecessary Mixins increase mod incompatibility and break across minor updates.
 - **Decision:** Use native Fabric API events and hooks first (`UseBlockCallback`, `PlayerBlockBreakEvents`, `ServerLivingEntityEvents`, `EntitySleepEvents`, `AttachmentRegistry`, etc.). Only add a Mixin to `openblocks.mixins.json` when no Fabric API event covers the requirement (e.g., `DevNull` item pickup interception or specific `Grave`/player death hooks if needed), and document every Mixin with its rationale in this file.
 - **Consequences:** Minimal bytecode surface and maximum compatibility with Sodium, Lithium, and modpacks.
+
+## ADR-008: Stage 1 MVP Fabric API Adaptations & Vanilla SoundEvents
+- **Status:** Accepted
+- **Context:** Stage 1 ports the 4 MVP features (Elevator, Sponge & Sponge on a Stick, Fan, Bear Trap) from NeoForge 1.21.1 (`v0.1.0-beta.1`) onto Fabric 1.21.1 without introducing unverified `.ogg` assets or Mixins.
+- **Decision:**
+  - **Zero Mixins:** All 4 Stage 1 features use vanilla block/entity hooks (`entityInside`, `useWithoutItem`, `onPlace`, `neighborChanged`, `BlockEntityTicker`) plus native Fabric APIs (`PayloadTypeRegistry.playC2S()`, `ServerPlayNetworking`, `ServerPlayConnectionEvents.DISCONNECT`, `ClientTickEvents.END_CLIENT_TICK`, `ColorProviderRegistry.BLOCK/ITEM`, `FabricItemGroup`).
+  - **BlockEntityType Creation:** Use MojMap `BlockEntityType.Builder.of(...).build(null)` directly (enabled by Fabric Transitive Access Wideners) instead of deprecated `FabricBlockEntityTypeBuilder`.
+  - **Vanilla `SoundEvents`:** Map Stage 1 gameplay audio to vanilla `SoundEvents` (`ENDERMAN_TELEPORT` for Elevator, `SPONGE_ABSORB` / `FIRE_EXTINGUISH` for Sponge, `IRON_TRAPDOOR_CLOSE` / `IRON_TRAPDOOR_OPEN` for Bear Trap) per `docs/ASSET_AUDIT.md`.
+  - **Sponge Lava Behavior:** Controlled via `spongeBurnOnLava` in `OpenBlocksConfig` (default `true`, matching NeoForge 1:1).
+- **Consequences:** Full compile-time Dist Safety (`splitEnvironmentSourceSets()`), zero Mixins, zero missing/unlicensed audio files, and 1:1 behavioral parity with the NeoForge baseline.

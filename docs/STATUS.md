@@ -11,11 +11,11 @@
 | Сборка Gradle / Fabric Loom (`fabric-loom-remap`) / MojMap + Parchment / JUnit 5 / CI | Этап 0 | Done | — | `XpUtilsTest` | `splitEnvironmentSourceSets()`, `runDatagen`, `runGametest` |
 | Память агента (`AGENTS.md`, `DECISIONS.md`, `FABRIC_1_21_1_CHEATSHEET.md`) | Этап 0 | Done | — | — | ADR-001..007 для Fabric 1.21.1 |
 | Каркас ядра (`OpenBlocks`, `OpenBlocksConfig`, `FeatureEnabledResourceCondition`, реестры, `XpUtils`, `ModNetworking`, DataGen) | Этап 0 | Done | `en_us` / `ru_ru` | `XpUtilsTest`, `FoundationGameTests` | Без игровых фич; `1 XP = 1,620 droplets` |
-| Elevator (16 цветов + тег `openblocks:elevators`) | Этап 1 | Not Started | — | — | — |
-| Sponge | Этап 1 | Not Started | — | — | — |
-| Sponge on a Stick | Этап 1 | Not Started | — | — | — |
-| Fan | Этап 1 | Not Started | — | — | — |
-| Bear Trap | Этап 1 | Not Started | — | — | — |
+| Elevator (16 цветов + тег `openblocks:elevators`) | Этап 1 | Done | Done | `Stage1GameTests` (3 теста) | `ColorProviderRegistry`, `ElevatorTeleportPayload`, серверная валидация, XP через `XpUtils` |
+| Sponge | Этап 1 | Done | Done | `Stage1GameTests` | `SpongeHelper` (`ThreadLocal`), `WATERLOGGED`, `spongeBurnOnLava` |
+| Sponge on a Stick | Этап 1 | Done | Done | `Stage1GameTests` | Прочность 256, без траты в креативе |
+| Fan | Этап 1 | Done | Done | `FanMathTest` + `Stage1GameTests` | `FACING` + `POWERED`, быстрый выход без сигнала, `FanMath` |
+| Bear Trap | Этап 1 | Done | Done | `Stage1GameTests` | `entityInside`, удержание, ПКМ / редстоун, компаратор |
 | Big Button | Этап 1 | Not Started | — | — | — |
 | Target | Этап 1 | Not Started | — | — | — |
 | Path | Этап 1 | Not Started | — | — | — |
@@ -55,3 +55,11 @@
 - `runDatagen`: exit 0 (generated `src/main/generated/assets/openblocks/lang/en_us.json` and `ru_ru.json`).
 - `runGametest`: exit 0 (`FoundationGameTests`: 2/2 GameTests passed in 816.9 ms — `configinitializeswithdefaults`, `featureenabledconditionrespectsflag`).
 - `build`: exit 0 (`build/libs/openblocks-fabric-0.1.0-fabric.0.jar`, 30,657 bytes).
+
+## Stage 1 Verification (MVP — Elevator, Sponge, Fan, Bear Trap)
+
+- `runDatagen`: exit 0 (`156` generated JSON files under `src/main/generated/`, including `en_us.json`, `ru_ru.json`, blockstates, models, loot tables, tags, and `FeatureEnabledResourceCondition` recipes).
+- `compileJava compileClientJava`: exit 0 (`0` `net.minecraft.client` / `net.fabricmc.fabric.api.client` imports in `src/main/java/`).
+- `test`: exit 0 (`19` JUnit 5 tests passed: `XpUtilsTest`: `17`, `FanMathTest`: `2`, `0` failures/skipped).
+- `runGametest`: exit 0 (`8/8` Fabric GameTests passed in `1.207 s`: `2` Foundation + `6` `Stage1GameTests`).
+- `build`: exit 0 (`build/libs/openblocks-fabric-0.1.0-fabric.0.jar`, `156,619` bytes).

@@ -1,3 +1,24 @@
 {
-  "itemGroup.openblocks.main": "OpenBlocks Modern"
+  "block.openblocks.bear_trap": "Медвежий капкан",
+  "block.openblocks.black_elevator": "Лифт (чёрный)",
+  "block.openblocks.blue_elevator": "Лифт (синий)",
+  "block.openblocks.brown_elevator": "Лифт (коричневый)",
+  "block.openblocks.cyan_elevator": "Лифт (бирюзовый)",
+  "block.openblocks.fan": "Вентилятор",
+  "block.openblocks.gray_elevator": "Лифт (серый)",
+  "block.openblocks.green_elevator": "Лифт (зелёный)",
+  "block.openblocks.light_blue_elevator": "Лифт (голубой)",
+  "block.openblocks.light_gray_elevator": "Лифт (светло-серый)",
+  "block.openblocks.lime_elevator": "Лифт (лаймовый)",
+  "block.openblocks.magenta_elevator": "Лифт (пурпурный)",
+  "block.openblocks.orange_elevator": "Лифт (оранжевый)",
+  "block.openblocks.pink_elevator": "Лифт (розовый)",
+  "block.openblocks.purple_elevator": "Лифт (фиолетовый)",
+  "block.openblocks.red_elevator": "Лифт (красный)",
+  "block.openblocks.sponge": "Губка",
+  "block.openblocks.white_elevator": "Лифт (белый)",
+  "block.openblocks.yellow_elevator": "Лифт (жёлтый)",
+  "item.openblocks.sponge_on_a_stick": "Губка на палке",
+  "itemGroup.openblocks.main": "OpenBlocks Modern",
+  "tag.item.openblocks.elevators": "Лифты"
 }

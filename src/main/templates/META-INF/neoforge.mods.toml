@@ -1,13 +1,13 @@
 modLoader="javafml" #mandatory
 loaderVersion="${loader_version_range}" #mandatory
 license="${mod_license}" #mandatory
-issueTrackerURL="https://github.com/ximaks66-blip/Open-Blocks-Reborn/issues"
+issueTrackerURL="https://github.com/ximaks66-blip/Open-Blocks-Remake/issues"
 
 [[mods]] #mandatory
 modId="${mod_id}" #mandatory
 version="${mod_version}" #mandatory
 displayName="${mod_name}" #mandatory
-displayURL="https://github.com/ximaks66-blip/Open-Blocks-Reborn"
+displayURL="https://github.com/ximaks66-blip/Open-Blocks-Remake"
 credits="${mod_credits}" #optional
 authors="${mod_authors}" #optional
 description='''${mod_description}'''

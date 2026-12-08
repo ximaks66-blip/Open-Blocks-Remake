@@ -58,7 +58,7 @@ public final class PaintClientEvents {
         event.register((stack, tintIndex) -> {
             if (tintIndex == 1) {
                 var data = PaintBrushItem.getData(stack);
-                return data.charges() > 0 ? (data.color() & 0xFFFFFF) : 0xFFFFFF;
+                return data.charges() > 0 ? (0xFF000000 | (data.color() & 0xFFFFFF)) : 0xFFFFFFFF;
             }
             return -1;
         }, ModItems.PAINT_BRUSH.get());
@@ -66,7 +66,7 @@ public final class PaintClientEvents {
         event.register((stack, tintIndex) -> {
             if (tintIndex == 1) {
                 var data = PaintCanItem.getData(stack);
-                return data.amount() > 0 ? (data.color() & 0xFFFFFF) : 0xFFFFFF;
+                return data.amount() > 0 ? (0xFF000000 | (data.color() & 0xFFFFFF)) : 0xFFFFFFFF;
             }
             return -1;
         }, ModItems.PAINT_CAN.get());

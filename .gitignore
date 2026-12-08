@@ -1,0 +1,28 @@
+# OpenBlocks 1.12.2 read-only reference
+_reference/
+
+# Gradle & Build outputs
+.gradle/
+build/
+run/
+run-data/
+out/
+
+# IDEs & Editors
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+
+# Logs & Crash dumps
+*.log
+hs_err_pid*.log
+replay_pid*.log
+
+# OS files
+.DS_Store
+Thumbs.db

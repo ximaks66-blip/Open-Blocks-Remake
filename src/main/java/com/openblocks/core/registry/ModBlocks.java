@@ -5,6 +5,11 @@ import com.openblocks.feature.beartrap.BearTrapBlock;
 import com.openblocks.feature.elevator.ElevatorBlock;
 import com.openblocks.feature.fan.FanBlock;
 import com.openblocks.feature.grave.GraveBlock;
+import com.openblocks.feature.guide.GuideBlock;
+import com.openblocks.feature.paint.CanvasBlock;
+import com.openblocks.feature.paint.PaintMixerBlock;
+import com.openblocks.feature.skyblock.SkyBlock;
+import com.openblocks.feature.trophy.TrophyBlock;
 import com.openblocks.feature.sponge.SpongeBlock;
 import com.openblocks.feature.tank.TankBlock;
 import com.openblocks.feature.vacuum.VacuumHopperBlock;
@@ -55,6 +60,14 @@ public final class ModBlocks {
     public static final DeferredBlock<XpShowerBlock> XP_SHOWER = BLOCKS.register("xp_shower", XpShowerBlock::new);
 
     public static final DeferredBlock<GraveBlock> GRAVE = BLOCKS.register("grave", GraveBlock::new);
+
+    public static final DeferredBlock<GuideBlock> GUIDE = BLOCKS.register("guide", () -> new GuideBlock(false));
+    public static final DeferredBlock<GuideBlock> ENHANCED_GUIDE = BLOCKS.register("enhanced_guide", () -> new GuideBlock(true));
+    public static final DeferredBlock<CanvasBlock> CANVAS = BLOCKS.register("canvas", CanvasBlock::new);
+    public static final DeferredBlock<PaintMixerBlock> PAINT_MIXER = BLOCKS.register("paint_mixer", PaintMixerBlock::new);
+    public static final DeferredBlock<SkyBlock> SKY_BLOCK = BLOCKS.register("sky_block", () -> new SkyBlock(false));
+    public static final DeferredBlock<SkyBlock> INVERTED_SKY_BLOCK = BLOCKS.register("inverted_sky_block", () -> new SkyBlock(true));
+    public static final DeferredBlock<TrophyBlock> TROPHY = BLOCKS.register("trophy", TrophyBlock::new);
 
     private ModBlocks() {}
 

@@ -95,6 +95,12 @@ public final class Config {
 
     public static final ModConfigSpec.DoubleValue LUGGAGE_PICKUP_RADIUS;
 
+    // Stage 4 Balance Settings
+    public static final ModConfigSpec.IntValue GUIDE_MAX_RADIUS;
+    public static final ModConfigSpec.IntValue PAINT_BRUSH_MAX_CHARGES;
+    public static final ModConfigSpec.IntValue PAINT_CAN_CAPACITY;
+    public static final ModConfigSpec.IntValue TROPHY_COOLDOWN_TICKS;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         Map<String, ModConfigSpec.BooleanValue> flags = new LinkedHashMap<>();
@@ -243,6 +249,27 @@ public final class Config {
         LUGGAGE_PICKUP_RADIUS = builder
             .comment("Item scan and pickup radius in blocks for Luggage entity")
             .defineInRange("pickupRadius", 5.0, 1.0, 16.0);
+        builder.pop();
+
+        builder.comment("Building Guide settings").push("guide");
+        GUIDE_MAX_RADIUS = builder
+            .comment("Maximum allowed guide shape radius along any axis (clamped server-side)")
+            .defineInRange("maxRadius", 32, 1, 32);
+        builder.pop();
+
+        builder.comment("Paint and Canvas settings").push("paint");
+        PAINT_BRUSH_MAX_CHARGES = builder
+            .comment("Number of canvas faces a Paint Brush can paint per dip")
+            .defineInRange("brushMaxCharges", 24, 1, 256);
+        PAINT_CAN_CAPACITY = builder
+            .comment("Number of brush dips held by a full Paint Can")
+            .defineInRange("canCapacity", 30, 1, 1000);
+        builder.pop();
+
+        builder.comment("Trophy settings").push("trophy");
+        TROPHY_COOLDOWN_TICKS = builder
+            .comment("Cooldown in ticks between Trophy right-click drops/actions")
+            .defineInRange("cooldownTicks", 200, 0, 12000);
         builder.pop();
 
         COMMON_SPEC = builder.build();

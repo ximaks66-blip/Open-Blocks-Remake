@@ -6,6 +6,11 @@ import com.openblocks.feature.glider.HangGliderItem;
 import com.openblocks.feature.luggage.LuggageItem;
 import com.openblocks.feature.sleepingbag.SleepingBagItem;
 import com.openblocks.feature.sponge.SpongeOnAStickItem;
+import com.openblocks.feature.guide.GuideBlock;
+import com.openblocks.feature.paint.PaintBrushItem;
+import com.openblocks.feature.paint.PaintCanItem;
+import com.openblocks.feature.paint.SqueegeeItem;
+import com.openblocks.feature.trophy.TrophyBlockItem;
 import com.openblocks.feature.tank.TankBlockItem;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -58,6 +63,24 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> XP_SHOWER = ITEMS.registerSimpleBlockItem(ModBlocks.XP_SHOWER);
 
     public static final DeferredItem<BlockItem> GRAVE = ITEMS.registerSimpleBlockItem(ModBlocks.GRAVE);
+    public static final DeferredItem<BlockItem> GUIDE = ITEMS.registerSimpleBlockItem(ModBlocks.GUIDE);
+    public static final DeferredItem<BlockItem> ENHANCED_GUIDE = ITEMS.registerSimpleBlockItem(ModBlocks.ENHANCED_GUIDE);
+    public static final DeferredItem<BlockItem> CANVAS = ITEMS.registerSimpleBlockItem(ModBlocks.CANVAS);
+    public static final DeferredItem<BlockItem> PAINT_MIXER = ITEMS.registerSimpleBlockItem(ModBlocks.PAINT_MIXER);
+    public static final DeferredItem<BlockItem> SKY_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.SKY_BLOCK);
+    public static final DeferredItem<BlockItem> INVERTED_SKY_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.INVERTED_SKY_BLOCK);
+    public static final DeferredItem<TrophyBlockItem> TROPHY = ITEMS.registerItem(
+        "trophy", properties -> new TrophyBlockItem(ModBlocks.TROPHY.get(), properties), new Item.Properties().stacksTo(16)
+    );
+    public static final DeferredItem<PaintCanItem> PAINT_CAN = ITEMS.registerItem(
+        "paint_can", PaintCanItem::new, new Item.Properties().stacksTo(1)
+    );
+    public static final DeferredItem<PaintBrushItem> PAINT_BRUSH = ITEMS.registerItem(
+        "paint_brush", PaintBrushItem::new, new Item.Properties().stacksTo(1)
+    );
+    public static final DeferredItem<SqueegeeItem> SQUEEGEE = ITEMS.registerItem(
+        "squeegee", SqueegeeItem::new, new Item.Properties().stacksTo(1)
+    );
     public static final DeferredItem<Item> GLIDER_WING = ITEMS.registerSimpleItem("glider_wing");
     public static final DeferredItem<HangGliderItem> HANG_GLIDER = ITEMS.registerItem(
         "hang_glider",

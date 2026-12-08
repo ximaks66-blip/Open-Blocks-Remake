@@ -4,6 +4,7 @@ import com.openblocks.OpenBlocks;
 import com.openblocks.core.condition.FeatureEnabledCondition;
 import com.openblocks.core.registry.ModItems;
 import com.openblocks.core.registry.ModTags;
+import com.openblocks.core.registry.ModBlocks;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -170,6 +171,53 @@ public class ModRecipeProvider extends RecipeProvider {
             .requires(Items.APPLE)
             .unlockedBy("has_apple", has(Items.APPLE))
             .save(devNullOut, OpenBlocks.id("dev_null"));
+
+        RecipeOutput guideOut = recipeOutput.withConditions(new FeatureEnabledCondition("building_guide"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModItems.GUIDE.get())
+            .pattern("igi").pattern("gpg").pattern("igi")
+            .define('i', Tags.Items.INGOTS_IRON).define('g', Items.GLASS_PANE).define('p', Items.ENDER_PEARL)
+            .unlockedBy("has_ender_pearl", has(Items.ENDER_PEARL)).save(guideOut, OpenBlocks.id("guide"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModItems.ENHANCED_GUIDE.get())
+            .pattern(" e ").pattern("igi").pattern(" g ")
+            .define('e', Items.ENDER_EYE).define('i', Tags.Items.INGOTS_IRON).define('g', ModItems.GUIDE.get())
+            .unlockedBy("has_guide", has(ModItems.GUIDE.get())).save(guideOut, OpenBlocks.id("enhanced_guide"));
+
+        RecipeOutput paintOut = recipeOutput.withConditions(new FeatureEnabledCondition("canvas"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModItems.CANVAS.get(), 4)
+            .pattern("sss").pattern("sws").pattern("sss")
+            .define('s', Tags.Items.RODS_WOODEN).define('w', Items.WHITE_WOOL)
+            .unlockedBy("has_wool", has(Items.WHITE_WOOL)).save(paintOut, OpenBlocks.id("canvas"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.PAINT_CAN.get())
+            .pattern(" i ").pattern("igi").pattern(" i ")
+            .define('i', Tags.Items.INGOTS_IRON).define('g', Items.GLASS_PANE)
+            .unlockedBy("has_iron_ingot", has(Tags.Items.INGOTS_IRON)).save(paintOut, OpenBlocks.id("paint_can"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.PAINT_BRUSH.get())
+            .pattern(" f ").pattern(" s ").pattern(" s ")
+            .define('f', Items.FEATHER).define('s', Tags.Items.RODS_WOODEN)
+            .unlockedBy("has_feather", has(Items.FEATHER)).save(paintOut, OpenBlocks.id("paint_brush"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.SQUEEGEE.get())
+            .pattern("www").pattern(" s ").pattern(" s ")
+            .define('w', Items.WHITE_WOOL).define('s', Tags.Items.RODS_WOODEN)
+            .unlockedBy("has_wool", has(Items.WHITE_WOOL)).save(paintOut, OpenBlocks.id("squeegee"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.PAINT_MIXER.get())
+            .pattern("iri").pattern("gbg").pattern("iii")
+            .define('i', Tags.Items.INGOTS_IRON).define('r', Items.REDSTONE).define('g', Items.GLASS_PANE).define('b', Items.BUCKET)
+            .unlockedBy("has_redstone", has(Items.REDSTONE)).save(paintOut, OpenBlocks.id("paint_mixer"));
+
+        RecipeOutput skyOut = recipeOutput.withConditions(new FeatureEnabledCondition("sky_blocks"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModItems.SKY_BLOCK.get())
+            .pattern("ooo").pattern("oeg").pattern("ooo")
+            .define('o', Tags.Items.OBSIDIANS).define('e', Items.ENDER_EYE).define('g', Items.GLOWSTONE_DUST)
+            .unlockedBy("has_ender_eye", has(Items.ENDER_EYE)).save(skyOut, OpenBlocks.id("sky_block"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, ModItems.INVERTED_SKY_BLOCK.get())
+            .requires(ModItems.SKY_BLOCK.get()).requires(Items.REDSTONE)
+            .unlockedBy("has_sky_block", has(ModItems.SKY_BLOCK.get())).save(skyOut, OpenBlocks.id("inverted_sky_block"));
+
+        RecipeOutput trophyOut = recipeOutput.withConditions(new FeatureEnabledCondition("trophy"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModItems.TROPHY.get())
+            .pattern(" s ").pattern("igi").pattern("iii")
+            .define('s', Items.SMOOTH_STONE_SLAB).define('i', Tags.Items.INGOTS_IRON).define('g', Items.GOLD_INGOT)
+            .unlockedBy("has_gold_ingot", has(Items.GOLD_INGOT)).save(trophyOut, OpenBlocks.id("trophy"));
     }
 
     private static Item woolForColor(DyeColor color) {

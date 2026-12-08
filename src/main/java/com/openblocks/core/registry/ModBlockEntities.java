@@ -4,6 +4,11 @@ import com.openblocks.OpenBlocks;
 import com.openblocks.feature.beartrap.BearTrapBlockEntity;
 import com.openblocks.feature.fan.FanBlockEntity;
 import com.openblocks.feature.grave.GraveBlockEntity;
+import com.openblocks.feature.guide.GuideBlockEntity;
+import com.openblocks.feature.paint.CanvasBlockEntity;
+import com.openblocks.feature.paint.PaintMixerBlockEntity;
+import com.openblocks.feature.skyblock.SkyBlockEntity;
+import com.openblocks.feature.trophy.TrophyBlockEntity;
 import com.openblocks.feature.tank.TankBlockEntity;
 import com.openblocks.feature.vacuum.VacuumHopperBlockEntity;
 import com.openblocks.feature.xp.XpShowerBlockEntity;
@@ -58,6 +63,24 @@ public final class ModBlockEntities {
             "grave",
             () -> BlockEntityType.Builder.of(GraveBlockEntity::new, ModBlocks.GRAVE.get()).build(null)
         );
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GuideBlockEntity>> GUIDE =
+        BLOCK_ENTITIES.register("guide", () -> BlockEntityType.Builder.of(
+            GuideBlockEntity::new, ModBlocks.GUIDE.get(), ModBlocks.ENHANCED_GUIDE.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CanvasBlockEntity>> CANVAS =
+        BLOCK_ENTITIES.register("canvas", () -> BlockEntityType.Builder.of(CanvasBlockEntity::new, ModBlocks.CANVAS.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PaintMixerBlockEntity>> PAINT_MIXER =
+        BLOCK_ENTITIES.register("paint_mixer", () -> BlockEntityType.Builder.of(PaintMixerBlockEntity::new, ModBlocks.PAINT_MIXER.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SkyBlockEntity>> SKY_BLOCK =
+        BLOCK_ENTITIES.register("sky_block", () -> BlockEntityType.Builder.of(
+            SkyBlockEntity::new, ModBlocks.SKY_BLOCK.get(), ModBlocks.INVERTED_SKY_BLOCK.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TrophyBlockEntity>> TROPHY =
+        BLOCK_ENTITIES.register("trophy", () -> BlockEntityType.Builder.of(TrophyBlockEntity::new, ModBlocks.TROPHY.get()).build(null));
 
     private ModBlockEntities() {}
 

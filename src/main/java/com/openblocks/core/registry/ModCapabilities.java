@@ -1,5 +1,6 @@
 package com.openblocks.core.registry;
 
+import com.openblocks.Config;
 import com.openblocks.feature.tank.TankBlockItem;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -15,6 +16,11 @@ public final class ModCapabilities {
             Capabilities.FluidHandler.BLOCK,
             ModBlockEntities.TANK.get(),
             (tank, side) -> tank.getFluidHandler()
+        );
+        event.registerBlockEntity(
+            Capabilities.FluidHandler.BLOCK,
+            ModBlockEntities.PAINT_MIXER.get(),
+            (mixer, side) -> Config.isFeatureEnabled("canvas") ? mixer.getFluidHandler() : null
         );
         event.registerItem(
             Capabilities.FluidHandler.ITEM,

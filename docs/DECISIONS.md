@@ -68,3 +68,27 @@
   - **Hang Glider Sync:** Uses `ModAttachments.GLIDER_DEPLOYED` synchronized via `GliderSyncPayload` (`PacketDistributor.sendToPlayersTrackingEntityAndSelf`) with identical deterministic gliding physics on client and server.
   - **Luggage & Dev Null:** Store inventories and state strictly inside immutable `record` DataComponents (`LuggageData`, `DevNullData`) backed by `ItemContainerContents`.
 - **Consequences:** Zero Mixins required for Stage 3, full Dedicated Server compatibility, and safe item/death recovery.
+
+## ADR-010: Building Guide VBO Ownership
+- **Status:** Accepted
+- **Context:** Building Guide shape previews need GPU-side cached geometry, while stale native buffers can leak VRAM after a settings change or chunk/world unload.
+- **Decision:** `GuideVboManager` owns `VertexBuffer`s keyed by dimension and position. It rebuilds only when the geometry version changes and closes buffers on rebuild, `GuideBlockEntity#setRemoved()`, `onChunkUnloaded()`, and client `LevelEvent.Unload`.
+- **Consequences:** Guide previews avoid per-frame mesh uploads and release native memory at every lifecycle boundary.
+
+## ADR-011: Canvas Face Colors Through Baked Model Data
+- **Status:** Accepted
+- **Context:** Canvas stores six independent face colors, but block tint handlers alone cannot select a different color for every face.
+- **Decision:** `CanvasBlockEntity` exposes a copied `int[6]` via `ModelProperty<int[]>`; `CanvasBakedModel` implements `IDynamicBakedModel` and assigns a face tint index. Paint and clean operations call `requestModelDataUpdate()` and `level.sendBlockUpdated(...)`; a block color handler resolves the matching face color.
+- **Consequences:** Chunk meshes rebuild with the correct face colors without a per-frame BER or mutable model-data array sharing.
+
+## ADR-012: Sky Blocks Use the Built-In Portal Render Type
+- **Status:** Accepted
+- **Context:** Sky Blocks need animated portal faces and must render without relying on GL stencil state that conflicts with Sodium and Iris.
+- **Decision:** A static `SkyBlockEntity` has no ticker; its client renderer draws exposed faces through `MultiBufferSource` and `RenderType.endPortal()`. The inverted variant follows the original powered XOR inverted activation rule.
+- **Consequences:** Portal rendering stays on Minecraft's supported render pipeline and uses no legacy OpenGL stencil buffer.
+
+## ADR-013: Trophy Entity Cache and Failure Isolation
+- **Status:** Accepted
+- **Context:** Trophy models may represent vanilla or third-party entity types, and creating an entity each frame or allowing one broken renderer to escape can cause severe client issues.
+- **Decision:** `TrophyBlockEntityRenderer` caches one client entity per entity-type ID and clears the cache on client level unload. Entity creation and rendering are protected by `try-catch (Throwable)`; the selected ID is stored in immutable `TrophyData` and copied to block drops.
+- **Consequences:** Trophy types persist through placement and drops, and incompatible entity renderers do not take down the client.

@@ -101,8 +101,8 @@ public final class Stage3GameTests {
 
             player.getInventory().clearContent();
             server.getCommands().performPrefixedCommand(
-                server.createCommandSourceStack(),
-                "ob_inventory restore " + player.getGameProfile().getName()
+                server.createCommandSourceStack().withEntity(player),
+                "ob_inventory restore @s"
             );
             int restoredDiamonds = player.getInventory().countItem(Items.DIAMOND);
             helper.assertTrue(restoredDiamonds == 5, "Expected 5 diamonds restored via /ob_inventory, got " + restoredDiamonds);

@@ -38,7 +38,13 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
             ModBlocks.VACUUM_HOPPER.get(),
             ModBlocks.XP_DRAIN.get(),
             ModBlocks.XP_SHOWER.get(),
-            ModBlocks.GRAVE.get()
+            ModBlocks.GRAVE.get(),
+            ModBlocks.GUIDE.get(),
+            ModBlocks.ENHANCED_GUIDE.get(),
+            ModBlocks.PAINT_MIXER.get(),
+            ModBlocks.SKY_BLOCK.get(),
+            ModBlocks.INVERTED_SKY_BLOCK.get(),
+            ModBlocks.TROPHY.get()
         );
     }
 }

@@ -22,6 +22,12 @@
     "openblocks:vacuum_hopper",
     "openblocks:xp_drain",
     "openblocks:xp_shower",
-    "openblocks:grave"
+    "openblocks:grave",
+    "openblocks:guide",
+    "openblocks:enhanced_guide",
+    "openblocks:paint_mixer",
+    "openblocks:sky_block",
+    "openblocks:inverted_sky_block",
+    "openblocks:trophy"
   ]
 }

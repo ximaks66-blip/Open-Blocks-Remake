@@ -3,9 +3,11 @@ package com.openblocks.datagen;
 import com.openblocks.OpenBlocks;
 import com.openblocks.core.registry.ModBlocks;
 import com.openblocks.feature.beartrap.BearTrapBlock;
+import com.openblocks.feature.skyblock.SkyBlock;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.DyeColor;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
@@ -151,5 +153,37 @@ public class ModBlockStateProvider extends BlockStateProvider {
             .end();
         horizontalBlock(ModBlocks.GRAVE.get(), graveModel);
         simpleBlockItem(ModBlocks.GRAVE.get(), graveModel);
+
+        ModelFile guideModel = models().withExistingParent("guide", mcLoc("block/cube_all"))
+            .texture("all", modLoc("block/guide"));
+        ModelFile enhancedGuideModel = models().withExistingParent("enhanced_guide", mcLoc("block/cube_all"))
+            .texture("all", modLoc("block/guide_new"));
+        simpleBlockWithItem(ModBlocks.GUIDE.get(), guideModel);
+        simpleBlockWithItem(ModBlocks.ENHANCED_GUIDE.get(), enhancedGuideModel);
+
+        ModelFile canvasModel = models().withExistingParent("canvas", mcLoc("block/cube_all"))
+            .texture("all", modLoc("block/canvas"));
+        simpleBlockWithItem(ModBlocks.CANVAS.get(), canvasModel);
+
+        ModelFile mixerModel = models().withExistingParent("paint_mixer", mcLoc("block/cube_bottom_top"))
+            .texture("side", modLoc("block/paint_mixer"))
+            .texture("bottom", modLoc("block/paint_can_bottom"))
+            .texture("top", modLoc("block/paint_can_top"));
+        horizontalBlock(ModBlocks.PAINT_MIXER.get(), mixerModel);
+        simpleBlockItem(ModBlocks.PAINT_MIXER.get(), mixerModel);
+
+        ModelFile skyModel = models().withExistingParent("sky_inactive", mcLoc("block/cube_all"))
+            .texture("all", modLoc("block/sky_inactive"));
+        for (var skyBlock : java.util.List.of(ModBlocks.SKY_BLOCK.get(), ModBlocks.INVERTED_SKY_BLOCK.get())) {
+            getVariantBuilder(skyBlock).forAllStates(state -> ConfiguredModel.builder().modelFile(skyModel).build());
+            simpleBlockItem(skyBlock, skyModel);
+        }
+
+        ModelFile trophyModel = models().withExistingParent("trophy", mcLoc("block/block"))
+            .texture("all", modLoc("block/trophy"))
+            .texture("particle", "#all")
+            .element().from(2, 0, 2).to(14, 3, 14).allFaces((dir, face) -> face.texture("#all")).end()
+            .element().from(4, 3, 4).to(12, 5, 12).allFaces((dir, face) -> face.texture("#all")).end();
+        horizontalBlock(ModBlocks.TROPHY.get(), trophyModel);
     }
 }

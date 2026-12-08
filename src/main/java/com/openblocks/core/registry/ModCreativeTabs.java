@@ -10,6 +10,8 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import com.openblocks.feature.paint.PaintCanItem;
+import com.openblocks.feature.trophy.TrophyBlockItem;
 
 public final class ModCreativeTabs {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
@@ -67,6 +69,26 @@ public final class ModCreativeTabs {
                 }
                 if (Config.isFeatureEnabled("dev_null")) {
                     output.accept(ModItems.DEV_NULL.get());
+                }
+                if (Config.isFeatureEnabled("building_guide")) {
+                    output.accept(ModItems.GUIDE.get());
+                    output.accept(ModItems.ENHANCED_GUIDE.get());
+                }
+                if (Config.isFeatureEnabled("canvas")) {
+                    output.accept(ModItems.CANVAS.get());
+                    output.accept(ModItems.PAINT_MIXER.get());
+                    output.accept(PaintCanItem.createFilled(0xFFFFFF, PaintCanItem.getDefaultCapacity()));
+                    output.accept(ModItems.PAINT_BRUSH.get());
+                    output.accept(ModItems.SQUEEGEE.get());
+                }
+                if (Config.isFeatureEnabled("sky_blocks")) {
+                    output.accept(ModItems.SKY_BLOCK.get());
+                    output.accept(ModItems.INVERTED_SKY_BLOCK.get());
+                }
+                if (Config.isFeatureEnabled("trophy")) {
+                    for (net.minecraft.resources.ResourceLocation id : TrophyBlockItem.CLASSIC_TROPHIES) {
+                        output.accept(TrophyBlockItem.createStack(id));
+                    }
                 }
             })
             .build());

@@ -68,6 +68,21 @@ public final class ModLootTableProvider {
             dropSelf(ModBlocks.XP_DRAIN.get());
             dropSelf(ModBlocks.XP_SHOWER.get());
             add(ModBlocks.GRAVE.get(), LootTable.lootTable());
+            dropSelf(ModBlocks.GUIDE.get());
+            dropSelf(ModBlocks.ENHANCED_GUIDE.get());
+            dropSelf(ModBlocks.CANVAS.get());
+            dropSelf(ModBlocks.PAINT_MIXER.get());
+            dropSelf(ModBlocks.SKY_BLOCK.get());
+            dropSelf(ModBlocks.INVERTED_SKY_BLOCK.get());
+
+            Block trophy = ModBlocks.TROPHY.get();
+            add(trophy, LootTable.lootTable().withPool(
+                applyExplosionCondition(trophy, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                    .add(LootItem.lootTableItem(trophy).apply(
+                        CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                            .include(ModDataComponents.TROPHY_DATA.get())
+                    )))
+            ));
         }
 
         @Override

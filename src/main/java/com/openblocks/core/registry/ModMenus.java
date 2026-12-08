@@ -4,6 +4,7 @@ import com.openblocks.OpenBlocks;
 import com.openblocks.feature.devnull.DevNullMenu;
 import com.openblocks.feature.luggage.LuggageMenu;
 import com.openblocks.feature.vacuum.VacuumHopperMenu;
+import com.openblocks.feature.paint.PaintMixerMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.bus.api.IEventBus;
@@ -21,6 +22,8 @@ public final class ModMenus {
         MENUS.register("luggage", () -> IMenuTypeExtension.create(LuggageMenu::new));
     public static final DeferredHolder<MenuType<?>, MenuType<DevNullMenu>> DEV_NULL =
         MENUS.register("dev_null", () -> IMenuTypeExtension.create(DevNullMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<PaintMixerMenu>> PAINT_MIXER =
+        MENUS.register("paint_mixer", () -> IMenuTypeExtension.create(PaintMixerMenu::new));
 
     private ModMenus() {}
 

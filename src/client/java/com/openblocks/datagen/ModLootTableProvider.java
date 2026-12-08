@@ -14,7 +14,7 @@ import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 
 /**
- * Generates block loot tables for Stage 1 & Stage 2 blocks (including {@code copy_components} for Tank).
+ * Generates block loot tables for Stages 1–3 (empty loot table for {@link ModBlocks#GRAVE}).
  */
 public class ModLootTableProvider extends FabricBlockLootTableProvider {
     public ModLootTableProvider(FabricDataOutput dataOutput, CompletableFuture<HolderLookup.Provider> registryLookup) {
@@ -50,5 +50,7 @@ public class ModLootTableProvider extends FabricBlockLootTableProvider {
         dropSelf(ModBlocks.VACUUM_HOPPER);
         dropSelf(ModBlocks.XP_DRAIN);
         dropSelf(ModBlocks.XP_SHOWER);
+
+        add(ModBlocks.GRAVE, LootTable.lootTable());
     }
 }

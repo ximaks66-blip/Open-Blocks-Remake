@@ -13,6 +13,9 @@ import com.openblocks.core.registry.ModItems;
 import com.openblocks.core.registry.ModMenus;
 import com.openblocks.core.registry.ModSounds;
 import com.openblocks.feature.elevator.ElevatorHandler;
+import com.openblocks.feature.glider.GliderHandler;
+import com.openblocks.feature.grave.GraveCommands;
+import com.openblocks.feature.sleepingbag.SleepingBagEvents;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
@@ -43,8 +46,11 @@ public class OpenBlocks implements ModInitializer {
         ModNetworking.init();
 
         ElevatorHandler.init();
+        GliderHandler.init();
+        SleepingBagEvents.init();
+        GraveCommands.init();
 
-        LOGGER.info("OpenBlocks Modern (Fabric) Stage 1 initialized");
+        LOGGER.info("OpenBlocks Modern (Fabric) Stage 3 initialized");
     }
 
     /**

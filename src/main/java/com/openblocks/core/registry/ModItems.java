@@ -1,6 +1,10 @@
 package com.openblocks.core.registry;
 
 import com.openblocks.OpenBlocks;
+import com.openblocks.feature.devnull.DevNullItem;
+import com.openblocks.feature.glider.HangGliderItem;
+import com.openblocks.feature.luggage.LuggageItem;
+import com.openblocks.feature.sleepingbag.SleepingBagItem;
 import com.openblocks.feature.sponge.SpongeOnAStickItem;
 import com.openblocks.feature.tank.TankBlockItem;
 import java.util.Collections;
@@ -31,6 +35,13 @@ public final class ModItems {
     public static final BlockItem XP_DRAIN;
     public static final BlockItem XP_SHOWER;
 
+    public static final BlockItem GRAVE;
+    public static final Item GLIDER_WING;
+    public static final Item HANG_GLIDER;
+    public static final Item LUGGAGE;
+    public static final Item SLEEPING_BAG;
+    public static final Item DEV_NULL;
+
     static {
         EnumMap<DyeColor, BlockItem> elevatorItems = new EnumMap<>(DyeColor.class);
         for (DyeColor color : DyeColor.values()) {
@@ -51,6 +62,13 @@ public final class ModItems {
         VACUUM_HOPPER = registerBlockItem("vacuum_hopper", ModBlocks.VACUUM_HOPPER);
         XP_DRAIN = registerBlockItem("xp_drain", ModBlocks.XP_DRAIN);
         XP_SHOWER = registerBlockItem("xp_shower", ModBlocks.XP_SHOWER);
+
+        GRAVE = registerBlockItem("grave", ModBlocks.GRAVE);
+        GLIDER_WING = register("glider_wing", new Item(new Item.Properties()));
+        HANG_GLIDER = register("hang_glider", new HangGliderItem(new Item.Properties().stacksTo(1)));
+        LUGGAGE = register("luggage", new LuggageItem(new Item.Properties().stacksTo(1)));
+        SLEEPING_BAG = register("sleeping_bag", new SleepingBagItem(new Item.Properties().stacksTo(1)));
+        DEV_NULL = register("dev_null", new DevNullItem(new Item.Properties().stacksTo(1)));
     }
 
     private ModItems() {}

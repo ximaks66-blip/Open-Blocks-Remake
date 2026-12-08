@@ -4,6 +4,7 @@ import com.openblocks.OpenBlocks;
 import com.openblocks.feature.beartrap.BearTrapBlock;
 import com.openblocks.feature.elevator.ElevatorBlock;
 import com.openblocks.feature.fan.FanBlock;
+import com.openblocks.feature.grave.GraveBlock;
 import com.openblocks.feature.sponge.SpongeBlock;
 import com.openblocks.feature.tank.TankBlock;
 import com.openblocks.feature.vacuum.VacuumHopperBlock;
@@ -35,6 +36,8 @@ public final class ModBlocks {
     public static final XpDrainBlock XP_DRAIN;
     public static final XpShowerBlock XP_SHOWER;
 
+    public static final GraveBlock GRAVE;
+
     static {
         EnumMap<DyeColor, ElevatorBlock> elevators = new EnumMap<>(DyeColor.class);
         for (DyeColor color : DyeColor.values()) {
@@ -54,6 +57,8 @@ public final class ModBlocks {
         VACUUM_HOPPER = register("vacuum_hopper", new VacuumHopperBlock());
         XP_DRAIN = register("xp_drain", new XpDrainBlock());
         XP_SHOWER = register("xp_shower", new XpShowerBlock());
+
+        GRAVE = register("grave", new GraveBlock());
     }
 
     private ModBlocks() {}

@@ -1,6 +1,7 @@
 package com.openblocks.datagen;
 
 import com.openblocks.core.registry.ModBlocks;
+import com.openblocks.core.registry.ModEntities;
 import com.openblocks.core.registry.ModItems;
 import com.openblocks.core.registry.ModTags;
 import java.util.concurrent.CompletableFuture;
@@ -41,6 +42,23 @@ public class ModRuLangProvider extends FabricLanguageProvider {
         builder.add("container.openblocks.vacuum_hopper", "Вакуумная воронка");
         builder.add("tooltip.openblocks.tank.fluid", "%s: %s / %s мБ");
         builder.add("tooltip.openblocks.vacuum_hopper.xp", "Жидкий опыт: %s / %s мБ");
+
+        // Stage 3
+        builder.add(ModBlocks.GRAVE, "Надгробие");
+        builder.add(ModItems.GLIDER_WING, "Крыло дельтаплана");
+        builder.add(ModItems.HANG_GLIDER, "Дельтаплан");
+        builder.add(ModItems.LUGGAGE, "Чемодан");
+        builder.add(ModEntities.LUGGAGE, "Чемодан");
+        builder.add("entity.openblocks.luggage.special", "Заряженный чемодан");
+        builder.add("tooltip.openblocks.luggage.special", "Заряженный (54 слота)");
+        builder.add(ModItems.SLEEPING_BAG, "Спальник");
+        builder.add(ModItems.DEV_NULL, "/dev/null");
+        builder.add("tooltip.openblocks.dev_null.stored", "Фильтр: %s (%s)");
+        builder.add("tooltip.openblocks.dev_null.empty", "Пусто (Shift+ПКМ для настройки)");
+        builder.add("command.openblocks.inventory.list.empty", "Бэкапы инвентаря для %s не найдены.");
+        builder.add("command.openblocks.inventory.list.header", "Бэкапы для %s (%s):");
+        builder.add("command.openblocks.inventory.restore.failed", "Не удалось восстановить бэкап для %s.");
+        builder.add("command.openblocks.inventory.restore.success", "Восстановлено %s стаков предметов для %s.");
     }
 
     private static String formatColorRu(DyeColor color) {

@@ -24,7 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 
 /**
- * Generates blockstate, block model, and item model JSON files for Stages 1–2.
+ * Generates blockstate, block model, and item model JSON files for Stages 1–3.
  */
 public class ModModelProvider extends FabricModelProvider {
     public ModModelProvider(FabricDataOutput output) {
@@ -127,6 +127,17 @@ public class ModModelProvider extends FabricModelProvider {
             ).with(BlockModelGenerators.createHorizontalFacingDispatch())
         );
         generators.delegateItemModel(ModBlocks.XP_SHOWER, xpShowerModel);
+
+        // === Stage 3 ===
+        ResourceLocation graveModel = OpenBlocks.id("block/grave");
+        generators.modelOutput.accept(graveModel, ModModelProvider::createGraveModel);
+        generators.blockStateOutput.accept(
+            MultiVariantGenerator.multiVariant(
+                ModBlocks.GRAVE,
+                Variant.variant().with(VariantProperties.MODEL, graveModel)
+            ).with(BlockModelGenerators.createHorizontalFacingDispatch())
+        );
+        generators.delegateItemModel(ModBlocks.GRAVE, graveModel);
     }
 
     @Override
@@ -137,6 +148,12 @@ public class ModModelProvider extends FabricModelProvider {
             TextureMapping.layer0(OpenBlocks.id("item/xp_bucket")),
             generators.output
         );
+
+        generators.generateFlatItem(ModItems.GLIDER_WING, ModelTemplates.FLAT_ITEM);
+        generators.generateFlatItem(ModItems.HANG_GLIDER, ModelTemplates.FLAT_ITEM);
+        generators.generateFlatItem(ModItems.LUGGAGE, ModelTemplates.FLAT_ITEM);
+        generators.generateFlatItem(ModItems.SLEEPING_BAG, ModelTemplates.FLAT_ITEM);
+        generators.generateFlatItem(ModItems.DEV_NULL, ModelTemplates.FLAT_ITEM);
     }
 
     private static VariantProperties.Rotation rotationFor(Direction dir) {
@@ -219,6 +236,41 @@ public class ModModelProvider extends FabricModelProvider {
         elements.add(createBoxElement(1.6, 0.0, 1.6, 14.4, 1.5, 14.4, "#trap", false, -1));
         elements.add(createBoxElement(4.5, 1.5, 2.0, 7.5, 6.4, 14.0, "#trap", false, -1));
         elements.add(createBoxElement(8.5, 1.5, 2.0, 11.5, 6.4, 14.0, "#trap", false, -1));
+        root.add("elements", elements);
+        return root;
+    }
+
+    private static JsonObject createGraveModel() {
+        JsonObject root = new JsonObject();
+        root.addProperty("parent", "minecraft:block/block");
+
+        JsonObject textures = new JsonObject();
+        textures.addProperty("base", "openblocks:block/grave_base");
+        textures.addProperty("front", "openblocks:block/grave_front");
+        textures.addProperty("back", "openblocks:block/grave_back");
+        textures.addProperty("particle", "#base");
+        root.add("textures", textures);
+
+        JsonArray elements = new JsonArray();
+        elements.add(createBoxElement(1.0, 0.0, 1.0, 15.0, 3.0, 15.0, "#base", false, -1));
+
+        JsonObject slab = new JsonObject();
+        slab.add("from", toVecArray(3.0, 3.0, 10.0));
+        slab.add("to", toVecArray(13.0, 15.0, 14.0));
+        JsonObject faces = new JsonObject();
+        for (Direction dir : Direction.values()) {
+            JsonObject face = new JsonObject();
+            String tex = switch (dir) {
+                case NORTH -> "#front";
+                case SOUTH -> "#back";
+                default -> "#base";
+            };
+            face.addProperty("texture", tex);
+            faces.add(dir.getName(), face);
+        }
+        slab.add("faces", faces);
+        elements.add(slab);
+
         root.add("elements", elements);
         return root;
     }

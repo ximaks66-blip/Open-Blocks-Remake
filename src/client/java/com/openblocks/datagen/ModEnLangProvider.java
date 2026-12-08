@@ -1,6 +1,7 @@
 package com.openblocks.datagen;
 
 import com.openblocks.core.registry.ModBlocks;
+import com.openblocks.core.registry.ModEntities;
 import com.openblocks.core.registry.ModItems;
 import com.openblocks.core.registry.ModTags;
 import java.util.concurrent.CompletableFuture;
@@ -41,6 +42,23 @@ public class ModEnLangProvider extends FabricLanguageProvider {
         builder.add("container.openblocks.vacuum_hopper", "Vacuum Hopper");
         builder.add("tooltip.openblocks.tank.fluid", "%s: %s / %s mB");
         builder.add("tooltip.openblocks.vacuum_hopper.xp", "Liquid XP: %s / %s mB");
+
+        // Stage 3
+        builder.add(ModBlocks.GRAVE, "Grave");
+        builder.add(ModItems.GLIDER_WING, "Glider Wing");
+        builder.add(ModItems.HANG_GLIDER, "Hang Glider");
+        builder.add(ModItems.LUGGAGE, "Luggage");
+        builder.add(ModEntities.LUGGAGE, "Luggage");
+        builder.add("entity.openblocks.luggage.special", "Special Luggage");
+        builder.add("tooltip.openblocks.luggage.special", "Supercharged (54 Slots)");
+        builder.add(ModItems.SLEEPING_BAG, "Sleeping Bag");
+        builder.add(ModItems.DEV_NULL, "/dev/null");
+        builder.add("tooltip.openblocks.dev_null.stored", "Filtering: %s (%s)");
+        builder.add("tooltip.openblocks.dev_null.empty", "Empty (Shift+Right-Click to configure)");
+        builder.add("command.openblocks.inventory.list.empty", "No inventory backups found for %s.");
+        builder.add("command.openblocks.inventory.list.header", "Backups for %s (%s):");
+        builder.add("command.openblocks.inventory.restore.failed", "Could not restore backup for %s.");
+        builder.add("command.openblocks.inventory.restore.success", "Restored %s item stacks to %s.");
     }
 
     private static String formatColorEn(DyeColor color) {

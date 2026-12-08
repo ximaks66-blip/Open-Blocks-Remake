@@ -66,3 +66,16 @@
   - **Zero-Ticker XP Drain:** `XpDrainBlock` has no `BlockEntity` or `BlockEntityTicker`, draining standing players/orbs directly via `entityInside` into `FluidStorage.SIDED` below (`Direction.UP`).
   - **9-Slot Vacuum Hopper & `ExtendedScreenHandlerFactory`:** `VacuumHopperBlockEntity` uses a 9-slot `SimpleContainer` + `InventoryStorage` and `SingleFluidStorage`, exposes `ItemStorage.SIDED`/`FluidStorage.SIDED`, and validates `VacuumHopperSidePayload` against `OpenBlocksConfig.isFeatureEnabled("vacuum_hopper")` and distance (`<= 8` blocks).
 - **Consequences:** Exact integer XP<->droplets accounting with zero rounding drift, rollback-safe Transfer API transactions, low TPS overhead on large Tank arrays, and zero Mixins.
+
+## ADR-010: Stage 3 Two Surgical Mixins (Grave & Dev Null), Backups, Glider Tracking & Zero-Mixin Sleeping Bag
+- **Status:** Accepted
+- **Context:** Fabric API 1.21.1 lacks a cancellable pre-pickup `ItemEntity` event before `Player#getInventory().add(...)` and `ServerLivingEntityEvents.AFTER_DEATH` fires after `Player#dropEquipment()` has already scattered items. Meanwhile, `EntitySleepEvents` provides full native hooks for Sleeping Bag.
+- **Decision:**
+  - **2 Surgical `@Inject` Mixins Only (`openblocks.mixins.json`):**
+    1. `PlayerDropEquipmentMixin` (`Player#dropEquipment` `@At("HEAD")`, cancellable): lets `GraveEventHandler.handlePlayerDropEquipment(ServerPlayer)` capture inventory (respecting Vanishing Curse, `RULE_KEEPINVENTORY`, `isFeatureEnabled("grave")`, `IGraveExtraInventoryProvider`, and safe non-BlockEntity/non-bedrock placement) and cancel vanilla scatter only if the Grave was successfully placed.
+    2. `ItemEntityPickupMixin` (`ItemEntity#playerTouch` `@At("HEAD")`, cancellable): lets `DevNullEventHandler.handlePickup` fill matching `DevNullItem` (`DevNullData`) up to `maxStackSize` and void excess before vanilla inventory insertion.
+  - **Grave Backups & Admin Commands:** `InventoryBackupManager` writes compressed NBT snapshots (`NbtIo.writeCompressed`) under `world/data/openblocks_backups/<uuid>_<timestamp>_<seq>.nbt` rotated to `graveMaxBackupsPerPlayer` (`10`), exposed via `/ob_inventory list|restore` (`CommandRegistrationCallback.EVENT`, OP >= 2).
+  - **Hang Glider Sync:** Uses `ModAttachments.GLIDER_DEPLOYED` synchronized via `GliderSyncPayload` (`playS2C`) to `PlayerLookup.tracking(player)` and `EntityTrackingEvents.START_TRACKING`, with `GliderFeatureRenderer` attached via `LivingEntityFeatureRendererRegistrationCallback.EVENT`.
+  - **Zero-Mixin Sleeping Bag:** Uses `ModAttachments.SLEEPING_IN_BAG` + `EntitySleepEvents` (`ALLOW_BED`, `ALLOW_SETTING_SPAWN`, `SET_BED_OCCUPATION_STATE`, `MODIFY_WAKE_UP_POSITION`, `STOP_SLEEPING`) to preserve existing bed spawn points.
+  - **Luggage:** `LuggageEntity` uses `SimpleContainer(54)` (`27` active normally, `54` after `thunderHit`), `ExtendedScreenHandlerFactory<LuggageMenu.OpeningData>`, and `LuggageData` (`ItemContainerContents` + `special`).
+- **Consequences:** Minimal 2-Mixin bytecode footprint, zero `@Overwrite`/`@Redirect`, guaranteed inventory safety on death/void, and clean Zero-Mixin sleep & glider sync.

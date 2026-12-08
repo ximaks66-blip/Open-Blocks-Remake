@@ -1,0 +1,27 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "openblocks:feature_enabled",
+      "feature": "sleeping_bag"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "c": {
+      "tag": "minecraft:wool_carpets"
+    },
+    "w": {
+      "tag": "minecraft:wool"
+    }
+  },
+  "pattern": [
+    "cc ",
+    "www",
+    "ccw"
+  ],
+  "result": {
+    "count": 1,
+    "id": "openblocks:sleeping_bag"
+  }
+}

@@ -25,7 +25,8 @@
     "fabric-gametest": [
       "com.openblocks.gametest.FoundationGameTests",
       "com.openblocks.gametest.Stage1GameTests",
-      "com.openblocks.gametest.Stage2GameTests"
+      "com.openblocks.gametest.Stage2GameTests",
+      "com.openblocks.gametest.Stage3GameTests"
     ]
   },
   "mixins": [

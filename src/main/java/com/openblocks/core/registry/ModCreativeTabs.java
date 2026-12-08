@@ -59,6 +59,22 @@ public final class ModCreativeTabs {
                 if (OpenBlocksConfig.isFeatureEnabled("xp_shower")) {
                     output.accept(ModItems.XP_SHOWER);
                 }
+                if (OpenBlocksConfig.isFeatureEnabled("grave")) {
+                    output.accept(ModItems.GRAVE);
+                }
+                if (OpenBlocksConfig.isFeatureEnabled("hang_glider")) {
+                    output.accept(ModItems.GLIDER_WING);
+                    output.accept(ModItems.HANG_GLIDER);
+                }
+                if (OpenBlocksConfig.isFeatureEnabled("luggage")) {
+                    output.accept(ModItems.LUGGAGE);
+                }
+                if (OpenBlocksConfig.isFeatureEnabled("sleeping_bag")) {
+                    output.accept(ModItems.SLEEPING_BAG);
+                }
+                if (OpenBlocksConfig.isFeatureEnabled("dev_null")) {
+                    output.accept(ModItems.DEV_NULL);
+                }
             })
             .build()
     );

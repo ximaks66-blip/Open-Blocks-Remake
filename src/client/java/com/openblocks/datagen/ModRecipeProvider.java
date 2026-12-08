@@ -20,7 +20,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
 /**
- * Generates conditional Stage 1 & Stage 2 recipes gated by {@code openblocks:feature_enabled}.
+ * Generates conditional Stage 1–3 recipes gated by {@code openblocks:feature_enabled}.
  */
 public class ModRecipeProvider extends FabricRecipeProvider {
     public ModRecipeProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
@@ -131,6 +131,52 @@ public class ModRecipeProvider extends FabricRecipeProvider {
             .define('o', ConventionalItemTags.OBSIDIANS)
             .unlockedBy("has_obsidian", has(ConventionalItemTags.OBSIDIANS))
             .save(xpShowerOut, OpenBlocks.id("xp_shower"));
+
+        // === Stage 3 ===
+        RecipeOutput gliderOut = withConditions(exporter, new FeatureEnabledResourceCondition("hang_glider"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, ModItems.GLIDER_WING)
+            .pattern(" sl")
+            .pattern("sll")
+            .pattern("lll")
+            .define('s', ConventionalItemTags.WOODEN_RODS)
+            .define('l', Items.LEATHER)
+            .unlockedBy("has_leather", has(Items.LEATHER))
+            .save(gliderOut, OpenBlocks.id("glider_wing"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, ModItems.HANG_GLIDER)
+            .pattern("wsw")
+            .define('w', ModItems.GLIDER_WING)
+            .define('s', ConventionalItemTags.WOODEN_RODS)
+            .unlockedBy("has_glider_wing", has(ModItems.GLIDER_WING))
+            .save(gliderOut, OpenBlocks.id("hang_glider"));
+
+        RecipeOutput luggageOut = withConditions(exporter, new FeatureEnabledResourceCondition("luggage"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.LUGGAGE)
+            .pattern("sds")
+            .pattern("scs")
+            .pattern("sss")
+            .define('s', ConventionalItemTags.WOODEN_RODS)
+            .define('d', ConventionalItemTags.DIAMOND_GEMS)
+            .define('c', ConventionalItemTags.WOODEN_CHESTS)
+            .unlockedBy("has_diamond", has(ConventionalItemTags.DIAMOND_GEMS))
+            .save(luggageOut, OpenBlocks.id("luggage"));
+
+        RecipeOutput sleepingBagOut = withConditions(exporter, new FeatureEnabledResourceCondition("sleeping_bag"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.SLEEPING_BAG)
+            .pattern("cc ")
+            .pattern("www")
+            .pattern("ccw")
+            .define('c', ItemTags.WOOL_CARPETS)
+            .define('w', ItemTags.WOOL)
+            .unlockedBy("has_wool", has(ItemTags.WOOL))
+            .save(sleepingBagOut, OpenBlocks.id("sleeping_bag"));
+
+        RecipeOutput devNullOut = withConditions(exporter, new FeatureEnabledResourceCondition("dev_null"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.TOOLS, ModItems.DEV_NULL)
+            .requires(ConventionalItemTags.COBBLESTONES)
+            .requires(Items.APPLE)
+            .unlockedBy("has_cobblestone", has(ConventionalItemTags.COBBLESTONES))
+            .save(devNullOut, OpenBlocks.id("dev_null"));
     }
 
     private static Item woolForColor(DyeColor color) {

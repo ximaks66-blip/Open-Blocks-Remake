@@ -10,7 +10,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.DyeColor;
 
 /**
- * Generates block tags (vanilla mineable tags + {@code openblocks:elevators}).
+ * Generates block tags (vanilla mineable/boss-immune tags + {@code openblocks:elevators}).
  */
 public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
     public ModBlockTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
@@ -29,6 +29,10 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
             .add(ModBlocks.BEAR_TRAP)
             .add(ModBlocks.VACUUM_HOPPER)
             .add(ModBlocks.XP_DRAIN)
-            .add(ModBlocks.XP_SHOWER);
+            .add(ModBlocks.XP_SHOWER)
+            .add(ModBlocks.GRAVE);
+
+        getOrCreateTagBuilder(BlockTags.WITHER_IMMUNE).add(ModBlocks.GRAVE);
+        getOrCreateTagBuilder(BlockTags.DRAGON_IMMUNE).add(ModBlocks.GRAVE);
     }
 }

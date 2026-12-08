@@ -100,3 +100,8 @@
   2. Omit all 28 unverified `.ogg` sound files from `src/main/resources/` and map gameplay sounds to native vanilla `SoundEvents` (documented in `docs/ASSET_AUDIT.md`).
   3. Enforce `level.isLoaded(...)` and `Config.CURSOR_MAX_DISTANCE` in `CursorItem`, rising-edge redstone triggers (`!wasPowered && powered`) and `destroySpeed >= 0` checks in `BlockBreakerBlock`/`BlockPlacerBlock`, and immutable `DataComponentType` records for `CannonTargetData`, `CursorTargetData`, and `HeightMapData`.
 - **Consequences:** The mod launches cleanly in environments without optional compat mods, emits zero missing-sound warnings, and carries zero unverified third-party audio assets.
+
+## ADR-012: Final Acceptance Audit Hardening (`v0.1.0-beta.1`)
+- **Context:** Final acceptance inspection across all 8 risk zones checked packet handlers, DataComponents, texture completeness, optional dependency metadata, and real dedicated server lifecycle.
+- **Decision:** Added missing `Config.isFeatureEnabled(...)` guards to `VacuumHopperSidePayload` and `ElevatorTeleportPayload`, added `level.isLoaded(pos)` check to `GuideConfigPayload`, declared optional `curios`/`jei`/`jade` dependencies in `neoforge.mods.toml`, bumped `gradle.properties` to `0.1.0-beta.1`, and expanded GameTest coverage via `AcceptanceGameTests` (32 total GameTests).
+- **Consequences:** All 7 menu screens, all multi-block BlockEntities, all 64 model textures, Dedicated Server startup/shutdown (`runServer`), and negative/security invariants are verified for release `v0.1.0-beta.1`.

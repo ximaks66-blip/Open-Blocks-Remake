@@ -1,5 +1,6 @@
 package com.openblocks.feature.vacuum;
 
+import com.openblocks.Config;
 import com.openblocks.OpenBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,7 +34,8 @@ public record VacuumHopperSidePayload(BlockPos pos, Direction side, boolean isFl
 
     public static void handleOnServer(VacuumHopperSidePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer player)) {
+            if (!Config.isFeatureEnabled("vacuum_hopper")
+                || !(context.player() instanceof ServerPlayer player)) {
                 return;
             }
             if (!(player.containerMenu instanceof VacuumHopperMenu menu)) {

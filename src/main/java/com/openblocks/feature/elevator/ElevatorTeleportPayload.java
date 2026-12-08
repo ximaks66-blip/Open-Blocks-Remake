@@ -1,5 +1,6 @@
 package com.openblocks.feature.elevator;
 
+import com.openblocks.Config;
 import com.openblocks.OpenBlocks;
 import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -30,6 +31,9 @@ public record ElevatorTeleportPayload(boolean up) implements CustomPacketPayload
 
     public static void handleOnServer(ElevatorTeleportPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
+            if (!Config.isFeatureEnabled("elevator")) {
+                return;
+            }
             if (context.player() instanceof ServerPlayer serverPlayer) {
                 ElevatorHandler.tryTeleport(
                     serverPlayer.serverLevel(),

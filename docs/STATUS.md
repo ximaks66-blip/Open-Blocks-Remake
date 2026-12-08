@@ -57,9 +57,11 @@
 - Dist Safety audit found no `net.minecraft.client.*` imports outside client packages.
 - Guide VBOs close on rebuild, block removal, chunk unload, and client-level unload.
 
-## Stage 5 Verification
+## Stage 5 & Final Acceptance Verification (`v0.1.0-beta.1`)
 
-- `runData`: exit 0; 355 generated JSON resources cached under `src/generated/resources/`.
-- `compileJava`, `test`, `build`, and `runGameTestServer`: exit 0 (without Curios/JEI/Jade on runtime classpath).
-- Automated coverage: 29 JUnit tests (`XpUtilsTest`: 15, `FanMathTest`: 1, `GuideShapeTest`: 4, `PaintColorMathTest`: 3, `BallisticsMathTest`: 3, `XpMachineMathTest`: 3) and 25 GameTests passed.
-- Dist Safety audit found 0 `net.minecraft.client.*` imports outside `client/` packages; 0 unverified `.ogg` files in `src/main/resources/`.
+- `runData`: exit 0; 363 generated files under `src/generated/resources/`; 64/64 unique model texture references verified against `.png` files on disk (`0` missing).
+- `test`: exit 0; 29 JUnit tests (`XpUtilsTest`: 15, `FanMathTest`: 1, `GuideShapeTest`: 4, `PaintColorMathTest`: 3, `BallisticsMathTest`: 3, `XpMachineMathTest`: 3).
+- `runGameTestServer`: exit 0; 32 GameTests passed in 1.720 s (Stages 0–5 + `AcceptanceGameTests`, without Curios/JEI/Jade on runtime classpath).
+- `runServer` (Dedicated Server Smoke-Test): exit 0; clean boot (`Done (0.419s)`), loaded `openblocks-common.toml` and `1364` recipes, clean shutdown via RCON `stop` (`All dimensions are saved`), `0` mod/runtime errors.
+- `build`: exit 0; packaged `build/libs/openblocks-0.1.0-beta.1.jar` (786,656 bytes).
+- Dist Safety & Clean-Room audits: `0` `net.minecraft.client.*` imports outside `client/` packages, `0` `TODO`/`FIXME`/`XXX`/`HACK` markers, `0` unverified `.ogg` files in `src/main/resources/`.

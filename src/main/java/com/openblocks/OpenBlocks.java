@@ -1,13 +1,10 @@
 package com.openblocks;
 
-import com.mojang.logging.LogUtils;
-import com.openblocks.compat.CompatBootstrap;
+import com.openblocks.core.condition.FeatureEnabledResourceCondition;
 import com.openblocks.core.network.ModNetworking;
 import com.openblocks.core.registry.ModAttachments;
 import com.openblocks.core.registry.ModBlockEntities;
 import com.openblocks.core.registry.ModBlocks;
-import com.openblocks.core.registry.ModCapabilities;
-import com.openblocks.core.registry.ModConditions;
 import com.openblocks.core.registry.ModCreativeTabs;
 import com.openblocks.core.registry.ModDataComponents;
 import com.openblocks.core.registry.ModEntities;
@@ -15,45 +12,41 @@ import com.openblocks.core.registry.ModFluids;
 import com.openblocks.core.registry.ModItems;
 import com.openblocks.core.registry.ModMenus;
 import com.openblocks.core.registry.ModSounds;
-import com.openblocks.datagen.DataGenerators;
+import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.neoforge.common.NeoForgeMod;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Mod(OpenBlocks.MOD_ID)
-public final class OpenBlocks {
+/**
+ * Main common/server entrypoint for OpenBlocks Modern (Fabric 1.21.1).
+ */
+public class OpenBlocks implements ModInitializer {
     public static final String MOD_ID = "openblocks";
-    public static final Logger LOGGER = LogUtils.getLogger();
+    public static final Logger LOGGER = LoggerFactory.getLogger(OpenBlocks.class);
 
-    public OpenBlocks(IEventBus modEventBus, ModContainer modContainer) {
-        modContainer.registerConfig(ModConfig.Type.COMMON, Config.COMMON_SPEC);
-        NeoForgeMod.enableMilkFluid();
+    @Override
+    public void onInitialize() {
+        OpenBlocksConfig.load();
+        FeatureEnabledResourceCondition.register();
 
-        ModBlocks.register(modEventBus);
-        ModItems.register(modEventBus);
-        ModBlockEntities.register(modEventBus);
-        ModEntities.register(modEventBus);
-        ModAttachments.register(modEventBus);
-        ModDataComponents.register(modEventBus);
-        ModFluids.register(modEventBus);
-        ModMenus.register(modEventBus);
-        ModSounds.register(modEventBus);
-        ModConditions.register(modEventBus);
-        ModCreativeTabs.register(modEventBus);
+        ModDataComponents.init();
+        ModAttachments.init();
+        ModFluids.init();
+        ModBlocks.init();
+        ModItems.init();
+        ModBlockEntities.init();
+        ModEntities.init();
+        ModMenus.init();
+        ModSounds.init();
+        ModCreativeTabs.init();
+        ModNetworking.init();
 
-        modEventBus.addListener(ModCapabilities::register);
-        modEventBus.addListener(ModNetworking::register);
-        modEventBus.addListener(DataGenerators::gatherData);
-        modEventBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(CompatBootstrap::init));
-
-        LOGGER.info("Open Blocks Remake foundation initialized.");
+        LOGGER.info("OpenBlocks Modern (Fabric) foundation initialized");
     }
 
+    /**
+     * Builds a namespaced {@link ResourceLocation} under {@value #MOD_ID}.
+     */
     public static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }

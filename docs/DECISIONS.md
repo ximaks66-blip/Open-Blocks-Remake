@@ -1,107 +1,47 @@
-# Architecture Decision Records (ADR) — Open Blocks Remake
+# Architecture Decision Records (ADR) — OpenBlocks Modern (Fabric 1.21.1)
 
-## ADR-001: Clean-Room Rewrite Without OpenModsLib
+## ADR-001: Mojang Mappings + Parchment (No Yarn)
 - **Status:** Accepted
-- **Context:** Original OpenBlocks (1.12.2) depended heavily on `OpenModsLib` for reflection-based `@Sync` networking, annotation-driven block/item registration, ASM transformers, and custom config wiring.
-- **Decision:** Do **not** port `OpenModsLib`. Reimplement every feature cleanly using native NeoForge 1.21.1 APIs: `DeferredRegister`, `DataComponentType<T>` (immutable `record`s with `Codec` and `StreamCodec`), `RegisterCapabilitiesEvent`, `CustomPacketPayload` via `RegisterPayloadHandlersEvent`, and `ModConfigSpec`.
-- **Consequences:** Zero reflection overhead, full compatibility with NeoForge 1.21.1 dedicated servers and modern tooling, simpler onboarding and debugging.
+- **Context:** The reference NeoForge 1.21.1 implementation (`v0.1.0-beta.1`) uses Official Mojang Mappings + Parchment (`2024.11.17`). Switching to Yarn would force renaming every Minecraft symbol, increase porting friction, and raise mismatch risk.
+- **Decision:** Configure `loom.layered() { officialMojangMappings(); parchment("org.parchmentmc.data:parchment-1.21.1:2024.11.17@zip") }` in `build.gradle`. All code strictly uses MojMap + Parchment identifiers.
+- **Consequences:** Direct 1:1 domain logic parity with the NeoForge reference while keeping full Fabric ecosystem compatibility.
 
-## ADR-002: Feature-Based Package Structure (`com.openblocks.feature.<name>`)
+## ADR-002: Compile-Time Dist Safety via `splitEnvironmentSourceSets()`
 - **Status:** Accepted
-- **Context:** Putting all blocks, items, tile entities, and GUI classes into flat global packages makes a 30+ feature mod hard to navigate and test.
-- **Decision:** Keep shared infrastructure in `com.openblocks.core.*` (registries, networking bus, `XpUtils`, conditions, client setup), optional mod integrations in `com.openblocks.compat.*`, DataGen in `com.openblocks.datagen.*`, and place each gameplay module in `com.openblocks.feature.<name>.*`.
-- **Consequences:** Clear ownership boundaries per feature, easy dist-safety auditing, and clean incremental delivery across Stages 1–4.
+- **Context:** Dedicated server crashes from accidental client-class references are a top failure mode in Minecraft mods.
+- **Decision:** Enable `loom.splitEnvironmentSourceSets()`. Common/server code lives in `src/main/java/`, while all client rendering, screens, keybinds, and client-aware DataGen providers (`FabricModelProvider`, etc.) live in `src/client/java/`.
+- **Consequences:** Importing `net.minecraft.client.*` in `src/main/java/` fails at compile time (`compileJava`), providing hardware-enforced Dist Safety.
 
-## ADR-003: Feature Flags Preserve Registry Entries
+## ADR-003: Standalone Fabric Port (No MultiLoader)
 - **Status:** Accepted
-- **Context:** Disabling a feature by skipping `DeferredRegister` entries breaks existing worlds (missing block/item IDs on load) and invalidates DataGen outputs.
-- **Decision:** Every feature flag in `Config.java` defaults to `true`. Disabling a flag **never** prevents registration in `DeferredRegister`. Instead, it disables:
-  1. Crafting recipes via `FeatureEnabledCondition` (`openblocks:feature_enabled`, implementing NeoForge's `ICondition` with `MapCodec`).
-  2. Creative tab visibility.
-  3. Runtime event/interaction handlers.
-- **Consequences:** Worlds remain safe to load and reload across config changes while allowing pack makers to cleanly disable any feature.
+- **Context:** Maintaining a MultiLoader abstraction layer (`common` + `neoforge` + `fabric`) adds service-loader boilerplate and slows iteration across fluid transfer, attachments, and rendering APIs.
+- **Decision:** Develop the Fabric 1.21.1 port on a dedicated branch (`feat/fabric-*`) using native Fabric API idioms directly, treating the NeoForge `v0.1.0-beta.1` port as a behavioral specification.
+- **Consequences:** Simpler build, idiomatic Fabric Transfer API & networking code, and faster feature delivery.
 
-## ADR-004: Liquid XP Economy (`1 XP = 20 mB`, Tag `c:experience`)
+## ADR-004: Liquid XP in Fabric Droplets (`1 XP = 1,620 droplets`)
 - **Status:** Accepted
-- **Context:** Interoperability across Minecraft 1.21.1 tech/magic mods (Create, Mob Grinding Utils, etc.) relies on a shared liquid experience convention.
-- **Decision:** Standardize Liquid XP conversion at strictly **`1 XP = 20 mB`** (`XpUtils.XP_TO_MB_RATIO = 20`). Use Common Tag `c:experience` (`FluidTags`) instead of legacy `forge:experience`. All level <-> XP <-> mB conversions must go through `XpUtils`, verified by unit tests against vanilla `Player#getXpNeededForNextLevel`.
-- **Consequences:** Exact lossless round-trip math with zero XP duplication or loss, plus seamless fluid compatibility with other mods.
+- **Context:** Fabric Transfer API represents fluid volumes in droplets where `1 Bucket = 81,000 droplets` (`FluidConstants.BUCKET`), whereas NeoForge/Forge uses `1 Bucket = 1,000 mB` (`1 XP = 20 mB`).
+- **Decision:** Standardize internal Liquid XP volumes in **droplets (`long`)**:
+  - `1 mB = 81 droplets` (`FluidConstants.BUCKET / 1000L`)
+  - `1 XP = 20 mB = 1,620 droplets` (`FluidConstants.BUCKET / 50L`)
+  - Use Common Tag `c:experience` (`TagKey<Fluid>`).
+  - Store and transfer fluids strictly in droplets; convert to `mB` only for GUI/Jade display via `XpUtils.dropletsToMb(long)`.
+- **Consequences:** Exact integer arithmetic with zero rounding drift across buckets, bottles, tanks, and cross-mod Fabric pipes.
 
-## ADR-005: Elevator as 16 Dye-Colored Blocks Under `openblocks:elevators`
+## ADR-005: Zero-Dependency Gson Config + `FeatureEnabledResourceCondition`
 - **Status:** Accepted
-- **Context:** In 1.12.2, OpenBlocks used metadata/damage values (`0..15`) for colored elevators. Metadata flattening in 1.13+ removed numeric block variants.
-- **Decision:** Register 16 distinct elevator blocks (one per `DyeColor`), unified via the block/item tag `openblocks:elevators` (mirroring vanilla wool). Client jump/sneak detection sends a `CustomPacketPayload` to the server; the server validates standing position, searches along Y, checks 2 blocks of headroom, consumes configured XP, and executes the teleport.
-- **Consequences:** Idiomatic 1.21.1 block model, clean DataGen for all 16 colors, and strict server-authoritative teleportation.
+- **Context:** Adding external config libraries (e.g., Cloth Config, NightConfig) adds unnecessary dependencies and runtime surface.
+- **Decision:** Persist configuration in `config/openblocks.json` using Minecraft's bundled `Gson` (`OpenBlocksConfig`). Register `FeatureEnabledResourceCondition` (`openblocks:feature_enabled`) via Fabric's `ResourceConditions.register(...)`. Disabling a feature flag never skips `Registry.register(...)`; it suppresses recipes, creative tab entries, and gameplay handlers.
+- **Consequences:** Zero extra mod dependencies, safe world loading across config changes, and clean DataGen condition support.
 
-## ADR-006: Graves Safety, Backups, and Recovery Command
+## ADR-006: `compat/` Strategy (`compileOnly` Trinkets, JEI, Jade)
 - **Status:** Accepted
-- **Context:** Death-chest/grave mechanics are high-risk for item loss, dupes, and mod conflicts.
-- **Decision:**
-  - Subscribe to `LivingDropsEvent` at `EventPriority.LOWEST` so other mods finish modifying drops first.
-  - Respect `GameRules.RULE_KEEPINVENTORY` (do not spawn a grave if enabled).
-  - Handle void deaths (`y < level.getMinBuildHeight()`) and never overwrite indestructible blocks (bedrock, End portals) or existing `BlockEntity` blocks.
-  - Always persist a server-side NBT inventory backup under `world/data/openblocks_backups/<uuid>_<timestamp>.nbt` and provide `/ob_inventory restore` for admins.
-- **Consequences:** Guaranteed inventory safety even in modded edge cases and void deaths.
+- **Context:** Optional integrations (Trinkets for Glider/Sonic Glasses/Grave, JEI for recipe/info categories, Jade for WTHIT/Jade block tooltips) must never become hard runtime dependencies.
+- **Decision:** Declare Trinkets, JEI, and Jade strictly as `compileOnly` in `build.gradle`, isolate all integration classes inside `com.openblocks.compat.*`, and guard entrypoints with `FabricLoader.getInstance().isModLoaded("<modid>")`.
+- **Consequences:** Mod boots cleanly in standalone environments without optional integrations present.
 
-## ADR-007: Temporary Vanilla SoundEvents & Stage 1 Balance Defaults
-- **Status:** Accepted (Temporary for Stage 1)
-- **Context:** Per `docs/ASSET_AUDIT.md`, all 28 original `.ogg` files in `_reference/OpenBlocks-1.12.2` require provenance / CC-BY verification or clean-room replacement before shipping.
-- **Decision:** For Stage 1 MVP, bind feature audio directly to vanilla `SoundEvents` (`ENDERMAN_TELEPORT` for Elevator, `SPONGE_ABSORB` / `FIRE_EXTINGUISH` for Sponge, `IRON_TRAPDOOR_CLOSE` / `IRON_TRAPDOOR_OPEN` for Bear Trap). Balance defaults match 1.12.2 (`elevatorMaxSearchDistance = 20`, `elevatorMaxPassThroughBlocks = 4`, `spongeRadius = 3`, `spongeStickRadius = 3`, `fanMaxRange = 10.0`, `fanForce = 0.05`, `bearTrapDamage = 2.0`), with `elevatorXpDrain` defaulting to `0` and `elevatorRequireSameColor = true`.
-- **Consequences:** Zero unlicensed `.ogg` assets enter the repository while preserving full audio feedback; custom `ModSounds` entries can be swapped in seamlessly once audio assets are cleared.
-
-## ADR-008: Tank Persistence, Equalization Throttling, and `c:experience` Compatibility
+## ADR-007: Minimal-Mixin Policy
 - **Status:** Accepted
-- **Context:** Stage 2 introduces Liquid XP, portable Tanks, Vacuum Hopper, XP Drain, and XP Shower. Unthrottled multiblock tank syncing/equalizing degrades TPS, and `CompoundTag` on `ItemStack` is forbidden in 1.21.1.
-- **Decision:**
-  - Persist fluid inside `TankBlockItem` using NeoForge's built-in `SimpleFluidContent` via `ModDataComponents.FLUID_CONTENT` and `CopyComponentsFunction` in loot tables; omit the component when empty so empty tanks stack normally.
-  - Throttle `TankBlockEntity` equalization to `tankEqualizeInterval` (default `4` ticks, staggered by block position hash) gated by `needsEqualize`, and throttle client sync packets by `tankSyncThresholdMb` (default `50` mB) unless fluid type or empty/full state changes.
-  - Throttle `VacuumHopperBlockEntity` entity scans to `vacuumHopperScanInterval` (default `3` ticks) and `XpShowerBlockEntity` orb spawning to `xpShowerInterval` (default `3` ticks, draining up to `100` mB/cycle). Implement `XpDrainBlock` without any `BlockEntity` or `BlockEntityTicker` via `Block#entityInside`.
-  - Use the common fluid tag `c:experience` in `XpShowerBlockEntity` and `VacuumHopperBlockEntity` for cross-mod Liquid XP interoperability.
-- **Consequences:** High TPS performance for large tank walls, clean Sodium/Iris-compatible BER rendering, full `DataComponentType` stackability, and mod-agnostic XP fluid support.
-
-## ADR-009: Stage 3 Zero-Mixin Mechanics, Grave Backups, and Glider/Luggage Persistence
-- **Status:** Accepted
-- **Context:** Stage 3 adds Grave, Hang Glider, Luggage, Sleeping Bag, and Dev Null. Minimizing Mixins and eliminating `CompoundTag` on `ItemStack` avoids fragile ASM patches and item sync bugs.
-- **Decision:**
-  - **Sleeping Bag (Zero Mixin):** Implemented purely via NeoForge native events: `PlayerSetSpawnEvent` (canceled when `ModAttachments.SLEEPING_IN_BAG` is true so existing bed respawn is untouched), `CanContinueSleepingEvent`, and `PlayerWakeUpEvent`.
-  - **Grave Backups & Curios Hook:** `GraveEventHandler` listens at `EventPriority.LOWEST`, writes compressed NBT snapshots (`world/data/openblocks_backups/<uuid>_<timestamp>.nbt` via `NbtIo.writeCompressed`) with per-player rotation (`maxBackupsPerPlayer = 10`), respects `keepInventory`, never overwrites indestructible blocks or existing `BlockEntity` blocks, and exposes `IGraveExtraInventoryProvider` for future `compat/curios/` integration.
-  - **Hang Glider Sync:** Uses `ModAttachments.GLIDER_DEPLOYED` synchronized via `GliderSyncPayload` (`PacketDistributor.sendToPlayersTrackingEntityAndSelf`) with identical deterministic gliding physics on client and server.
-  - **Luggage & Dev Null:** Store inventories and state strictly inside immutable `record` DataComponents (`LuggageData`, `DevNullData`) backed by `ItemContainerContents`.
-- **Consequences:** Zero Mixins required for Stage 3, full Dedicated Server compatibility, and safe item/death recovery.
-
-## ADR-010: Building Guide VBO Ownership
-- **Status:** Accepted
-- **Context:** Building Guide shape previews need GPU-side cached geometry, while stale native buffers can leak VRAM after a settings change or chunk/world unload.
-- **Decision:** `GuideVboManager` owns `VertexBuffer`s keyed by dimension and position. It rebuilds only when the geometry version changes and closes buffers on rebuild, `GuideBlockEntity#setRemoved()`, `onChunkUnloaded()`, and client `LevelEvent.Unload`.
-- **Consequences:** Guide previews avoid per-frame mesh uploads and release native memory at every lifecycle boundary.
-
-## ADR-011: Canvas Face Colors Through Baked Model Data
-- **Status:** Accepted
-- **Context:** Canvas stores six independent face colors, but block tint handlers alone cannot select a different color for every face.
-- **Decision:** `CanvasBlockEntity` exposes a copied `int[6]` via `ModelProperty<int[]>`; `CanvasBakedModel` implements `IDynamicBakedModel` and assigns a face tint index. Paint and clean operations call `requestModelDataUpdate()` and `level.sendBlockUpdated(...)`; a block color handler resolves the matching face color.
-- **Consequences:** Chunk meshes rebuild with the correct face colors without a per-frame BER or mutable model-data array sharing.
-
-## ADR-012: Sky Blocks Use the Built-In Portal Render Type
-- **Status:** Accepted
-- **Context:** Sky Blocks need animated portal faces and must render without relying on GL stencil state that conflicts with Sodium and Iris.
-- **Decision:** A static `SkyBlockEntity` has no ticker; its client renderer draws exposed faces through `MultiBufferSource` and `RenderType.endPortal()`. The inverted variant follows the original powered XOR inverted activation rule.
-- **Consequences:** Portal rendering stays on Minecraft's supported render pipeline and uses no legacy OpenGL stencil buffer.
-
-## ADR-013: Trophy Entity Cache and Failure Isolation
-- **Status:** Accepted
-- **Context:** Trophy models may represent vanilla or third-party entity types, and creating an entity each frame or allowing one broken renderer to escape can cause severe client issues.
-- **Decision:** `TrophyBlockEntityRenderer` caches one client entity per entity-type ID and clears the cache on client level unload. Entity creation and rendering are protected by `try-catch (Throwable)`; the selected ID is stored in immutable `TrophyData` and copied to block drops.
-- **Consequences:** Trophy types persist through placement and drops, and incompatible entity renderers do not take down the client.
-
-## ADR-011: Stage 5 Soft Compat, Clean-Room Sounds, and Server Safety
-- **Context:** Stage 5 introduces Curios/JEI/Jade integrations, 28 legacy `.ogg` sound references, and remote/redstone automation blocks (`Cursor`, `BlockBreaker`, `BlockPlacer`).
-- **Decision:**
-  1. Declare Curios, JEI, and Jade strictly as `compileOnly` dependencies in `build.gradle` and isolate all integration code behind `ModList.get().isLoaded(...)` in `com.openblocks.compat.*`.
-  2. Omit all 28 unverified `.ogg` sound files from `src/main/resources/` and map gameplay sounds to native vanilla `SoundEvents` (documented in `docs/ASSET_AUDIT.md`).
-  3. Enforce `level.isLoaded(...)` and `Config.CURSOR_MAX_DISTANCE` in `CursorItem`, rising-edge redstone triggers (`!wasPowered && powered`) and `destroySpeed >= 0` checks in `BlockBreakerBlock`/`BlockPlacerBlock`, and immutable `DataComponentType` records for `CannonTargetData`, `CursorTargetData`, and `HeightMapData`.
-- **Consequences:** The mod launches cleanly in environments without optional compat mods, emits zero missing-sound warnings, and carries zero unverified third-party audio assets.
-
-## ADR-012: Final Acceptance Audit Hardening (`v0.1.0-beta.1`)
-- **Context:** Final acceptance inspection across all 8 risk zones checked packet handlers, DataComponents, texture completeness, optional dependency metadata, and real dedicated server lifecycle.
-- **Decision:** Added missing `Config.isFeatureEnabled(...)` guards to `VacuumHopperSidePayload` and `ElevatorTeleportPayload`, added `level.isLoaded(pos)` check to `GuideConfigPayload`, declared optional `curios`/`jei`/`jade` dependencies in `neoforge.mods.toml`, bumped `gradle.properties` to `0.1.0-beta.1`, and expanded GameTest coverage via `AcceptanceGameTests` (32 total GameTests).
-- **Consequences:** All 7 menu screens, all multi-block BlockEntities, all 64 model textures, Dedicated Server startup/shutdown (`runServer`), and negative/security invariants are verified for release `v0.1.0-beta.1`.
+- **Context:** Unnecessary Mixins increase mod incompatibility and break across minor updates.
+- **Decision:** Use native Fabric API events and hooks first (`UseBlockCallback`, `PlayerBlockBreakEvents`, `ServerLivingEntityEvents`, `EntitySleepEvents`, `AttachmentRegistry`, etc.). Only add a Mixin to `openblocks.mixins.json` when no Fabric API event covers the requirement (e.g., `DevNull` item pickup interception or specific `Grave`/player death hooks if needed), and document every Mixin with its rationale in this file.
+- **Consequences:** Minimal bytecode surface and maximum compatibility with Sodium, Lithium, and modpacks.

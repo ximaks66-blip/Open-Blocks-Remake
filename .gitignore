@@ -7,7 +7,7 @@ build/
 run/
 run-data/
 out/
-src/generated/resources/.cache/
+src/main/generated/.cache/
 
 # IDEs & Editors
 .idea/

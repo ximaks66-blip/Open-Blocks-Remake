@@ -1,9 +1,0 @@
-{
-  "parent": "minecraft:block/orientable_with_bottom",
-  "textures": {
-    "bottom": "openblocks:block/xp_bottler_bottom",
-    "front": "openblocks:block/xp_bottler_front",
-    "side": "openblocks:block/xp_bottler_sides",
-    "top": "openblocks:block/xp_bottler_top"
-  }
-}

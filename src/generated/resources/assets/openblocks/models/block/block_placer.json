@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "front": "openblocks:block/block_placer_front",
-    "side": "openblocks:block/block_placer_side",
-    "top": "openblocks:block/block_placer_back"
-  }
-}

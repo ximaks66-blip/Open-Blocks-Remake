@@ -1,64 +1,43 @@
 package com.openblocks.gametest;
 
-import com.openblocks.Config;
-import com.openblocks.OpenBlocks;
-import com.openblocks.core.condition.FeatureEnabledCondition;
-import net.minecraft.core.registries.BuiltInRegistries;
+import com.openblocks.OpenBlocksConfig;
+import com.openblocks.core.condition.FeatureEnabledResourceCondition;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
-@GameTestHolder(OpenBlocks.MOD_ID)
-@PrefixGameTestTemplate(false)
-public final class FoundationGameTests {
-    private FoundationGameTests() {}
+/**
+ * Stage 0 Fabric GameTests validating core config and resource conditions inside a real server environment.
+ */
+public class FoundationGameTests implements FabricGameTest {
 
-    @GameTest(template = "empty")
-    public static void configAndRegistriesLoaded(GameTestHelper helper) {
-        helper.assertTrue(Config.COMMON_SPEC.isLoaded(), "Config.COMMON_SPEC should be loaded");
-        helper.assertTrue(
-            NeoForgeRegistries.CONDITION_SERIALIZERS.containsKey(OpenBlocks.id("feature_enabled")),
-            "FeatureEnabledCondition should be registered"
-        );
-        helper.assertTrue(
-            BuiltInRegistries.CREATIVE_MODE_TAB.containsKey(OpenBlocks.id("main")),
-            "Main CreativeModeTab should be registered"
-        );
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void configInitializesWithDefaults(GameTestHelper helper) {
+        helper.assertTrue(OpenBlocksConfig.isLoaded(), "OpenBlocksConfig should be loaded during mod init");
+        helper.assertTrue(OpenBlocksConfig.hasFeature("elevator"), "elevator flag must exist");
+        helper.assertTrue(OpenBlocksConfig.isFeatureEnabled("elevator"), "elevator flag must default to true");
+        helper.assertTrue(OpenBlocksConfig.isFeatureEnabled("liquid_xp"), "liquid_xp flag must default to true");
+        helper.assertFalse(OpenBlocksConfig.isFeatureEnabled("nonexistent_feature"), "unknown flag must return false");
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
-    public static void featureEnabledConditionRespectsFlag(GameTestHelper helper) {
-        FeatureEnabledCondition elevatorCondition = new FeatureEnabledCondition("elevator");
-        helper.assertTrue(
-            elevatorCondition.test(ICondition.IContext.EMPTY),
-            "Elevator feature flag should default to true"
-        );
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void featureEnabledConditionRespectsFlag(GameTestHelper helper) {
+        FeatureEnabledResourceCondition elevatorCondition = new FeatureEnabledResourceCondition("elevator");
+        FeatureEnabledResourceCondition unknownCondition = new FeatureEnabledResourceCondition("nonexistent_feature");
 
-        boolean original = Config.ENABLE_ELEVATOR.get();
         try {
-            Config.ENABLE_ELEVATOR.set(false);
-            helper.assertFalse(
-                elevatorCondition.test(ICondition.IContext.EMPTY),
-                "FeatureEnabledCondition should return false when flag is disabled"
-            );
-            Config.ENABLE_ELEVATOR.set(true);
-            helper.assertTrue(
-                elevatorCondition.test(ICondition.IContext.EMPTY),
-                "FeatureEnabledCondition should return true when flag is re-enabled"
-            );
+            OpenBlocksConfig.setFeatureOverride("elevator", true);
+            helper.assertTrue(elevatorCondition.test(null), "Condition must pass when feature is enabled");
+
+            OpenBlocksConfig.setFeatureOverride("elevator", false);
+            helper.assertFalse(elevatorCondition.test(null), "Condition must fail when feature is disabled");
+
+            helper.assertFalse(unknownCondition.test(null), "Unknown feature condition must fail");
         } finally {
-            Config.ENABLE_ELEVATOR.set(original);
+            OpenBlocksConfig.clearFeatureOverrides();
         }
 
-        FeatureEnabledCondition unknownCondition = new FeatureEnabledCondition("non_existent_feature");
-        helper.assertFalse(
-            unknownCondition.test(ICondition.IContext.EMPTY),
-            "Unknown feature keys must evaluate to false"
-        );
         helper.succeed();
     }
 }

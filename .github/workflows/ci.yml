@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, feat/* ]
   pull_request:
     branches: [ main ]
 
@@ -26,11 +26,14 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Compile common and client sources
+        run: ./gradlew compileJava compileClientJava --no-daemon
+
       - name: Run unit tests
         run: ./gradlew test --no-daemon
 
       - name: Run DataGen
-        run: ./gradlew runData --no-daemon
+        run: ./gradlew runDatagen --no-daemon
 
       - name: Build mod JAR
         run: ./gradlew build --no-daemon

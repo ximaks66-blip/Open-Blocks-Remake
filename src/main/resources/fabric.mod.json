@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "openblocks",
+  "version": "${version}",
+  "name": "OpenBlocks Modern",
+  "description": "Clean-room modern rewrite of OpenBlocks for Minecraft 1.21.1 (Fabric)",
+  "authors": [
+    "OpenBlocks Modern Contributors"
+  ],
+  "contact": {
+    "sources": "https://github.com/openblocks/openblocks-modern"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.openblocks.OpenBlocks"
+    ],
+    "client": [
+      "com.openblocks.client.OpenBlocksClient"
+    ],
+    "fabric-datagen": [
+      "com.openblocks.datagen.OpenBlocksDataGenerator"
+    ],
+    "fabric-gametest": [
+      "com.openblocks.gametest.FoundationGameTests"
+    ]
+  },
+  "mixins": [
+    "openblocks.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "trinkets": "*",
+    "jei": "*",
+    "jade": "*"
+  }
+}

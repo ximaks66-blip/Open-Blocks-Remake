@@ -3,6 +3,7 @@ package com.openblocks.core.util;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -84,5 +85,51 @@ class XpUtilsTest {
         assertEquals(19, XpUtils.liquidRemainder(19));
         assertEquals(0, XpUtils.liquidRemainder(20));
         assertEquals(15, XpUtils.liquidRemainder(55));
+    }
+
+    @Test
+    void fabricDropletsConstantsAndRoundTripMatchBucketStandard() {
+        assertEquals(81_000L, FluidConstants.BUCKET);
+        assertEquals(81L, XpUtils.DROPLETS_PER_MB);
+        assertEquals(1_620L, XpUtils.XP_TO_DROPLETS_RATIO);
+
+        // Core equivalence: 50 XP == 1,000 mB == 81,000 droplets == 1 Bucket
+        long fiftyXpDroplets = XpUtils.xpToDroplets(50);
+        assertEquals(FluidConstants.BUCKET, fiftyXpDroplets);
+        assertEquals(81_000L, fiftyXpDroplets);
+        assertEquals(1_000L, XpUtils.dropletsToMb(fiftyXpDroplets));
+        assertEquals(50, XpUtils.dropletsToXp(fiftyXpDroplets));
+
+        // Round-trip across XP -> droplets -> mB -> droplets -> XP
+        for (int xp : new int[] {1, 8, 16, 50, 1395, 30970}) {
+            long droplets = XpUtils.xpToDroplets(xp);
+            long mb = XpUtils.dropletsToMb(droplets);
+            assertEquals(XpUtils.xpToLiquid(xp), mb);
+            assertEquals(droplets, XpUtils.mbToDroplets(mb));
+            assertEquals(xp, XpUtils.dropletsToXp(droplets));
+        }
+    }
+
+    @Test
+    void fabricDropletsHandleNonPositiveSubUnitAndOverflow() {
+        assertEquals(0L, XpUtils.xpToDroplets(-1));
+        assertEquals(0L, XpUtils.xpToDroplets(0));
+
+        assertEquals(0, XpUtils.dropletsToXp(-1620L));
+        assertEquals(0, XpUtils.dropletsToXp(0L));
+        assertEquals(0, XpUtils.dropletsToXp(1619L));
+        assertEquals(1, XpUtils.dropletsToXp(1620L));
+        assertEquals(1, XpUtils.dropletsToXp(3239L));
+        assertEquals(2, XpUtils.dropletsToXp(3240L));
+
+        assertEquals(0L, XpUtils.dropletsToMb(-81L));
+        assertEquals(0L, XpUtils.dropletsToMb(0L));
+        assertEquals(0L, XpUtils.dropletsToMb(80L));
+        assertEquals(1L, XpUtils.dropletsToMb(81L));
+
+        assertEquals(0L, XpUtils.mbToDroplets(-5L));
+        assertEquals(0L, XpUtils.mbToDroplets(0L));
+        assertEquals(Long.MAX_VALUE, XpUtils.mbToDroplets(Long.MAX_VALUE));
+        assertEquals(Integer.MAX_VALUE, XpUtils.dropletsToXp(Long.MAX_VALUE));
     }
 }

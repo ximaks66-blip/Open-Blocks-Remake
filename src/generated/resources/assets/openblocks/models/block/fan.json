@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "front": "openblocks:block/fan_blades",
-    "side": "openblocks:block/fan_frame",
-    "top": "openblocks:block/fan_frame"
-  }
-}

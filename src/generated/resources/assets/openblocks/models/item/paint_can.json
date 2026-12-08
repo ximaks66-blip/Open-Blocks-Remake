@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "openblocks:block/paint_can_front",
-    "layer1": "openblocks:block/paint_can_side"
-  }
-}

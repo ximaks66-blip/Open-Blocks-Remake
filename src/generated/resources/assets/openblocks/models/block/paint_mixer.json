@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "bottom": "openblocks:block/paint_can_bottom",
-    "side": "openblocks:block/paint_mixer",
-    "top": "openblocks:block/paint_can_top"
-  }
-}

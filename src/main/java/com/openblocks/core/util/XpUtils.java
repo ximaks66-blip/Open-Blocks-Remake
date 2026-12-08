@@ -1,14 +1,22 @@
 package com.openblocks.core.util;
 
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Exact vanilla Minecraft 1.21.1 experience math and Liquid XP conversion utilities.
+ * Exact vanilla Minecraft 1.21.1 experience math and Fabric Liquid XP conversion utilities.
  *
- * <p>Standard ecosystem exchange rate: {@code 1 XP = 20 mB} ({@link #XP_TO_MB_RATIO}).
+ * <p>Ecosystem exchange rates:
+ * <ul>
+ *   <li>{@code 1 Bucket = 1,000 mB = 81,000 droplets} ({@link FluidConstants#BUCKET})</li>
+ *   <li>{@code 1 mB = 81 droplets} ({@link #DROPLETS_PER_MB})</li>
+ *   <li>{@code 1 XP = 20 mB = 1,620 droplets} ({@link #XP_TO_DROPLETS_RATIO})</li>
+ * </ul>
  */
 public final class XpUtils {
     public static final int XP_TO_MB_RATIO = 20;
+    public static final long DROPLETS_PER_MB = FluidConstants.BUCKET / 1000L;
+    public static final long XP_TO_DROPLETS_RATIO = FluidConstants.BUCKET / 50L;
 
     private static final int MAX_SAFE_LEVEL = 21863;
     private static final int XP_AT_LEVEL_16 = 352;
@@ -137,5 +145,48 @@ public final class XpUtils {
             return 0;
         }
         return mb % XP_TO_MB_RATIO;
+    }
+
+    /**
+     * Converts experience points into Fabric fluid droplets ({@code 1 XP = 1,620 droplets}).
+     */
+    public static long xpToDroplets(int xp) {
+        if (xp <= 0) {
+            return 0L;
+        }
+        return (long) xp * XP_TO_DROPLETS_RATIO;
+    }
+
+    /**
+     * Converts Fabric fluid droplets into whole experience points (floor division, clamped to {@link Integer#MAX_VALUE}).
+     */
+    public static int dropletsToXp(long droplets) {
+        if (droplets <= 0L) {
+            return 0;
+        }
+        return (int) Math.min(Integer.MAX_VALUE, droplets / XP_TO_DROPLETS_RATIO);
+    }
+
+    /**
+     * Converts Fabric fluid droplets into display millibuckets ({@code 81 droplets = 1 mB}).
+     */
+    public static long dropletsToMb(long droplets) {
+        if (droplets <= 0L) {
+            return 0L;
+        }
+        return droplets / DROPLETS_PER_MB;
+    }
+
+    /**
+     * Converts millibuckets into Fabric fluid droplets with overflow clamping.
+     */
+    public static long mbToDroplets(long mb) {
+        if (mb <= 0L) {
+            return 0L;
+        }
+        if (mb > Long.MAX_VALUE / DROPLETS_PER_MB) {
+            return Long.MAX_VALUE;
+        }
+        return mb * DROPLETS_PER_MB;
     }
 }

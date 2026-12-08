@@ -1,4 +1,4 @@
-# OpenBlocks Modern (`v0.1.0-beta.1`)
+# Open Blocks Remake (`v0.1.0-beta.1`)
 
 Clean-room rewrite of **OpenBlocks** for **Minecraft 1.21.1** on **NeoForge** (Java 21).
 

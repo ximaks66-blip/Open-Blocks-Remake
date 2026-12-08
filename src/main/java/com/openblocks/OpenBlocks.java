@@ -51,7 +51,7 @@ public final class OpenBlocks {
         modEventBus.addListener(DataGenerators::gatherData);
         modEventBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(CompatBootstrap::init));
 
-        LOGGER.info("OpenBlocks Modern foundation initialized.");
+        LOGGER.info("Open Blocks Remake foundation initialized.");
     }
 
     public static ResourceLocation id(String path) {

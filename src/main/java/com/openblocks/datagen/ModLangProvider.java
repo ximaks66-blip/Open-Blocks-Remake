@@ -25,7 +25,7 @@ public class ModLangProvider extends LanguageProvider {
     }
 
     private void addEnglish() {
-        add("itemGroup.openblocks.main", "OpenBlocks Modern");
+        add("itemGroup.openblocks.main", "Open Blocks Remake");
         for (DyeColor color : DyeColor.values()) {
             add(ModBlocks.ELEVATORS.get(color).get(), englishColorName(color) + " Elevator");
         }
@@ -115,7 +115,7 @@ public class ModLangProvider extends LanguageProvider {
     }
 
     private void addRussian() {
-        add("itemGroup.openblocks.main", "OpenBlocks Modern");
+        add("itemGroup.openblocks.main", "Open Blocks Remake");
         for (DyeColor color : DyeColor.values()) {
             add(ModBlocks.ELEVATORS.get(color).get(), russianColorName(color) + " лифт");
         }

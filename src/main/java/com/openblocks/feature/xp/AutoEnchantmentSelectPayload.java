@@ -41,6 +41,7 @@ public record AutoEnchantmentSelectPayload(BlockPos pos, int slotIndex) implemen
             ServerPlayer player = context.player();
             if (!(player.containerMenu instanceof AutoEnchantmentTableMenu menu)
                 || !menu.getBlockPos().equals(payload.pos())
+                || !player.serverLevel().isLoaded(payload.pos())
                 || player.distanceToSqr(Vec3.atCenterOf(payload.pos())) > 64.0) {
                 return;
             }

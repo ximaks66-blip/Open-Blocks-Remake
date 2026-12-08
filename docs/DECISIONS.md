@@ -99,3 +99,13 @@
   3. **Droplets Transfer API:** `XpBottlerBlockEntity`, `AutoAnvilBlockEntity`, `AutoEnchantmentTableBlockEntity`, and `SprinklerBlockEntity` operate internally in droplets (`long`) using `SingleFluidStorage` and `InventoryStorage`, exposing `FluidStorage.SIDED` / `ItemStorage.SIDED` and converting to mB solely for GUI `ContainerData` and Jade display via `XpUtils.dropletsToMb(long)`.
   4. **Audio Hygiene:** Zero `.ogg` sound assets added; all feedback uses vanilla `SoundEvents`.
 - **Consequences:** Runtime-optional mod compat with zero hard dependencies, zero new Mixins beyond ADR-010, and clean Fabric Transfer API compliance.
+
+## ADR-013: Deep Acceptance Audit & v0.1.0-beta.1+fabric.1.21.1 Readiness (2026-12-08)
+
+- **Context:** Prior to tagging `v0.1.0-beta.1+fabric.1.21.1` on `feat/fabric-stage-5-final-features-compat`, conducted a full release-gate audit covering server network payload validation, generated texture resolution, automated integration coverage across Stages 3–5, dedicated server boot (`runServer`), Dist Safety, and Mixin minimalism.
+- **Decision:**
+  1. **Payload Hardening:** Added `player.serverLevel().isLoaded(payload.pos())` validation alongside existing distance (`<= 64.0`) and open-menu checks on `PaintMixerMixPayload` and `AutoEnchantmentSelectPayload`.
+  2. **Acceptance Integration Suite:** Added `AcceptanceGameTests` (7 `@GameTest` scenarios covering Hang Glider/Sleeping Bag lifecycle, Inverted Sky Block + Canvas paint/cleanup, Auto Anvil droplets repair, Auto Enchantment Table bookshelf scaling, Sprinkler/Item Cannon/Pointer/Button/Target/Heal Block flows, Golden Egg/Mini-Me/Cartographer/Map Projector flows, and negative security validation) for a total of 35 GameTests.
+  3. **Dedicated Server Smoke-Test:** Verified `.\gradlew.bat runServer --args="--nogui"` boots cleanly (`Done (0.801s)!`) with `openblocks 0.1.0-beta.1+fabric.1.21.1`, zero mod/mixin/recipe/tag/command errors, and shuts down cleanly via `stop` (exit 0). Vanilla DFU log notices for `luggage` and `mini_me` (`No data fixer registered`) are expected for non-DFU custom mod entities and non-fatal.
+  4. **Resource & Mixin Compliance:** Verified 100% texture path resolution across all generated model `.json` files, 0 client imports in `src/main/java/`, 0 `.ogg` files in `src/main/resources/`, 0 `TODO`/`FIXME`/`UnsupportedOperationException` stubs, and strictly 2 minimal `@Inject` mixins (`ItemEntityPickupMixin`, `PlayerDropEquipmentMixin`).
+- **Consequences:** Release `0.1.0-beta.1+fabric.1.21.1` meets all `AGENTS.md` and Quality Gate criteria for Fabric 1.21.1.

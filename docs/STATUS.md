@@ -95,3 +95,16 @@
 - `test`: exit 0 (`32` JUnit 5 теста пройдено: `XpUtilsTest` `17`, `FanMathTest` `2`, `GuideShapeTest` `4`, `PaintColorMathTest` `3`, `BallisticsMathTest` `3`, `XpMachineMathTest` `3`; `0` failures, `0` errors, `0` skipped).
 - `runGametest`: exit 0 (`28/28` Fabric GameTests пройдено за `1.932 s` в чистом рантайме без Trinkets/JEI/Jade: `2` Foundation + `6` `Stage1GameTests` + `5` `Stage2GameTests` + `5` `Stage3GameTests` + `5` `Stage4GameTests` + `5` `Stage5GameTests`).
 - `build`: exit 0 (`build/libs/openblocks-fabric-0.1.0-fabric.0.jar`, `777,317` bytes).
+
+## Deep Acceptance Audit (`v0.1.0-beta.1+fabric.1.21.1`)
+
+- **Hardening & Versioning:** `PaintMixerMixPayload` and `AutoEnchantmentSelectPayload` hardened with `player.serverLevel().isLoaded(payload.pos())`; `gradle.properties` updated to `mod_version=0.1.0-beta.1+fabric.1.21.1`.
+- **Integration Coverage:** Added `AcceptanceGameTests` (`7` `@GameTest` scenarios covering Stage 3–5 flows and negative security checks) registered in `fabric.mod.json`.
+- **Zero-Error Gate:**
+  - `runDatagen`: exit 0 (`366` generated files under `src/main/generated/`; `69/69` `.textures` paths resolved to `.png`, `0` missing).
+  - `compileJava compileClientJava`: exit 0 (`0` client imports in `src/main/java/`, `0` `.ogg` files in `src/main/resources/`, `0` stub markers, `7` `MenuScreens.register` calls, strictly `2` `@Inject` mixins).
+  - `test`: exit 0 (`32` JUnit 5 tests passed: `XpUtilsTest` `17`, `FanMathTest` `2`, `GuideShapeTest` `4`, `PaintColorMathTest` `3`, `BallisticsMathTest` `3`, `XpMachineMathTest` `3`; `0` failures, `0` errors, `0` skipped).
+  - `runGametest`: exit 0 (`35/35` Fabric GameTests passed in `3.978 s`: `2` Foundation + `6` `Stage1GameTests` + `5` `Stage2GameTests` + `5` `Stage3GameTests` + `5` `Stage4GameTests` + `5` `Stage5GameTests` + `7` `AcceptanceGameTests`).
+  - `runServer` Smoke-Test (`--nogui`): exit 0 (`Done (0.801s)!`, zero mod/mixin/recipe/tag/command errors, clean `stop`).
+  - `build`: exit 0 (`build/libs/openblocks-fabric-0.1.0-beta.1+fabric.1.21.1.jar`, `788,097` bytes; `openblocks-fabric-0.1.0-beta.1+fabric.1.21.1-sources.jar`, `509,325` bytes).
+- **Documentation & Status:** `ADR-013` recorded in `docs/DECISIONS.md`; `README.md` and `CHANGELOG.md` updated for Fabric `1.21.1`. **Done / Ready for `v0.1.0-beta.1+fabric.1.21.1`**.

@@ -67,6 +67,7 @@ public final class ModLootTableProvider {
             dropSelf(ModBlocks.VACUUM_HOPPER.get());
             dropSelf(ModBlocks.XP_DRAIN.get());
             dropSelf(ModBlocks.XP_SHOWER.get());
+            add(ModBlocks.GRAVE.get(), LootTable.lootTable());
         }
 
         @Override

@@ -125,6 +125,51 @@ public class ModRecipeProvider extends RecipeProvider {
             .define('o', Tags.Items.OBSIDIANS)
             .unlockedBy("has_obsidian", has(Tags.Items.OBSIDIANS))
             .save(xpShowerOut, OpenBlocks.id("xp_shower"));
+
+        RecipeOutput gliderOut = recipeOutput.withConditions(new FeatureEnabledCondition("hang_glider"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.GLIDER_WING.get())
+            .pattern(" sl")
+            .pattern("sll")
+            .pattern("lll")
+            .define('s', Tags.Items.RODS_WOODEN)
+            .define('l', Items.LEATHER)
+            .unlockedBy("has_leather", has(Items.LEATHER))
+            .save(gliderOut, OpenBlocks.id("glider_wing"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, ModItems.HANG_GLIDER.get())
+            .pattern("wsw")
+            .define('s', Tags.Items.RODS_WOODEN)
+            .define('w', ModItems.GLIDER_WING.get())
+            .unlockedBy("has_glider_wing", has(ModItems.GLIDER_WING.get()))
+            .save(gliderOut, OpenBlocks.id("hang_glider"));
+
+        RecipeOutput luggageOut = recipeOutput.withConditions(new FeatureEnabledCondition("luggage"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.LUGGAGE.get())
+            .pattern("sds")
+            .pattern("scs")
+            .pattern("sss")
+            .define('s', Tags.Items.RODS_WOODEN)
+            .define('d', Tags.Items.GEMS_DIAMOND)
+            .define('c', Tags.Items.CHESTS_WOODEN)
+            .unlockedBy("has_diamond", has(Tags.Items.GEMS_DIAMOND))
+            .save(luggageOut, OpenBlocks.id("luggage"));
+
+        RecipeOutput sleepingBagOut = recipeOutput.withConditions(new FeatureEnabledCondition("sleeping_bag"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.SLEEPING_BAG.get())
+            .pattern("cc ")
+            .pattern("www")
+            .pattern("ccw")
+            .define('c', ItemTags.WOOL_CARPETS)
+            .define('w', ItemTags.WOOL)
+            .unlockedBy("has_wool", has(ItemTags.WOOL))
+            .save(sleepingBagOut, OpenBlocks.id("sleeping_bag"));
+
+        RecipeOutput devNullOut = recipeOutput.withConditions(new FeatureEnabledCondition("dev_null"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.TOOLS, ModItems.DEV_NULL.get())
+            .requires(Tags.Items.COBBLESTONES)
+            .requires(Items.APPLE)
+            .unlockedBy("has_apple", has(Items.APPLE))
+            .save(devNullOut, OpenBlocks.id("dev_null"));
     }
 
     private static Item woolForColor(DyeColor color) {

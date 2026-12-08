@@ -127,5 +127,29 @@ public class ModBlockStateProvider extends BlockStateProvider {
             .end();
         horizontalBlock(ModBlocks.XP_SHOWER.get(), xpShowerModel);
         simpleBlockItem(ModBlocks.XP_SHOWER.get(), xpShowerModel);
+
+        ModelFile graveModel = models().withExistingParent("grave", mcLoc("block/block"))
+            .texture("front", modLoc("block/grave_front"))
+            .texture("back", modLoc("block/grave_back"))
+            .texture("base", modLoc("block/grave_base"))
+            .texture("particle", "#base")
+            .element()
+            .from(1.0F, 0.0F, 1.0F)
+            .to(15.0F, 3.0F, 15.0F)
+            .allFaces((dir, face) -> face.texture("#base"))
+            .end()
+            .element()
+            .from(3.0F, 3.0F, 10.0F)
+            .to(13.0F, 15.0F, 14.0F)
+            .allFaces((dir, face) -> face.texture(
+                switch (dir) {
+                    case NORTH -> "#front";
+                    case SOUTH -> "#back";
+                    default -> "#base";
+                }
+            ))
+            .end();
+        horizontalBlock(ModBlocks.GRAVE.get(), graveModel);
+        simpleBlockItem(ModBlocks.GRAVE.get(), graveModel);
     }
 }

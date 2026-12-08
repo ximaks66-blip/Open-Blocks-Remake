@@ -28,11 +28,11 @@
 | XP Bottler | Этап 2 | Not Started | Pending | Pending | Наполнение бутылочек опыта из Liquid XP |
 | Auto Anvil | Этап 2 | Not Started | Pending | Pending | Автоматическая наковальня на Liquid XP |
 | Auto Enchantment Table | Этап 2 | Not Started | Pending | Pending | Автоматическое зачарование на Liquid XP |
-| Grave | Этап 3 | Not Started | Pending | Pending | Бэкап инвентаря, `/ob_inventory restore`, `LOWEST`, `keepInventory`, Curios |
-| Hang Glider | Этап 3 | Not Started | Pending | Pending | Полёт, клиентский рендер, опционально Curios |
-| Luggage | Этап 3 | Not Started | Pending | Pending | Сундук-питомец, сбор дропа |
-| Sleeping Bag | Этап 3 | Not Started | Pending | Pending | Сон без сброса точки возрождения |
-| Dev Null | Этап 3 | Not Started | Pending | Pending | Автоподбор и уничтожение лишних блоков |
+| Grave | Этап 3 | Done | Done | `Stage3GameTests` (1 тест) | `LOWEST`, защита `BlockEntity`/бедрока/пустоты, `keepInventory`, сжатые бэкапы + `/ob_inventory`, `IGraveExtraInventoryProvider` |
+| Hang Glider | Этап 3 | Done | Done | `Stage3GameTests` (1 тест) | `AttachmentType` + `GliderSyncPayload`, единая физика, `GliderLayerRenderer` |
+| Luggage | Этап 3 | Done | Done | `Stage3GameTests` (1 тест) | 27/54 слота, неуязвимость, AI, перенос в `LuggageData`, `LuggageModel` + `LuggageRenderer` |
+| Sleeping Bag | Этап 3 | Done | Done | `Stage3GameTests` (1 тест) | Zero-Mixin (`PlayerSetSpawnEvent` + `CanContinueSleepingEvent` + `PlayerWakeUpEvent`) |
+| Dev Null | Этап 3 | Done | Done | `Stage3GameTests` (1 тест) | `DevNullData`, перехват `ItemEntityPickupEvent.Pre`, установка блока, `DevNullScreen` |
 | Cursor | Этап 3 | Not Started | Pending | Pending | Удалённое взаимодействие с блоками |
 | Golden Egg | Этап 3 | Not Started | Pending | Pending | Мини-миньон / пасхалка |
 | Building Guide | Этап 4 | Not Started | Pending | Pending | Голографические фигуры-ориентиры |

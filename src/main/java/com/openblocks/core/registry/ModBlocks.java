@@ -4,6 +4,7 @@ import com.openblocks.OpenBlocks;
 import com.openblocks.feature.beartrap.BearTrapBlock;
 import com.openblocks.feature.elevator.ElevatorBlock;
 import com.openblocks.feature.fan.FanBlock;
+import com.openblocks.feature.grave.GraveBlock;
 import com.openblocks.feature.sponge.SpongeBlock;
 import com.openblocks.feature.tank.TankBlock;
 import com.openblocks.feature.vacuum.VacuumHopperBlock;
@@ -52,6 +53,8 @@ public final class ModBlocks {
         BLOCKS.register("vacuum_hopper", VacuumHopperBlock::new);
     public static final DeferredBlock<XpDrainBlock> XP_DRAIN = BLOCKS.register("xp_drain", XpDrainBlock::new);
     public static final DeferredBlock<XpShowerBlock> XP_SHOWER = BLOCKS.register("xp_shower", XpShowerBlock::new);
+
+    public static final DeferredBlock<GraveBlock> GRAVE = BLOCKS.register("grave", GraveBlock::new);
 
     private ModBlocks() {}
 

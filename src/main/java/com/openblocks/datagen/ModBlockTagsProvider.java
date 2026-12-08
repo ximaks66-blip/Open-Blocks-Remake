@@ -37,7 +37,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
             ModBlocks.TANK.get(),
             ModBlocks.VACUUM_HOPPER.get(),
             ModBlocks.XP_DRAIN.get(),
-            ModBlocks.XP_SHOWER.get()
+            ModBlocks.XP_SHOWER.get(),
+            ModBlocks.GRAVE.get()
         );
     }
 }

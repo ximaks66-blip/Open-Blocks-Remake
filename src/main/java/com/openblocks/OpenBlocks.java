@@ -2,12 +2,14 @@ package com.openblocks;
 
 import com.mojang.logging.LogUtils;
 import com.openblocks.core.network.ModNetworking;
+import com.openblocks.core.registry.ModAttachments;
 import com.openblocks.core.registry.ModBlockEntities;
 import com.openblocks.core.registry.ModBlocks;
 import com.openblocks.core.registry.ModCapabilities;
 import com.openblocks.core.registry.ModConditions;
 import com.openblocks.core.registry.ModCreativeTabs;
 import com.openblocks.core.registry.ModDataComponents;
+import com.openblocks.core.registry.ModEntities;
 import com.openblocks.core.registry.ModFluids;
 import com.openblocks.core.registry.ModItems;
 import com.openblocks.core.registry.ModMenus;
@@ -31,6 +33,8 @@ public final class OpenBlocks {
         ModBlocks.register(modEventBus);
         ModItems.register(modEventBus);
         ModBlockEntities.register(modEventBus);
+        ModEntities.register(modEventBus);
+        ModAttachments.register(modEventBus);
         ModDataComponents.register(modEventBus);
         ModFluids.register(modEventBus);
         ModMenus.register(modEventBus);

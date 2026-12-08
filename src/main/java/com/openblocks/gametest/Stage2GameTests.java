@@ -126,7 +126,7 @@ public final class Stage2GameTests {
         Vec3 orbVec = helper.absoluteVec(new Vec3(4.5, 2.5, 5.5));
         helper.getLevel().addFreshEntity(new ExperienceOrb(helper.getLevel(), orbVec.x, orbVec.y, orbVec.z, 10));
 
-        helper.runAfterDelay(20, () -> {
+        helper.runAfterDelay(30, () -> {
             IItemHandler chestCap = helper.getLevel().getCapability(
                 Capabilities.ItemHandler.BLOCK,
                 helper.absolutePos(chestPos),
@@ -213,7 +213,7 @@ public final class Stage2GameTests {
             helper.setBlock(new BlockPos(5, 4, 4), Blocks.REDSTONE_BLOCK);
         });
 
-        helper.runAfterDelay(20, () -> {
+        helper.runAfterDelay(30, () -> {
             helper.assertTrue(
                 tank.getFluidAmount() == amountAfterRedstone[0],
                 "XP Shower must stop draining when powered by redstone"

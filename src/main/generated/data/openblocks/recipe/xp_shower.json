@@ -1,0 +1,26 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "openblocks:feature_enabled",
+      "feature": "xp_shower"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "i": {
+      "tag": "c:ingots/iron"
+    },
+    "o": {
+      "tag": "c:obsidians"
+    }
+  },
+  "pattern": [
+    "iii",
+    "  o"
+  ],
+  "result": {
+    "count": 1,
+    "id": "openblocks:xp_shower"
+  }
+}

@@ -26,6 +26,9 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
         getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_PICKAXE)
             .add(ModBlocks.FAN)
-            .add(ModBlocks.BEAR_TRAP);
+            .add(ModBlocks.BEAR_TRAP)
+            .add(ModBlocks.VACUUM_HOPPER)
+            .add(ModBlocks.XP_DRAIN)
+            .add(ModBlocks.XP_SHOWER);
     }
 }

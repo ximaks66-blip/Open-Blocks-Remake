@@ -1,6 +1,7 @@
 package com.openblocks.core.network;
 
 import com.openblocks.feature.elevator.ElevatorTeleportPayload;
+import com.openblocks.feature.vacuum.VacuumHopperSidePayload;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
@@ -13,5 +14,8 @@ public final class ModNetworking {
     public static void init() {
         PayloadTypeRegistry.playC2S().register(ElevatorTeleportPayload.TYPE, ElevatorTeleportPayload.STREAM_CODEC);
         ServerPlayNetworking.registerGlobalReceiver(ElevatorTeleportPayload.TYPE, ElevatorTeleportPayload::handleOnServer);
+
+        PayloadTypeRegistry.playC2S().register(VacuumHopperSidePayload.TYPE, VacuumHopperSidePayload.STREAM_CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(VacuumHopperSidePayload.TYPE, VacuumHopperSidePayload::handleOnServer);
     }
 }

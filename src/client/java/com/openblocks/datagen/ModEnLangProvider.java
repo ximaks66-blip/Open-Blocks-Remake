@@ -21,6 +21,7 @@ public class ModEnLangProvider extends FabricLanguageProvider {
     public void generateTranslations(HolderLookup.Provider registryLookup, TranslationBuilder builder) {
         builder.add("itemGroup.openblocks.main", "OpenBlocks Modern");
 
+        // Stage 1
         for (DyeColor color : DyeColor.values()) {
             builder.add(ModBlocks.ELEVATORS.get(color), formatColorEn(color) + " Elevator");
         }
@@ -29,6 +30,17 @@ public class ModEnLangProvider extends FabricLanguageProvider {
         builder.add(ModItems.SPONGE_ON_A_STICK, "Sponge on a Stick");
         builder.add(ModBlocks.FAN, "Fan");
         builder.add(ModBlocks.BEAR_TRAP, "Bear Trap");
+
+        // Stage 2
+        builder.add(ModBlocks.LIQUID_XP, "Liquid XP");
+        builder.add(ModItems.LIQUID_XP_BUCKET, "Liquid XP Bucket");
+        builder.add(ModBlocks.TANK, "Tank");
+        builder.add(ModBlocks.VACUUM_HOPPER, "Vacuum Hopper");
+        builder.add(ModBlocks.XP_DRAIN, "XP Drain");
+        builder.add(ModBlocks.XP_SHOWER, "XP Shower");
+        builder.add("container.openblocks.vacuum_hopper", "Vacuum Hopper");
+        builder.add("tooltip.openblocks.tank.fluid", "%s: %s / %s mB");
+        builder.add("tooltip.openblocks.vacuum_hopper.xp", "Liquid XP: %s / %s mB");
     }
 
     private static String formatColorEn(DyeColor color) {

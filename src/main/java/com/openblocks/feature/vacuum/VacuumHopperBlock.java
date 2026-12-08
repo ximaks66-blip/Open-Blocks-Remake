@@ -1,0 +1,84 @@
+package com.openblocks.feature.vacuum;
+
+import com.openblocks.OpenBlocksConfig;
+import com.openblocks.core.registry.ModBlockEntities;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Vacuum Hopper block that attracts nearby items and XP orbs, stores them, and auto-exports to configured sides.
+ */
+public class VacuumHopperBlock extends Block implements EntityBlock {
+    public static final VoxelShape SHAPE = Block.box(2.0, 2.0, 2.0, 14.0, 14.0, 14.0);
+
+    public VacuumHopperBlock() {
+        super(Properties.of()
+            .mapColor(MapColor.COLOR_BLACK)
+            .strength(2.5F)
+            .sound(SoundType.METAL)
+            .noOcclusion()
+            .requiresCorrectToolForDrops());
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(
+        BlockState state,
+        Level level,
+        BlockPos pos,
+        Player player,
+        BlockHitResult hitResult
+    ) {
+        if (!OpenBlocksConfig.isFeatureEnabled("vacuum_hopper")) {
+            return InteractionResult.PASS;
+        }
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof VacuumHopperBlockEntity hopper) {
+            player.openMenu(hopper);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof VacuumHopperBlockEntity hopper) {
+            hopper.dropContents(level, pos);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new VacuumHopperBlockEntity(pos, state);
+    }
+
+    @Override
+    public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(
+        Level level,
+        BlockState state,
+        BlockEntityType<T> type
+    ) {
+        if (level.isClientSide || type != ModBlockEntities.VACUUM_HOPPER) {
+            return null;
+        }
+        return (lvl, pos, st, be) -> VacuumHopperBlockEntity.serverTick(lvl, pos, st, (VacuumHopperBlockEntity) be);
+    }
+}

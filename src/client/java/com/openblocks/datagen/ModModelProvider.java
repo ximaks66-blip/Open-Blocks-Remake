@@ -16,6 +16,7 @@ import net.minecraft.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.data.models.blockstates.PropertyDispatch;
 import net.minecraft.data.models.blockstates.Variant;
 import net.minecraft.data.models.blockstates.VariantProperties;
+import net.minecraft.data.models.model.ModelLocationUtils;
 import net.minecraft.data.models.model.ModelTemplates;
 import net.minecraft.data.models.model.TextureMapping;
 import net.minecraft.data.models.model.TextureSlot;
@@ -23,7 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 
 /**
- * Generates blockstate, block model, and item model JSON files for Stage 1.
+ * Generates blockstate, block model, and item model JSON files for Stages 1–2.
  */
 public class ModModelProvider extends FabricModelProvider {
     public ModModelProvider(FabricDataOutput output) {
@@ -32,7 +33,7 @@ public class ModModelProvider extends FabricModelProvider {
 
     @Override
     public void generateBlockStateModels(BlockModelGenerators generators) {
-        // 1. Elevator base + 16 tinted variants
+        // === Stage 1 ===
         ResourceLocation elevatorBase = OpenBlocks.id("block/elevator_base");
         generators.modelOutput.accept(elevatorBase, ModModelProvider::createElevatorBaseModel);
 
@@ -44,10 +45,8 @@ public class ModModelProvider extends FabricModelProvider {
             generators.delegateItemModel(block, modelId);
         }
 
-        // 2. Sponge
         generators.createTrivialCube(ModBlocks.SPONGE);
 
-        // 3. Fan (horizontal orientable)
         TextureMapping fanTextures = new TextureMapping()
             .put(TextureSlot.FRONT, OpenBlocks.id("block/fan_blades"))
             .put(TextureSlot.SIDE, OpenBlocks.id("block/fan_frame"))
@@ -61,7 +60,6 @@ public class ModModelProvider extends FabricModelProvider {
         );
         generators.delegateItemModel(ModBlocks.FAN, fanModel);
 
-        // 4. Bear Trap (open / closed + horizontal facing)
         ResourceLocation bearTrapOpen = OpenBlocks.id("block/bear_trap_open");
         ResourceLocation bearTrapClosed = OpenBlocks.id("block/bear_trap_closed");
         generators.modelOutput.accept(bearTrapOpen, ModModelProvider::createBearTrapOpenModel);
@@ -90,11 +88,55 @@ public class ModModelProvider extends FabricModelProvider {
             MultiVariantGenerator.multiVariant(ModBlocks.BEAR_TRAP).with(bearTrapDispatch)
         );
         generators.delegateItemModel(ModBlocks.BEAR_TRAP, bearTrapOpen);
+
+        // === Stage 2 ===
+        ResourceLocation liquidXpModel = ModelTemplates.PARTICLE_ONLY.create(
+            ModBlocks.LIQUID_XP,
+            TextureMapping.particle(OpenBlocks.id("block/xp_juice_still")),
+            generators.modelOutput
+        );
+        generators.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(ModBlocks.LIQUID_XP, liquidXpModel));
+
+        generators.createTrivialCube(ModBlocks.TANK);
+
+        ResourceLocation vacuumModel = OpenBlocks.id("block/vacuum_hopper");
+        generators.modelOutput.accept(
+            vacuumModel,
+            () -> createSingleBoxBlockModel(2, 2, 2, 14, 14, 14, "openblocks:block/vacuum_hopper")
+        );
+        generators.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(ModBlocks.VACUUM_HOPPER, vacuumModel));
+        generators.delegateItemModel(ModBlocks.VACUUM_HOPPER, vacuumModel);
+
+        ResourceLocation xpDrainModel = OpenBlocks.id("block/xp_drain");
+        generators.modelOutput.accept(
+            xpDrainModel,
+            () -> createSingleBoxBlockModel(0, 0, 0, 16, 1, 16, "openblocks:block/xp_drain")
+        );
+        generators.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(ModBlocks.XP_DRAIN, xpDrainModel));
+        generators.delegateItemModel(ModBlocks.XP_DRAIN, xpDrainModel);
+
+        ResourceLocation xpShowerModel = OpenBlocks.id("block/xp_shower");
+        generators.modelOutput.accept(
+            xpShowerModel,
+            () -> createSingleBoxBlockModel(6, 6, 8, 10, 10, 16, "openblocks:block/xp_shower")
+        );
+        generators.blockStateOutput.accept(
+            MultiVariantGenerator.multiVariant(
+                ModBlocks.XP_SHOWER,
+                Variant.variant().with(VariantProperties.MODEL, xpShowerModel)
+            ).with(BlockModelGenerators.createHorizontalFacingDispatch())
+        );
+        generators.delegateItemModel(ModBlocks.XP_SHOWER, xpShowerModel);
     }
 
     @Override
     public void generateItemModels(ItemModelGenerators generators) {
         generators.generateFlatItem(ModItems.SPONGE_ON_A_STICK, ModelTemplates.FLAT_HANDHELD_ITEM);
+        ModelTemplates.FLAT_ITEM.create(
+            ModelLocationUtils.getModelLocation(ModItems.LIQUID_XP_BUCKET),
+            TextureMapping.layer0(OpenBlocks.id("item/xp_bucket")),
+            generators.output
+        );
     }
 
     private static VariantProperties.Rotation rotationFor(Direction dir) {
@@ -110,6 +152,25 @@ public class ModModelProvider extends FabricModelProvider {
     private static JsonObject createParentedModel(ResourceLocation parent) {
         JsonObject root = new JsonObject();
         root.addProperty("parent", parent.toString());
+        return root;
+    }
+
+    private static JsonObject createSingleBoxBlockModel(
+        double fromX, double fromY, double fromZ,
+        double toX, double toY, double toZ,
+        String texture
+    ) {
+        JsonObject root = new JsonObject();
+        root.addProperty("parent", "minecraft:block/block");
+
+        JsonObject textures = new JsonObject();
+        textures.addProperty("all", texture);
+        textures.addProperty("particle", "#all");
+        root.add("textures", textures);
+
+        JsonArray elements = new JsonArray();
+        elements.add(createBoxElement(fromX, fromY, fromZ, toX, toY, toZ, "#all", false, -1));
+        root.add("elements", elements);
         return root;
     }
 

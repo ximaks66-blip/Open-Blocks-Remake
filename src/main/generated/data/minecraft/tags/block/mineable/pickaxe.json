@@ -1,6 +1,9 @@
 {
   "values": [
     "openblocks:fan",
-    "openblocks:bear_trap"
+    "openblocks:bear_trap",
+    "openblocks:vacuum_hopper",
+    "openblocks:xp_drain",
+    "openblocks:xp_shower"
   ]
 }

@@ -55,3 +55,14 @@
   - **Vanilla `SoundEvents`:** Map Stage 1 gameplay audio to vanilla `SoundEvents` (`ENDERMAN_TELEPORT` for Elevator, `SPONGE_ABSORB` / `FIRE_EXTINGUISH` for Sponge, `IRON_TRAPDOOR_CLOSE` / `IRON_TRAPDOOR_OPEN` for Bear Trap) per `docs/ASSET_AUDIT.md`.
   - **Sponge Lava Behavior:** Controlled via `spongeBurnOnLava` in `OpenBlocksConfig` (default `true`, matching NeoForge 1:1).
 - **Consequences:** Full compile-time Dist Safety (`splitEnvironmentSourceSets()`), zero Mixins, zero missing/unlicensed audio files, and 1:1 behavioral parity with the NeoForge baseline.
+
+## ADR-009: Stage 2 Droplets Economy, Transfer API Transactions & Throttled Tank Sync
+- **Status:** Accepted
+- **Context:** Stage 2 adds Liquid XP (`c:experience`), Tank, Vacuum Hopper, XP Drain, and XP Shower on Fabric 1.21.1. Fabric Transfer API uses droplets (`1 Bucket = 81,000 droplets`) and explicit `Transaction` / `TransactionContext` lifecycles.
+- **Decision:**
+  - **Strict Droplets Storage:** `TankBlockEntity`, `VacuumHopperBlockEntity`, `XpDrainBlock`, and `XpShowerBlockEntity` store and move fluids strictly in `long` droplets (`1 XP = 20 mB = 1,620 droplets`), converting to `mB` only for GUI/tooltip display (`XpUtils.dropletsToMb`).
+  - **Immutable Item Persistence:** `TankData(FluidVariant variant, long amount)` is persisted via `ModDataComponents.TANK_DATA` and `CopyComponentsFunction` in loot tables, omitted when empty so empty tanks stack to `64`.
+  - **Equalization & Sync Throttling:** `TankBlockEntity` uses `SingleFluidStorage` + `StorageUtil.move` with position-hashed equalization intervals (`tankEqualizeInterval`) and delta sync thresholds (`tankSyncThresholdMb`).
+  - **Zero-Ticker XP Drain:** `XpDrainBlock` has no `BlockEntity` or `BlockEntityTicker`, draining standing players/orbs directly via `entityInside` into `FluidStorage.SIDED` below (`Direction.UP`).
+  - **9-Slot Vacuum Hopper & `ExtendedScreenHandlerFactory`:** `VacuumHopperBlockEntity` uses a 9-slot `SimpleContainer` + `InventoryStorage` and `SingleFluidStorage`, exposes `ItemStorage.SIDED`/`FluidStorage.SIDED`, and validates `VacuumHopperSidePayload` against `OpenBlocksConfig.isFeatureEnabled("vacuum_hopper")` and distance (`<= 8` blocks).
+- **Consequences:** Exact integer XP<->droplets accounting with zero rounding drift, rollback-safe Transfer API transactions, low TPS overhead on large Tank arrays, and zero Mixins.

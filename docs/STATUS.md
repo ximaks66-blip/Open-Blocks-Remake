@@ -20,11 +20,11 @@
 | Target | Этап 1 | Not Started | — | — | — |
 | Path | Этап 1 | Not Started | — | — | — |
 | Rope Ladder | Этап 1 | Not Started | — | — | — |
-| Vacuum Hopper | Этап 2 | Not Started | — | — | — |
-| Liquid XP (`c:experience`, ведро, droplets) | Этап 2 | Not Started | — | — | — |
-| Tank | Этап 2 | Not Started | — | — | — |
-| XP Drain | Этап 2 | Not Started | — | — | — |
-| XP Shower | Этап 2 | Not Started | — | — | — |
+| Vacuum Hopper | Этап 2 | Done | Done | `Stage2GameTests` | 9 слотов (`InventoryStorage`), `SingleFluidStorage` (droplets), стороны, Menu/Screen, `VacuumHopperSidePayload` |
+| Liquid XP (`c:experience`, ведро, droplets) | Этап 2 | Done | Done | `Stage2GameTests` | `1 XP = 20 mB = 1 620 droplets`, `c:experience`, `c:buckets`, `SimpleFluidRenderHandler` |
+| Tank | Этап 2 | Done | Done | `Stage2GameTests` | `TankData` + `copy_components`, троттлинг выравнивания, BER (`FluidVariantRendering`) |
+| XP Drain | Этап 2 | Done | Done | `Stage2GameTests` | Без `BlockEntityTicker` (`entityInside`), слив XP игрока и сфер в `FluidStorage.SIDED` снизу |
+| XP Shower | Этап 2 | Done | Done | `Stage2GameTests` | Любой `c:experience` флюид с тыла через `FluidStorage.SIDED`, пауза по редстоуну |
 | XP Bottler | Этап 2 | Not Started | — | — | — |
 | Auto Anvil | Этап 2 | Not Started | — | — | — |
 | Auto Enchantment Table | Этап 2 | Not Started | — | — | — |
@@ -63,3 +63,11 @@
 - `test`: exit 0 (`19` JUnit 5 tests passed: `XpUtilsTest`: `17`, `FanMathTest`: `2`, `0` failures/skipped).
 - `runGametest`: exit 0 (`8/8` Fabric GameTests passed in `1.207 s`: `2` Foundation + `6` `Stage1GameTests`).
 - `build`: exit 0 (`build/libs/openblocks-fabric-0.1.0-fabric.0.jar`, `156,619` bytes).
+
+## Stage 2 Verification (Liquid XP & Storage)
+
+- `runDatagen`: exit 0 (`185` generated JSON files under `src/main/generated/`, including `Tank` `copy_components` loot table, `c:experience` fluid tag, `c:buckets` item tag, conditional recipes, models, `en_us`/`ru_ru`).
+- `compileJava compileClientJava`: exit 0 (`0` `net.minecraft.client` / `net.fabricmc.fabric.api.client` imports in `src/main/java/`).
+- `test`: exit 0 (`19` JUnit 5 tests passed: `XpUtilsTest`: `17`, `FanMathTest`: `2`, `0` failures/skipped).
+- `runGametest`: exit 0 (`13/13` Fabric GameTests passed in `1.427 s`: `2` Foundation + `6` `Stage1GameTests` + `5` `Stage2GameTests`).
+- `build`: exit 0 (`build/libs/openblocks-fabric-0.1.0-fabric.0.jar`, `265,889` bytes).

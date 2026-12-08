@@ -21,6 +21,7 @@ public class ModRuLangProvider extends FabricLanguageProvider {
     public void generateTranslations(HolderLookup.Provider registryLookup, TranslationBuilder builder) {
         builder.add("itemGroup.openblocks.main", "OpenBlocks Modern");
 
+        // Stage 1
         for (DyeColor color : DyeColor.values()) {
             builder.add(ModBlocks.ELEVATORS.get(color), "Лифт (" + formatColorRu(color) + ")");
         }
@@ -29,6 +30,17 @@ public class ModRuLangProvider extends FabricLanguageProvider {
         builder.add(ModItems.SPONGE_ON_A_STICK, "Губка на палке");
         builder.add(ModBlocks.FAN, "Вентилятор");
         builder.add(ModBlocks.BEAR_TRAP, "Медвежий капкан");
+
+        // Stage 2
+        builder.add(ModBlocks.LIQUID_XP, "Жидкий опыт");
+        builder.add(ModItems.LIQUID_XP_BUCKET, "Ведро жидкого опыта");
+        builder.add(ModBlocks.TANK, "Резервуар");
+        builder.add(ModBlocks.VACUUM_HOPPER, "Вакуумная воронка");
+        builder.add(ModBlocks.XP_DRAIN, "Слив опыта");
+        builder.add(ModBlocks.XP_SHOWER, "Душ опыта");
+        builder.add("container.openblocks.vacuum_hopper", "Вакуумная воронка");
+        builder.add("tooltip.openblocks.tank.fluid", "%s: %s / %s мБ");
+        builder.add("tooltip.openblocks.vacuum_hopper.xp", "Жидкий опыт: %s / %s мБ");
     }
 
     private static String formatColorRu(DyeColor color) {

@@ -20,7 +20,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
 /**
- * Generates conditional Stage 1 recipes gated by {@code openblocks:feature_enabled}.
+ * Generates conditional Stage 1 & Stage 2 recipes gated by {@code openblocks:feature_enabled}.
  */
 public class ModRecipeProvider extends FabricRecipeProvider {
     public ModRecipeProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
@@ -29,6 +29,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 
     @Override
     public void buildRecipes(RecipeOutput exporter) {
+        // === Stage 1 ===
         RecipeOutput elevatorOut = withConditions(exporter, new FeatureEnabledResourceCondition("elevator"));
         for (DyeColor color : DyeColor.values()) {
             Item wool = woolForColor(color);
@@ -93,6 +94,43 @@ public class ModRecipeProvider extends FabricRecipeProvider {
             .define('i', ConventionalItemTags.IRON_INGOTS)
             .unlockedBy("has_iron_ingot", has(ConventionalItemTags.IRON_INGOTS))
             .save(bearTrapOut, OpenBlocks.id("bear_trap"));
+
+        // === Stage 2 ===
+        RecipeOutput tankOut = withConditions(exporter, new FeatureEnabledResourceCondition("tank"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.TANK, 2)
+            .pattern("ogo")
+            .pattern("ggg")
+            .pattern("ogo")
+            .define('o', ConventionalItemTags.OBSIDIANS)
+            .define('g', ConventionalItemTags.GLASS_PANES)
+            .unlockedBy("has_obsidian", has(ConventionalItemTags.OBSIDIANS))
+            .save(tankOut, OpenBlocks.id("tank"));
+
+        RecipeOutput vacuumOut = withConditions(exporter, new FeatureEnabledResourceCondition("vacuum_hopper"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, ModItems.VACUUM_HOPPER)
+            .requires(Items.HOPPER)
+            .requires(ConventionalItemTags.OBSIDIANS)
+            .requires(Items.ENDER_EYE)
+            .unlockedBy("has_hopper", has(Items.HOPPER))
+            .save(vacuumOut, OpenBlocks.id("vacuum_hopper"));
+
+        RecipeOutput xpDrainOut = withConditions(exporter, new FeatureEnabledResourceCondition("xp_drain"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.XP_DRAIN)
+            .pattern("iii")
+            .pattern("iii")
+            .pattern("iii")
+            .define('i', Items.IRON_BARS)
+            .unlockedBy("has_iron_bars", has(Items.IRON_BARS))
+            .save(xpDrainOut, OpenBlocks.id("xp_drain"));
+
+        RecipeOutput xpShowerOut = withConditions(exporter, new FeatureEnabledResourceCondition("xp_shower"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.XP_SHOWER)
+            .pattern("iii")
+            .pattern("  o")
+            .define('i', ConventionalItemTags.IRON_INGOTS)
+            .define('o', ConventionalItemTags.OBSIDIANS)
+            .unlockedBy("has_obsidian", has(ConventionalItemTags.OBSIDIANS))
+            .save(xpShowerOut, OpenBlocks.id("xp_shower"));
     }
 
     private static Item woolForColor(DyeColor color) {

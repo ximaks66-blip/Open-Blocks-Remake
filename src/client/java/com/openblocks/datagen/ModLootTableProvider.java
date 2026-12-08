@@ -1,14 +1,20 @@
 package com.openblocks.datagen;
 
 import com.openblocks.core.registry.ModBlocks;
+import com.openblocks.core.registry.ModDataComponents;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 
 /**
- * Generates block loot tables for Stage 1 blocks.
+ * Generates block loot tables for Stage 1 & Stage 2 blocks (including {@code copy_components} for Tank).
  */
 public class ModLootTableProvider extends FabricBlockLootTableProvider {
     public ModLootTableProvider(FabricDataOutput dataOutput, CompletableFuture<HolderLookup.Provider> registryLookup) {
@@ -23,5 +29,26 @@ public class ModLootTableProvider extends FabricBlockLootTableProvider {
         dropSelf(ModBlocks.SPONGE);
         dropSelf(ModBlocks.FAN);
         dropSelf(ModBlocks.BEAR_TRAP);
+
+        add(
+            ModBlocks.TANK,
+            LootTable.lootTable().withPool(
+                applyExplosionCondition(
+                    ModBlocks.TANK,
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(
+                            LootItem.lootTableItem(ModBlocks.TANK)
+                                .apply(
+                                    CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                        .include(ModDataComponents.TANK_DATA)
+                                )
+                        )
+                )
+            )
+        );
+        dropSelf(ModBlocks.VACUUM_HOPPER);
+        dropSelf(ModBlocks.XP_DRAIN);
+        dropSelf(ModBlocks.XP_SHOWER);
     }
 }

@@ -8,12 +8,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "s": {
-      "tag": "c:rods/wooden"
-    },
-    "w": {
-      "item": "minecraft:white_wool"
-    }
+    "s": "#c:rods/wooden",
+    "w": "minecraft:white_wool"
   },
   "pattern": [
     "www",
@@ -21,7 +17,6 @@
     " s "
   ],
   "result": {
-    "count": 1,
     "id": "openblocks:squeegee"
   }
 }

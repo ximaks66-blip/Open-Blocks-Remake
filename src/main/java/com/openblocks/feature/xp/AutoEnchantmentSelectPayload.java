@@ -41,11 +41,11 @@ public record AutoEnchantmentSelectPayload(BlockPos pos, int slotIndex) implemen
             ServerPlayer player = context.player();
             if (!(player.containerMenu instanceof AutoEnchantmentTableMenu menu)
                 || !menu.getBlockPos().equals(payload.pos())
-                || !player.serverLevel().isLoaded(payload.pos())
+                || !player.level().isLoaded(payload.pos())
                 || player.distanceToSqr(Vec3.atCenterOf(payload.pos())) > 64.0) {
                 return;
             }
-            if (player.serverLevel().getBlockEntity(payload.pos()) instanceof AutoEnchantmentTableBlockEntity table) {
+            if (player.level().getBlockEntity(payload.pos()) instanceof AutoEnchantmentTableBlockEntity table) {
                 table.enchantSlot(payload.slotIndex());
             }
         });

@@ -2,13 +2,16 @@
   "schemaVersion": 1,
   "id": "openblocks",
   "version": "${version}",
-  "name": "OpenBlocks Modern",
-  "description": "Clean-room modern rewrite of OpenBlocks for Minecraft 1.21.1 (Fabric)",
+  "name": "Open Blocks Remake",
+  "description": "Clean-room modern rewrite of OpenBlocks for Minecraft 26.1.2 (Fabric)",
   "authors": [
-    "OpenBlocks Modern Contributors"
+    "OpenBlocks Modern Contributors",
+    "OpenMods Team (Mikeemoo, boq)"
   ],
   "contact": {
-    "sources": "https://github.com/openblocks/openblocks-modern"
+    "homepage": "https://github.com/ximaks66-blip/Open-Blocks-Remake",
+    "sources": "https://github.com/ximaks66-blip/Open-Blocks-Remake",
+    "issues": "https://github.com/ximaks66-blip/Open-Blocks-Remake/issues"
   },
   "license": "MIT",
   "environment": "*",
@@ -22,15 +25,6 @@
     "fabric-datagen": [
       "com.openblocks.datagen.OpenBlocksDataGenerator"
     ],
-    "fabric-gametest": [
-      "com.openblocks.gametest.FoundationGameTests",
-      "com.openblocks.gametest.Stage1GameTests",
-      "com.openblocks.gametest.Stage2GameTests",
-      "com.openblocks.gametest.Stage3GameTests",
-      "com.openblocks.gametest.Stage4GameTests",
-      "com.openblocks.gametest.Stage5GameTests",
-      "com.openblocks.gametest.AcceptanceGameTests"
-    ],
     "jei_mod_plugin": [
       "com.openblocks.compat.jei.OpenBlocksJeiPlugin"
     ],
@@ -43,8 +37,8 @@
   ],
   "depends": {
     "fabricloader": ">=${loader_version}",
-    "minecraft": "~1.21.1",
-    "java": ">=21",
+    "minecraft": ">=26.1.2 <26.2-",
+    "java": ">=25",
     "fabric-api": "*"
   },
   "suggests": {

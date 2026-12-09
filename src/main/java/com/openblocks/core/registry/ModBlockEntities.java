@@ -20,6 +20,7 @@ import com.openblocks.feature.xp.AutoAnvilBlockEntity;
 import com.openblocks.feature.xp.AutoEnchantmentTableBlockEntity;
 import com.openblocks.feature.xp.XpBottlerBlockEntity;
 import com.openblocks.feature.xp.XpShowerBlockEntity;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.minecraft.core.Registry;
@@ -93,14 +94,11 @@ public final class ModBlockEntities {
 
     private static <T extends BlockEntity> BlockEntityType<T> register(
         String name,
-        BlockEntityType.BlockEntitySupplier<T> factory,
+        FabricBlockEntityTypeBuilder.Factory<T> factory,
         Block... blocks
     ) {
-        return Registry.register(
-            BuiltInRegistries.BLOCK_ENTITY_TYPE,
-            OpenBlocks.id(name),
-            BlockEntityType.Builder.of(factory, blocks).build(null)
-        );
+        BlockEntityType<T> type = FabricBlockEntityTypeBuilder.<T>create(factory, blocks).build();
+        return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, OpenBlocks.id(name), type);
     }
 
     public static void init() {

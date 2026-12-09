@@ -1,12 +1,14 @@
 package com.openblocks.feature.guide;
 
+import com.openblocks.core.util.OpenBlocksInteractionResults;
+
 import com.openblocks.OpenBlocksConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +30,7 @@ public class GuideBlock extends Block implements EntityBlock {
     private final boolean enhanced;
 
     public GuideBlock(boolean enhanced) {
-        super(BlockBehaviour.Properties.of()
+        super(com.openblocks.core.registry.ModBlocks.blockProperties(enhanced ? "enhanced_building_guide" : "building_guide")
             .mapColor(MapColor.COLOR_LIGHT_GRAY)
             .strength(1.5F)
             .sound(SoundType.STONE)
@@ -41,7 +43,7 @@ public class GuideBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(
+    protected InteractionResult useItemOn(
         ItemStack stack,
         BlockState state,
         Level level,
@@ -51,15 +53,18 @@ public class GuideBlock extends Block implements EntityBlock {
         BlockHitResult hitResult
     ) {
         if (!OpenBlocksConfig.isFeatureEnabled("building_guide")) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         }
         if (stack.getItem() instanceof DyeItem dye) {
-            if (!level.isClientSide && level.getBlockEntity(pos) instanceof GuideBlockEntity guide) {
-                guide.setColor(dye.getDyeColor().getTextureDiffuseColor() & 0xFFFFFF);
+            if (!level.isClientSide() && level.getBlockEntity(pos) instanceof GuideBlockEntity guide) {
+                String dyeName = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(dye).getPath()
+                    .replace("_dye", "");
+                guide.setColor(net.minecraft.world.item.DyeColor.byName(dyeName, net.minecraft.world.item.DyeColor.WHITE)
+                    .getTextureDiffuseColor() & 0xFFFFFF);
             }
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            return OpenBlocksInteractionResults.sidedSuccess(level.isClientSide());
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.PASS;
     }
 
     @Override
@@ -73,7 +78,7 @@ public class GuideBlock extends Block implements EntityBlock {
         if (!OpenBlocksConfig.isFeatureEnabled("building_guide")) {
             return InteractionResult.PASS;
         }
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof GuideBlockEntity guide) {
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof GuideBlockEntity guide) {
             if (player.isShiftKeyDown()) {
                 guide.cycleShape();
             } else {
@@ -86,18 +91,16 @@ public class GuideBlock extends Block implements EntityBlock {
                     guide.incrementUniformSize(1);
                 }
             }
-            player.displayClientMessage(
+            player.sendOverlayMessage(
                 Component.translatable(
                     "message.openblocks.guide.status",
                     guide.getShape().name(),
                     guide.getSizeX(),
                     guide.getSizeY(),
                     guide.getSizeZ()
-                ),
-                true
-            );
+                ));
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return OpenBlocksInteractionResults.sidedSuccess(level.isClientSide());
     }
 
     @Override

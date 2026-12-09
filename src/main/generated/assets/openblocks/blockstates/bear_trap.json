@@ -9,12 +9,10 @@
       "y": 90
     },
     "facing=north,open=false": {
-      "model": "openblocks:block/bear_trap_closed",
-      "y": 0
+      "model": "openblocks:block/bear_trap_closed"
     },
     "facing=north,open=true": {
-      "model": "openblocks:block/bear_trap_open",
-      "y": 0
+      "model": "openblocks:block/bear_trap_open"
     },
     "facing=south,open=false": {
       "model": "openblocks:block/bear_trap_closed",

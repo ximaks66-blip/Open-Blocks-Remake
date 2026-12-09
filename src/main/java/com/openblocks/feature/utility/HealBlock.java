@@ -16,7 +16,7 @@ import net.minecraft.world.level.material.MapColor;
  */
 public class HealBlock extends Block {
     public HealBlock() {
-        super(BlockBehaviour.Properties.of()
+        super(com.openblocks.core.registry.ModBlocks.blockProperties("heal_block")
             .mapColor(MapColor.COLOR_PINK)
             .strength(1.5F, 6.0F)
             .sound(SoundType.STONE)
@@ -26,7 +26,7 @@ public class HealBlock extends Block {
     @Override
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
         super.stepOn(level, pos, state, entity);
-        if (level.isClientSide || !OpenBlocksConfig.isFeatureEnabled("heal_block")) {
+        if (level.isClientSide() || !OpenBlocksConfig.isFeatureEnabled("heal_block")) {
             return;
         }
         if (entity instanceof Player player && (level.getGameTime() % 20L == 0L)) {

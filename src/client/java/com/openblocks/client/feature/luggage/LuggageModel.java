@@ -2,7 +2,7 @@ package com.openblocks.client.feature.luggage;
 
 import com.openblocks.OpenBlocks;
 import com.openblocks.feature.luggage.LuggageEntity;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -15,18 +15,17 @@ import net.minecraft.util.Mth;
 /**
  * Client-only {@link LayerDefinition} model for {@link LuggageEntity} with walking leg animation.
  */
-public class LuggageModel extends HierarchicalModel<LuggageEntity> {
+public class LuggageModel extends EntityModel<LuggageRenderState> {
     public static final ModelLayerLocation LAYER_LOCATION =
         new ModelLayerLocation(OpenBlocks.id("luggage"), "main");
 
-    private final ModelPart root;
     private final ModelPart legFrontLeft;
     private final ModelPart legFrontRight;
     private final ModelPart legBackLeft;
     private final ModelPart legBackRight;
 
     public LuggageModel(ModelPart root) {
-        this.root = root;
+        super(root);
         this.legFrontLeft = root.getChild("leg_fl");
         this.legFrontRight = root.getChild("leg_fr");
         this.legBackLeft = root.getChild("leg_bl");
@@ -72,20 +71,8 @@ public class LuggageModel extends HierarchicalModel<LuggageEntity> {
     }
 
     @Override
-    public ModelPart root() {
-        return this.root;
-    }
-
-    @Override
-    public void setupAnim(
-        LuggageEntity entity,
-        float limbSwing,
-        float limbSwingAmount,
-        float ageInTicks,
-        float netHeadYaw,
-        float headPitch
-    ) {
-        float swing = Mth.cos(limbSwing * 0.9F) * 1.2F * limbSwingAmount;
+    public void setupAnim(LuggageRenderState state) {
+        float swing = Mth.cos(state.walkAnimationPos * 0.9F) * 1.2F * state.walkAnimationSpeed;
         this.legFrontLeft.xRot = swing;
         this.legBackRight.xRot = swing;
         this.legFrontRight.xRot = -swing;

@@ -8,7 +8,7 @@ import com.openblocks.feature.vacuum.VacuumHopperMenu;
 import com.openblocks.feature.xp.AutoAnvilMenu;
 import com.openblocks.feature.xp.AutoEnchantmentTableMenu;
 import com.openblocks.feature.xp.XpBottlerMenu;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -22,43 +22,43 @@ public final class ModMenus {
     public static final MenuType<VacuumHopperMenu> VACUUM_HOPPER = Registry.register(
         BuiltInRegistries.MENU,
         OpenBlocks.id("vacuum_hopper"),
-        new ExtendedScreenHandlerType<>(VacuumHopperMenu::new, BlockPos.STREAM_CODEC)
+        new ExtendedMenuType<>(VacuumHopperMenu::new, BlockPos.STREAM_CODEC)
     );
 
     public static final MenuType<LuggageMenu> LUGGAGE = Registry.register(
         BuiltInRegistries.MENU,
         OpenBlocks.id("luggage"),
-        new ExtendedScreenHandlerType<>(LuggageMenu::new, LuggageMenu.OpeningData.STREAM_CODEC)
+        new ExtendedMenuType<>(LuggageMenu::new, LuggageMenu.OpeningData.STREAM_CODEC)
     );
 
     public static final MenuType<DevNullMenu> DEV_NULL = Registry.register(
         BuiltInRegistries.MENU,
         OpenBlocks.id("dev_null"),
-        new ExtendedScreenHandlerType<>(DevNullMenu::new, ByteBufCodecs.VAR_INT)
+        new ExtendedMenuType<>(DevNullMenu::new, ByteBufCodecs.VAR_INT)
     );
 
     public static final MenuType<PaintMixerMenu> PAINT_MIXER = Registry.register(
         BuiltInRegistries.MENU,
         OpenBlocks.id("paint_mixer"),
-        new ExtendedScreenHandlerType<>(PaintMixerMenu::new, BlockPos.STREAM_CODEC)
+        new ExtendedMenuType<>(PaintMixerMenu::new, BlockPos.STREAM_CODEC)
     );
 
     public static final MenuType<XpBottlerMenu> XP_BOTTLER = Registry.register(
         BuiltInRegistries.MENU,
         OpenBlocks.id("xp_bottler"),
-        new ExtendedScreenHandlerType<>(XpBottlerMenu::new, BlockPos.STREAM_CODEC)
+        new ExtendedMenuType<>(XpBottlerMenu::new, BlockPos.STREAM_CODEC)
     );
 
     public static final MenuType<AutoAnvilMenu> AUTO_ANVIL = Registry.register(
         BuiltInRegistries.MENU,
         OpenBlocks.id("auto_anvil"),
-        new ExtendedScreenHandlerType<>(AutoAnvilMenu::new, BlockPos.STREAM_CODEC)
+        new ExtendedMenuType<>(AutoAnvilMenu::new, BlockPos.STREAM_CODEC)
     );
 
     public static final MenuType<AutoEnchantmentTableMenu> AUTO_ENCHANTMENT_TABLE = Registry.register(
         BuiltInRegistries.MENU,
         OpenBlocks.id("auto_enchantment_table"),
-        new ExtendedScreenHandlerType<>(AutoEnchantmentTableMenu::new, BlockPos.STREAM_CODEC)
+        new ExtendedMenuType<>(AutoEnchantmentTableMenu::new, BlockPos.STREAM_CODEC)
     );
 
     private ModMenus() {}

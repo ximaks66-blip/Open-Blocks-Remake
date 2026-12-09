@@ -1,7 +1,11 @@
 package com.openblocks.feature.utility;
 
+import net.minecraft.world.level.storage.ValueInput;
+
+import net.minecraft.world.level.storage.ValueOutput;
+
 import com.openblocks.core.registry.ModBlockEntities;
-import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -19,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Block entity for {@link BlockPlacerBlock} backed by a 9-slot {@link SimpleContainer} and {@link InventoryStorage}.
+ * Block entity for {@link BlockPlacerBlock} backed by a 9-slot {@link SimpleContainer} and {@link ContainerStorage}.
  */
 public class BlockPlacerBlockEntity extends BlockEntity {
     public static final int SLOT_COUNT = 9;
@@ -37,7 +41,7 @@ public class BlockPlacerBlockEntity extends BlockEntity {
         }
     };
 
-    private final InventoryStorage itemStorage = InventoryStorage.of(this.inventory, null);
+    private final ContainerStorage itemStorage = ContainerStorage.of(this.inventory, null);
 
     public BlockPlacerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.BLOCK_PLACER, pos, state);
@@ -47,12 +51,12 @@ public class BlockPlacerBlockEntity extends BlockEntity {
         return this.inventory;
     }
 
-    public InventoryStorage getItemStorage(@Nullable Direction side) {
+    public ContainerStorage getItemStorage(@Nullable Direction side) {
         return this.itemStorage;
     }
 
     public boolean tryPlaceFrontBlock(Direction facing) {
-        if (this.level == null || this.level.isClientSide) {
+        if (this.level == null || this.level.isClientSide()) {
             return false;
         }
         BlockPos targetPos = this.worldPosition.relative(facing);
@@ -82,15 +86,15 @@ public class BlockPlacerBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        ContainerHelper.saveAllItems(tag, this.inventory.getItems(), registries);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        ContainerHelper.saveAllItems(output, this.inventory.getItems());
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
         this.inventory.clearContent();
-        ContainerHelper.loadAllItems(tag, this.inventory.getItems(), registries);
+        ContainerHelper.loadAllItems(input, this.inventory.getItems());
     }
 }

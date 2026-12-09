@@ -9,15 +9,10 @@
   "category": "misc",
   "group": "openblocks:elevator_redye",
   "ingredients": [
-    {
-      "tag": "openblocks:elevators"
-    },
-    {
-      "item": "minecraft:light_gray_dye"
-    }
+    "#openblocks:elevators",
+    "minecraft:light_gray_dye"
   ],
   "result": {
-    "count": 1,
     "id": "openblocks:light_gray_elevator"
   }
 }

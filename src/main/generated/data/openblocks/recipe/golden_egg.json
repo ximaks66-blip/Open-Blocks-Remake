@@ -8,12 +8,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "e": {
-      "item": "minecraft:egg"
-    },
-    "g": {
-      "tag": "c:ingots/gold"
-    }
+    "e": "minecraft:egg",
+    "g": "#c:ingots/gold"
   },
   "pattern": [
     "ggg",
@@ -21,7 +17,6 @@
     "ggg"
   ],
   "result": {
-    "count": 1,
     "id": "openblocks:golden_egg"
   }
 }

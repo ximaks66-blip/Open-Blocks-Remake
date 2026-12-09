@@ -8,7 +8,7 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -40,6 +40,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,7 +49,7 @@ import org.jetbrains.annotations.Nullable;
  * Sentient walking chest companion that follows its owner, collects nearby dropped items,
  * expands to 54 slots when struck by lightning, and packs into {@link LuggageItem} on Shift+Right-Click.
  */
-public class LuggageEntity extends PathfinderMob implements ExtendedScreenHandlerFactory<LuggageMenu.OpeningData> {
+public class LuggageEntity extends PathfinderMob implements ExtendedMenuProvider<LuggageMenu.OpeningData> {
     public static final int NORMAL_SLOTS = 27;
     public static final int SPECIAL_SLOTS = 54;
 
@@ -110,9 +112,9 @@ public class LuggageEntity extends PathfinderMob implements ExtendedScreenHandle
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            return super.hurt(source, amount);
+            return super.hurtServer(level, source, amount);
         }
         return false;
     }
@@ -212,7 +214,7 @@ public class LuggageEntity extends PathfinderMob implements ExtendedScreenHandle
         if (!OpenBlocksConfig.isFeatureEnabled("luggage")) {
             return InteractionResult.PASS;
         }
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             return InteractionResult.SUCCESS;
         }
 
@@ -230,25 +232,29 @@ public class LuggageEntity extends PathfinderMob implements ExtendedScreenHandle
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        CompoundTag invTag = new CompoundTag();
-        ContainerHelper.saveAllItems(invTag, this.inventory.getItems(), registryAccess());
-        tag.put(TAG_INVENTORY, invTag);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        ContainerHelper.saveAllItems(output.child(TAG_INVENTORY), this.inventory.getItems());
         if (this.ownerUuid != null) {
-            tag.putUUID(TAG_OWNER, this.ownerUuid);
+            output.putString(TAG_OWNER, this.ownerUuid.toString());
         }
-        tag.putBoolean(TAG_SPECIAL, isSpecial());
+        output.putBoolean(TAG_SPECIAL, isSpecial());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        if (tag.contains(TAG_INVENTORY)) {
-            ContainerHelper.loadAllItems(tag.getCompound(TAG_INVENTORY), this.inventory.getItems(), registryAccess());
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        input.child(TAG_INVENTORY).ifPresent(child -> ContainerHelper.loadAllItems(child, this.inventory.getItems()));
+        this.ownerUuid = input.getString(TAG_OWNER).flatMap(LuggageEntity::parseUuid).orElse(null);
+        setSpecial(input.getBooleanOr(TAG_SPECIAL, false));
+    }
+
+    private static java.util.Optional<UUID> parseUuid(String value) {
+        try {
+            return java.util.Optional.of(UUID.fromString(value));
+        } catch (IllegalArgumentException ignored) {
+            return java.util.Optional.empty();
         }
-        this.ownerUuid = tag.hasUUID(TAG_OWNER) ? tag.getUUID(TAG_OWNER) : null;
-        setSpecial(tag.getBoolean(TAG_SPECIAL));
     }
 
     @Override
@@ -322,13 +328,7 @@ public class LuggageEntity extends PathfinderMob implements ExtendedScreenHandle
                 double distSqr = this.luggage.distanceToSqr(this.owner);
                 if (distSqr >= 144.0) {
                     BlockPos targetPos = this.owner.blockPosition();
-                    this.luggage.moveTo(
-                        targetPos.getX() + 0.5,
-                        targetPos.getY(),
-                        targetPos.getZ() + 0.5,
-                        this.luggage.getYRot(),
-                        this.luggage.getXRot()
-                    );
+                    this.luggage.setPos(targetPos.getX() + 0.5, targetPos.getY(), targetPos.getZ() + 0.5);
                     this.luggage.getNavigation().stop();
                 } else {
                     this.luggage.getNavigation().moveTo(this.owner, 1.15);

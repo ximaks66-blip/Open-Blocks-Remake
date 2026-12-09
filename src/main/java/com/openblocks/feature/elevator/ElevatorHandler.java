@@ -93,7 +93,7 @@ public final class ElevatorHandler {
         double destZ = cfg.elevatorCenterOnBlock ? targetPos.getZ() + 0.5 : player.getZ();
 
         if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.teleportTo(level, destX, destY, destZ, serverPlayer.getYRot(), serverPlayer.getXRot());
+            serverPlayer.teleportTo(destX, destY, destZ);
         } else {
             player.setPos(destX, destY, destZ);
         }

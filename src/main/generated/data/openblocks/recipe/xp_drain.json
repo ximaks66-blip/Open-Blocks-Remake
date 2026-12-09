@@ -8,9 +8,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "i": {
-      "item": "minecraft:iron_bars"
-    }
+    "i": "minecraft:iron_bars"
   },
   "pattern": [
     "iii",
@@ -18,7 +16,6 @@
     "iii"
   ],
   "result": {
-    "count": 1,
     "id": "openblocks:xp_drain"
   }
 }

@@ -33,7 +33,7 @@ public class TrophyBlock extends HorizontalDirectionalBlock implements EntityBlo
     private static final VoxelShape SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 4.0, 13.0);
 
     public TrophyBlock() {
-        this(BlockBehaviour.Properties.of()
+        this(com.openblocks.core.registry.ModBlocks.blockProperties("trophy")
             .mapColor(MapColor.GOLD)
             .strength(1.5F, 6.0F)
             .sound(SoundType.METAL)
@@ -77,7 +77,7 @@ public class TrophyBlock extends HorizontalDirectionalBlock implements EntityBlo
         if (!OpenBlocksConfig.isFeatureEnabled("trophy")) {
             return InteractionResult.PASS;
         }
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
         if (level.getBlockEntity(pos) instanceof TrophyBlockEntity trophy) {
@@ -87,11 +87,11 @@ public class TrophyBlock extends HorizontalDirectionalBlock implements EntityBlo
     }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         if (level.getBlockEntity(pos) instanceof TrophyBlockEntity trophy) {
             return TrophyBlockItem.createStack(trophy.getEntityTypeId());
         }
-        return super.getCloneItemStack(level, pos, state);
+        return super.getCloneItemStack(level, pos, state, includeData);
     }
 
     @Nullable

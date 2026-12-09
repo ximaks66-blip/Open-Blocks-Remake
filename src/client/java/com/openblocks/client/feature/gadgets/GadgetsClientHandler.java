@@ -8,7 +8,7 @@ import com.openblocks.core.registry.ModItems;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 
@@ -20,7 +20,7 @@ public final class GadgetsClientHandler {
 
     public static void init() {
         EntityRendererRegistry.register(ModEntities.MINI_ME, MiniMeRenderer::new);
-        BlockEntityRenderers.register(ModBlockEntities.PROJECTOR, ProjectorBlockEntityRenderer::new);
+        BlockEntityRendererRegistry.register(ModBlockEntities.PROJECTOR, ProjectorBlockEntityRenderer::new);
 
         ClientLifecycleEvents.CLIENT_STARTED.register(client ->
             client.getSoundManager().addListener((sound, soundSet, range) -> {

@@ -1,7 +1,7 @@
 package com.openblocks.client.feature.luggage;
 
 import com.openblocks.feature.luggage.LuggageMenu;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -11,25 +11,22 @@ import net.minecraft.world.entity.player.Inventory;
  */
 public class LuggageScreen extends AbstractContainerScreen<LuggageMenu> {
     public LuggageScreen(LuggageMenu menu, Inventory playerInventory, Component title) {
-        super(menu, playerInventory, title);
+        super(menu, playerInventory, title, 176, 114 + menu.getRows() * 18);
         int rows = menu.getRows();
-        this.imageWidth = 176;
-        this.imageHeight = 114 + rows * 18;
         this.inventoryLabelY = this.imageHeight - 94;
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-        renderTooltip(guiGraphics, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         int x = this.leftPos;
         int y = this.topPos;
         guiGraphics.fill(x, y, x + this.imageWidth, y + this.imageHeight, 0xFFC6C6C6);
-        guiGraphics.renderOutline(x, y, this.imageWidth, this.imageHeight, 0xFF373737);
+        com.openblocks.client.OpenBlocksGui.drawOutline(guiGraphics,x, y, this.imageWidth, this.imageHeight, 0xFF373737);
 
         int rows = this.menu.getRows();
         for (int row = 0; row < rows; row++) {
@@ -50,7 +47,7 @@ public class LuggageScreen extends AbstractContainerScreen<LuggageMenu> {
         }
     }
 
-    private static void drawSlot(GuiGraphics guiGraphics, int x, int y) {
+    private static void drawSlot(GuiGraphicsExtractor guiGraphics, int x, int y) {
         guiGraphics.fill(x, y, x + 18, y + 18, 0xFF8B8B8B);
         guiGraphics.fill(x, y, x + 17, y + 1, 0xFF373737);
         guiGraphics.fill(x, y, x + 1, y + 17, 0xFF373737);

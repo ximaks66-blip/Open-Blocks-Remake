@@ -1,11 +1,9 @@
 package com.openblocks.compat.trinkets;
 
 import com.openblocks.feature.grave.IGraveExtraInventoryProvider;
-import dev.emi.trinkets.api.TrinketInventory;
-import dev.emi.trinkets.api.TrinketsApi;
+import eu.pb4.trinkets.api.TrinketsApi;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -22,26 +20,22 @@ public final class TrinketsCompat {
     }
 
     public static boolean hasEquippedItem(Player player, Item item) {
-        return TrinketsApi.getTrinketComponent(player)
-            .map(component -> component.isEquipped(item))
-            .orElse(false);
+        var attachment = TrinketsApi.getAttachment(player);
+        return attachment != null && attachment.isEquipped(item);
     }
 
     private static final class TrinketsGraveProvider implements IGraveExtraInventoryProvider {
         @Override
         public List<ItemStack> collectAndClearExtraDrops(ServerPlayer player) {
             List<ItemStack> collected = new ArrayList<>();
-            TrinketsApi.getTrinketComponent(player).ifPresent(component -> {
-                for (Map<String, TrinketInventory> group : component.getInventory().values()) {
-                    for (TrinketInventory inv : group.values()) {
-                        for (int i = 0; i < inv.getContainerSize(); i++) {
-                            ItemStack stack = inv.getItem(i);
-                            if (!stack.isEmpty()) {
-                                collected.add(stack.copy());
-                                inv.setItem(i, ItemStack.EMPTY);
-                            }
-                        }
-                    }
+            var attachment = TrinketsApi.getAttachment(player);
+            if (attachment == null) {
+                return collected;
+            }
+            attachment.forEach((slot, stack) -> {
+                if (!stack.isEmpty()) {
+                    collected.add(stack.copy());
+                    slot.set(ItemStack.EMPTY);
                 }
             });
             return collected;
@@ -49,16 +43,13 @@ public final class TrinketsCompat {
 
         @Override
         public void captureForBackup(ServerPlayer player, List<ItemStack> out) {
-            TrinketsApi.getTrinketComponent(player).ifPresent(component -> {
-                for (Map<String, TrinketInventory> group : component.getInventory().values()) {
-                    for (TrinketInventory inv : group.values()) {
-                        for (int i = 0; i < inv.getContainerSize(); i++) {
-                            ItemStack stack = inv.getItem(i);
-                            if (!stack.isEmpty()) {
-                                out.add(stack.copy());
-                            }
-                        }
-                    }
+            var attachment = TrinketsApi.getAttachment(player);
+            if (attachment == null) {
+                return;
+            }
+            attachment.forEach((slot, stack) -> {
+                if (!stack.isEmpty()) {
+                    out.add(stack.copy());
                 }
             });
         }

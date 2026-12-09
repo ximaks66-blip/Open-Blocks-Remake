@@ -46,7 +46,7 @@ public final class GliderHandler {
             return;
         }
         player.setAttached(ModAttachments.GLIDER_DEPLOYED, deployed);
-        if (!player.level().isClientSide && player instanceof ServerPlayer serverPlayer) {
+        if (!player.level().isClientSide() && player instanceof ServerPlayer serverPlayer) {
             GliderSyncPayload payload = new GliderSyncPayload(player.getId(), deployed);
             for (ServerPlayer tracker : PlayerLookup.tracking(serverPlayer)) {
                 if (ServerPlayNetworking.canSend(tracker, GliderSyncPayload.TYPE)) {
@@ -81,7 +81,7 @@ public final class GliderHandler {
             || player.isPassenger()
             || player.isFallFlying()
             || player.getAbilities().flying) {
-            if (!player.level().isClientSide) {
+            if (!player.level().isClientSide()) {
                 setDeployed(player, false);
             }
             return;

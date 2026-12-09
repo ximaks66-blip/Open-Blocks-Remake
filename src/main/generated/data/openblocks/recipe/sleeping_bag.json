@@ -8,12 +8,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "c": {
-      "tag": "minecraft:wool_carpets"
-    },
-    "w": {
-      "tag": "minecraft:wool"
-    }
+    "c": "#minecraft:wool_carpets",
+    "w": "#minecraft:wool"
   },
   "pattern": [
     "cc ",
@@ -21,7 +17,6 @@
     "ccw"
   ],
   "result": {
-    "count": 1,
     "id": "openblocks:sleeping_bag"
   }
 }

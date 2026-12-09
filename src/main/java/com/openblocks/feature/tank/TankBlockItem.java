@@ -1,5 +1,9 @@
 package com.openblocks.feature.tank;
 
+import java.util.function.Consumer;
+
+import net.minecraft.world.item.component.TooltipDisplay;
+
 import com.openblocks.core.registry.ModDataComponents;
 import com.openblocks.core.util.XpUtils;
 import java.util.List;
@@ -23,15 +27,15 @@ public class TankBlockItem extends BlockItem {
     public void appendHoverText(
         ItemStack stack,
         TooltipContext context,
-        List<Component> tooltipComponents,
+        TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder,
         TooltipFlag tooltipFlag
     ) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipAdder, tooltipFlag);
         TankData data = stack.get(ModDataComponents.TANK_DATA);
         if (data != null && !data.isEmpty()) {
             long mb = XpUtils.dropletsToMb(data.amount());
             long capMb = XpUtils.dropletsToMb(TankBlockEntity.getConfiguredCapacityDroplets());
-            tooltipComponents.add(
+            tooltipAdder.accept(
                 Component.translatable(
                     "tooltip.openblocks.tank.fluid",
                     FluidVariantAttributes.getName(data.variant()),

@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -27,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
  * Wall-mounted XP Shower that drains any {@code c:experience} fluid from behind it and spawns XP orbs.
  */
 public class XpShowerBlock extends Block implements EntityBlock {
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     private static final VoxelShape NORTH_SHAPE = Block.box(6.0, 6.0, 8.0, 10.0, 10.0, 16.0);
     private static final VoxelShape SOUTH_SHAPE = Block.box(6.0, 6.0, 0.0, 10.0, 10.0, 8.0);
@@ -35,7 +35,7 @@ public class XpShowerBlock extends Block implements EntityBlock {
     private static final VoxelShape EAST_SHAPE = Block.box(0.0, 6.0, 6.0, 8.0, 10.0, 10.0);
 
     public XpShowerBlock() {
-        super(Properties.of()
+        super(com.openblocks.core.registry.ModBlocks.blockProperties("xp_shower")
             .mapColor(MapColor.METAL)
             .strength(1.5F)
             .sound(SoundType.METAL)
@@ -87,7 +87,7 @@ public class XpShowerBlock extends Block implements EntityBlock {
         BlockState state,
         BlockEntityType<T> type
     ) {
-        if (level.isClientSide || type != ModBlockEntities.XP_SHOWER) {
+        if (level.isClientSide() || type != ModBlockEntities.XP_SHOWER) {
             return null;
         }
         return (lvl, pos, st, be) -> XpShowerBlockEntity.serverTick(lvl, pos, st, (XpShowerBlockEntity) be);

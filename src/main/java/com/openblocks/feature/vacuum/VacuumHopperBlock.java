@@ -1,5 +1,7 @@
 package com.openblocks.feature.vacuum;
 
+import com.openblocks.core.util.OpenBlocksInteractionResults;
+
 import com.openblocks.OpenBlocksConfig;
 import com.openblocks.core.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -27,7 +29,7 @@ public class VacuumHopperBlock extends Block implements EntityBlock {
     public static final VoxelShape SHAPE = Block.box(2.0, 2.0, 2.0, 14.0, 14.0, 14.0);
 
     public VacuumHopperBlock() {
-        super(Properties.of()
+        super(com.openblocks.core.registry.ModBlocks.blockProperties("vacuum_hopper")
             .mapColor(MapColor.COLOR_BLACK)
             .strength(2.5F)
             .sound(SoundType.METAL)
@@ -51,18 +53,18 @@ public class VacuumHopperBlock extends Block implements EntityBlock {
         if (!OpenBlocksConfig.isFeatureEnabled("vacuum_hopper")) {
             return InteractionResult.PASS;
         }
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof VacuumHopperBlockEntity hopper) {
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof VacuumHopperBlockEntity hopper) {
             player.openMenu(hopper);
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return OpenBlocksInteractionResults.sidedSuccess(level.isClientSide());
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof VacuumHopperBlockEntity hopper) {
+    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        if (level.getBlockEntity(pos) instanceof VacuumHopperBlockEntity hopper) {
             hopper.dropContents(level, pos);
         }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
     @Override
@@ -76,7 +78,7 @@ public class VacuumHopperBlock extends Block implements EntityBlock {
         BlockState state,
         BlockEntityType<T> type
     ) {
-        if (level.isClientSide || type != ModBlockEntities.VACUUM_HOPPER) {
+        if (level.isClientSide() || type != ModBlockEntities.VACUUM_HOPPER) {
             return null;
         }
         return (lvl, pos, st, be) -> VacuumHopperBlockEntity.serverTick(lvl, pos, st, (VacuumHopperBlockEntity) be);

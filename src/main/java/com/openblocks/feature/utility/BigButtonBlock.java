@@ -45,11 +45,11 @@ public class BigButtonBlock extends FaceAttachedHorizontalDirectionalBlock imple
     private static final VoxelShape EAST_SHAPE = Block.box(0.0, 2.0, 2.0, 3.0, 14.0, 14.0);
 
     public BigButtonBlock() {
-        this(BlockBehaviour.Properties.of()
+        this(com.openblocks.core.registry.ModBlocks.blockProperties("big_button")
             .mapColor(MapColor.STONE)
             .strength(0.5F)
             .sound(SoundType.STONE)
-            .noCollission());
+            .noCollision());
     }
 
     private BigButtonBlock(BlockBehaviour.Properties properties) {
@@ -96,16 +96,14 @@ public class BigButtonBlock extends FaceAttachedHorizontalDirectionalBlock imple
         if (!OpenBlocksConfig.isFeatureEnabled("big_button")) {
             return InteractionResult.PASS;
         }
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
         if (level.getBlockEntity(pos) instanceof BigButtonBlockEntity button) {
             if (player.isShiftKeyDown()) {
                 int nextTicks = button.cyclePulseTicks();
-                player.displayClientMessage(
-                    Component.translatable("message.openblocks.big_button.duration", nextTicks),
-                    true
-                );
+                player.sendOverlayMessage(
+                    Component.translatable("message.openblocks.big_button.duration", nextTicks));
                 return InteractionResult.CONSUME;
             }
             if (!state.getValue(POWERED)) {

@@ -1,4 +1,6 @@
-# Architecture Decision Records (ADR) — OpenBlocks Modern (Fabric 1.21.1)
+# Architecture Decision Records (ADR) — OpenBlocks Modern (Fabric 26.1.2)
+
+> ADR-001..013 document the completed Fabric 1.21.1 migration source. The active target is Minecraft 26.1.2 / Fabric / Java 25; current port decisions are recorded below.
 
 ## ADR-001: Mojang Mappings + Parchment (No Yarn)
 - **Status:** Accepted
@@ -109,3 +111,26 @@
   3. **Dedicated Server Smoke-Test:** Verified `.\gradlew.bat runServer --args="--nogui"` boots cleanly (`Done (0.801s)!`) with `openblocks 0.1.0-beta.1+fabric.1.21.1`, zero mod/mixin/recipe/tag/command errors, and shuts down cleanly via `stop` (exit 0). Vanilla DFU log notices for `luggage` and `mini_me` (`No data fixer registered`) are expected for non-DFU custom mod entities and non-fatal.
   4. **Resource & Mixin Compliance:** Verified 100% texture path resolution across all generated model `.json` files, 0 client imports in `src/main/java/`, 0 `.ogg` files in `src/main/resources/`, 0 `TODO`/`FIXME`/`UnsupportedOperationException` stubs, and strictly 2 minimal `@Inject` mixins (`ItemEntityPickupMixin`, `PlayerDropEquipmentMixin`).
 - **Consequences:** Release `0.1.0-beta.1+fabric.1.21.1` meets all `AGENTS.md` and Quality Gate criteria for Fabric 1.21.1.
+
+## ADR-014: Fabric Port to Minecraft 26.1.2 and Java 25
+- **Status:** Accepted
+- **Context:** Continue the complete Fabric feature set on Minecraft 26.1.2 while preserving the accepted NeoForge 26.3 branch and the completed Fabric 1.21.1 branch as independent references.
+- **Decision:** Work in a separate Git worktree/branch, target Minecraft `26.1.2`, Fabric Loader `0.20.1`, Fabric API `0.155.4+26.1.2`, Fabric Loom `1.18.2`, Gradle `9.9.3`, and Java `25`. Keep feature packages, configuration flags, MIT licensing/attribution, `c:experience`, and the Fabric Transfer API economy (`1 XP = 1,620 droplets`) intact.
+- **Consequences:** This is a standalone Fabric artifact; no files or history on the NeoForge 26.3 branch are changed.
+
+## ADR-015: Unobfuscated 26.1+ Toolchain and API Migration
+- **Status:** Accepted
+- **Context:** Minecraft 26.1+ uses unobfuscated official names and Fabric Loom no longer remaps Minecraft or mods. Fabric API 26.1 also renames client event classes, networking methods, DataGen types, and several common API entry points.
+- **Decision:** Use `net.fabricmc.fabric-loom` without `mappings {}`, switch Fabric dependencies to standard Gradle configurations (`implementation` / `compileOnly`), produce the normal `jar` task artifact, and migrate symbols against the official Fabric 26.1 porting guide and locally resolved Loom sources. Do not carry over Parchment or the 1.21 remap pipeline.
+- **Consequences:** Compile and runtime checks must validate the non-remapped artifact; the project cheatsheet records only APIs verified against this toolchain.
+
+## ADR-016: 26.1.2 Runtime API, Renderer, and Test Migration (2026-12-08)
+- **Status:** Accepted
+- **Context:** Compile-only API updates were insufficient for the 26.1.2 port. DataGen reached mod initialization and exposed missing block/item registry ids; GameTests exposed an absent arena resource and stale time, respawn, entity, and helper APIs; server verification exposed an outdated acceptance file in the run directory.
+- **Decision:**
+  1. Bind `ResourceKey` ids into `BlockBehaviour.Properties` and `Item.Properties` before constructing each registry object. Keep vanilla dyes referenced through `Items.*_DYE` in generated recipes.
+  2. Use `ValueInput`/`ValueOutput` for block-entity persistence. For renderer-thread data, return copied snapshots; Canvas returns a detached face-color array.
+  3. Use 26.1 deferred render states and `SubmitNodeCollector` for Guide lines. Remove persistent Guide VBO ownership. Keep Sky Blocks on the engine end-portal render type without direct stencil calls.
+  4. Port GameTests to typed `GameTestHelper#getBlockEntity`, `ServerPlayer.RespawnConfig`, world clock manager methods, `teleportTo`, and `EntitySpawnReason`. Store `empty_arena.nbt` under the GameTest source set and use Fabric's `maxTicks` for delayed tests.
+  5. Run dedicated-server smoke tests with `run/eula.txt` set to `eula=true` only in the local test run directory; optional integrations remain absent from runtime launches.
+- **Consequences:** Datagen, all 36 GameTests, and the dedicated-server startup/shutdown check pass on Java 25; current API examples are documented in `docs/FABRIC_26_1_2_CHEATSHEET.md`.

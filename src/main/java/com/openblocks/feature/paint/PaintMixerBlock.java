@@ -1,5 +1,7 @@
 package com.openblocks.feature.paint;
 
+import com.openblocks.core.util.OpenBlocksInteractionResults;
+
 import com.openblocks.OpenBlocksConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -7,7 +9,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
@@ -24,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
@@ -33,10 +35,10 @@ import org.jetbrains.annotations.Nullable;
  * Paint Mixer block combining milk and CMYK dyes into colored {@link PaintCanItem}s.
  */
 public class PaintMixerBlock extends Block implements EntityBlock {
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     public PaintMixerBlock() {
-        super(BlockBehaviour.Properties.of()
+        super(com.openblocks.core.registry.ModBlocks.blockProperties("paint_mixer")
             .mapColor(MapColor.METAL)
             .strength(2.5F)
             .sound(SoundType.METAL)
@@ -66,7 +68,7 @@ public class PaintMixerBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(
+    protected InteractionResult useItemOn(
         ItemStack stack,
         BlockState state,
         Level level,
@@ -76,19 +78,19 @@ public class PaintMixerBlock extends Block implements EntityBlock {
         BlockHitResult hitResult
     ) {
         if (!OpenBlocksConfig.isFeatureEnabled("paint_mixer")) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         }
         if (stack.is(Items.MILK_BUCKET) && level.getBlockEntity(pos) instanceof PaintMixerBlockEntity mixer) {
             if (mixer.canInsertMilkBucket()) {
-                if (!level.isClientSide && mixer.tryInsertMilkBucket()) {
+                if (!level.isClientSide() && mixer.tryInsertMilkBucket()) {
                     ItemStack emptyBucket = ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET));
                     player.setItemInHand(hand, emptyBucket);
                     level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
                 }
-                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                return OpenBlocksInteractionResults.sidedSuccess(level.isClientSide());
             }
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.PASS;
     }
 
     @Override
@@ -102,18 +104,18 @@ public class PaintMixerBlock extends Block implements EntityBlock {
         if (!OpenBlocksConfig.isFeatureEnabled("paint_mixer")) {
             return InteractionResult.PASS;
         }
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof PaintMixerBlockEntity mixer) {
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof PaintMixerBlockEntity mixer) {
             player.openMenu(mixer);
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return OpenBlocksInteractionResults.sidedSuccess(level.isClientSide());
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof PaintMixerBlockEntity mixer) {
+    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        if (level.getBlockEntity(pos) instanceof PaintMixerBlockEntity mixer) {
             mixer.dropContents(level, pos);
         }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
     @Override

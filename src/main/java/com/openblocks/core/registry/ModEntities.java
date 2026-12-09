@@ -6,6 +6,8 @@ import com.openblocks.feature.luggage.LuggageEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 
@@ -19,7 +21,7 @@ public final class ModEntities {
         EntityType.Builder.of(LuggageEntity::new, MobCategory.MISC)
             .sized(0.7F, 0.7F)
             .clientTrackingRange(8)
-            .build("luggage")
+            .build(ResourceKey.create(Registries.ENTITY_TYPE, OpenBlocks.id("luggage")))
     );
 
     public static final EntityType<MiniMeEntity> MINI_ME = Registry.register(
@@ -28,7 +30,7 @@ public final class ModEntities {
         EntityType.Builder.of(MiniMeEntity::new, MobCategory.CREATURE)
             .sized(0.45F, 0.9F)
             .clientTrackingRange(8)
-            .build("mini_me")
+            .build(ResourceKey.create(Registries.ENTITY_TYPE, OpenBlocks.id("mini_me")))
     );
 
     private ModEntities() {}

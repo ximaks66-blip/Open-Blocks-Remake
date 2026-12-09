@@ -1,9 +1,32 @@
-# Project Status — OpenBlocks Modern (MC 1.21.1 / Fabric)
+# Project Status — OpenBlocks Modern (Minecraft 26.1.2 / Fabric)
 
-> Legend: `Not Started` | `In Progress` | `In Review` | `Done`
-> Reference baseline: NeoForge 1.21.1 `v0.1.0-beta.1`
+> **Active target: Minecraft 26.1.2 / Fabric / Java 25.** Work is isolated on branch `codex/mc-26.1.2-fabric`; the accepted NeoForge 26.3 branch and Fabric 1.21.1 baseline are unchanged.
 
-## Stage Tracker
+## Minecraft 26.1.2 Port Tracker
+
+| Area | Status | Notes |
+| --- | --- | --- |
+| Isolated worktree and branch | Done | Based on completed `fabric/1.21.1`; NeoForge 26.3 worktree remains untouched |
+| Java 25 / Gradle 9.9.3 / Loom 1.18.2 / Loader 0.20.1 / Fabric API 0.155.4 | Done | JDK 25.0.5.1, Minecraft 26.1.2 |
+| Common and client API migration | Done | Common/client compilation passes; registry keys, persistence, payloads, client rendering and DataGen migrated |
+| DataGen, assets, and resources | Done | `runDatagen` exit 0; 373 files written/updated; 64 model files checked, 0 missing mod PNGs; 0 `.ogg` assets |
+| JUnit and GameTests | Done | 32 JUnit tests and all 36 Fabric GameTests pass |
+| Dedicated server smoke-test | Done | Loads without optional integrations, reaches `Done (2.312s)!`, clean `stop`, exit 0 |
+| Final jar | Done | `build/libs/openblocks-fabric-0.2.0-beta.1+fabric.26.1.2.jar` — 765,954 bytes |
+
+> Reference baseline: completed Fabric 1.21.1 port. The `Stage Tracker` below records feature parity and historical baseline details.
+
+## 26.1.2 Acceptance Notes
+
+- **API fixes found during runtime validation:** set registry keys on every `BlockBehaviour.Properties` and `Item.Properties` before construction; recipes now use vanilla dye items; Canvas returns a defensive render-data array; GameTests use the restored `openblocks:empty_arena` structure and Fabric's `maxTicks` attribute for delayed checks.
+- **Current rendering:** Building Guide geometry is emitted through deferred render state/collector APIs; persistent `VertexBuffer` ownership has been removed. Sky Blocks use the current end-portal render type without OpenGL stencil calls.
+- **Optional integrations:** Trinkets, JEI, and Jade are `compileOnly`/optional entrypoints. The GameTest and dedicated-server runs used only Fabric API and the mod.
+- **Item tag localization:** generated English and Russian names for the common and Trinkets item tags; verbose dedicated-server startup reports no missing translations.
+- **Zero-error gate:** `compileJava`, `compileClientJava`, `test`, `runDatagen`, `runGameTest`, dedicated `runServer --args="--nogui"`, and `build` all exit 0; JUnit 32/32 and GameTests 36/36 pass. JDK 25.0.5.1, Gradle 9.9.3, Loom 1.18.2, Loader 0.20.1, and Fabric API 0.155.4+26.1.2 were used.
+- **Final artifact:** `build/libs/openblocks-fabric-0.2.0-beta.1+fabric.26.1.2.jar` (765,954 bytes); source JAR `openblocks-fabric-0.2.0-beta.1+fabric.26.1.2-sources.jar` (489,531 bytes) is also produced.
+- **Final build:** pending the last clean verification pass.
+
+## Stage Tracker — Feature Coverage from the 1.21.1 Baseline
 
 | Фича | Этап | Статус | DataGen | Tests/GameTest | Примечания |
 | --- | --- | --- | --- | --- | --- |

@@ -1,5 +1,9 @@
 package com.openblocks.feature.grave;
 
+import net.minecraft.world.level.storage.ValueInput;
+
+import net.minecraft.world.level.storage.ValueOutput;
+
 import com.openblocks.core.registry.ModBlockEntities;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -82,7 +86,7 @@ public class GraveBlockEntity extends BlockEntity {
     }
 
     public void dropStoredItems(Level level, BlockPos pos) {
-        if (level.isClientSide || this.dropped) {
+        if (level.isClientSide() || this.dropped) {
             return;
         }
         this.dropped = true;
@@ -96,39 +100,44 @@ public class GraveBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        ListTag listTag = new ListTag();
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        ValueOutput.TypedOutputList<ItemStack> stacks = output.list(TAG_ITEMS, ItemStack.OPTIONAL_CODEC);
         for (ItemStack stack : this.items) {
             if (!stack.isEmpty()) {
-                listTag.add(stack.saveOptional(registries));
+                stacks.add(stack.copy());
             }
         }
-        tag.put(TAG_ITEMS, listTag);
-        tag.putString(TAG_OWNER_NAME, this.ownerName);
+        output.putString(TAG_OWNER_NAME, this.ownerName);
         if (this.ownerUuid != null) {
-            tag.putUUID(TAG_OWNER_UUID, this.ownerUuid);
+            output.putString(TAG_OWNER_UUID, this.ownerUuid.toString());
         }
-        tag.putLong(TAG_DEATH_TIME, this.deathTime);
-        tag.putString(TAG_DEATH_MESSAGE, this.deathMessage);
-        tag.putBoolean(TAG_DROPPED, this.dropped);
+        output.putLong(TAG_DEATH_TIME, this.deathTime);
+        output.putString(TAG_DEATH_MESSAGE, this.deathMessage);
+        output.putBoolean(TAG_DROPPED, this.dropped);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
         this.items.clear();
-        ListTag listTag = tag.getList(TAG_ITEMS, Tag.TAG_COMPOUND);
-        for (int i = 0; i < listTag.size(); i++) {
-            ItemStack stack = ItemStack.parseOptional(registries, listTag.getCompound(i));
+        for (ItemStack stack : input.listOrEmpty(TAG_ITEMS, ItemStack.OPTIONAL_CODEC)) {
             if (!stack.isEmpty()) {
-                this.items.add(stack);
+                this.items.add(stack.copy());
             }
         }
-        this.ownerName = tag.getString(TAG_OWNER_NAME);
-        this.ownerUuid = tag.hasUUID(TAG_OWNER_UUID) ? tag.getUUID(TAG_OWNER_UUID) : null;
-        this.deathTime = tag.getLong(TAG_DEATH_TIME);
-        this.deathMessage = tag.getString(TAG_DEATH_MESSAGE);
-        this.dropped = tag.getBoolean(TAG_DROPPED);
+        this.ownerName = input.getStringOr(TAG_OWNER_NAME, "");
+        this.ownerUuid = input.getString(TAG_OWNER_UUID).flatMap(GraveBlockEntity::parseUuid).orElse(null);
+        this.deathTime = input.getLongOr(TAG_DEATH_TIME, 0L);
+        this.deathMessage = input.getStringOr(TAG_DEATH_MESSAGE, "");
+        this.dropped = input.getBooleanOr(TAG_DROPPED, false);
+    }
+
+    private static java.util.Optional<UUID> parseUuid(String value) {
+        try {
+            return java.util.Optional.of(UUID.fromString(value));
+        } catch (IllegalArgumentException ignored) {
+            return java.util.Optional.empty();
+        }
     }
 }

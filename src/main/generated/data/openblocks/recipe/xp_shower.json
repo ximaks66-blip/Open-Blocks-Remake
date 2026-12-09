@@ -8,19 +8,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "i": {
-      "tag": "c:ingots/iron"
-    },
-    "o": {
-      "tag": "c:obsidians"
-    }
+    "i": "#c:ingots/iron",
+    "o": "#c:obsidians"
   },
   "pattern": [
     "iii",
     "  o"
   ],
   "result": {
-    "count": 1,
     "id": "openblocks:xp_shower"
   }
 }

@@ -1,15 +1,19 @@
 package com.openblocks.feature.paint;
 
+import net.minecraft.world.level.storage.ValueInput;
+
+import net.minecraft.world.level.storage.ValueOutput;
+
 import com.openblocks.OpenBlocksConfig;
 import com.openblocks.core.registry.ModBlockEntities;
 import com.openblocks.core.registry.ModItems;
 import com.openblocks.core.util.XpUtils;
 import java.util.Collections;
 import java.util.Iterator;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
-import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StoragePreconditions;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
@@ -25,7 +29,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.ContainerHelper;
@@ -48,7 +52,7 @@ import org.jetbrains.annotations.Nullable;
  * Block entity for {@link PaintMixerBlock} with 6 item slots, a 324,000-droplet (4 buckets) milk tank,
  * and CMYK mixing.
  */
-public class PaintMixerBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory<BlockPos> {
+public class PaintMixerBlockEntity extends BlockEntity implements ExtendedMenuProvider<BlockPos> {
     public static final int SLOT_CAN = 0;
     public static final int SLOT_MILK_BUCKET = 1;
     public static final int SLOT_CYAN = 2;
@@ -62,7 +66,7 @@ public class PaintMixerBlockEntity extends BlockEntity implements ExtendedScreen
 
     public static final TagKey<Fluid> MILK_FLUID_TAG = TagKey.create(
         Registries.FLUID,
-        ResourceLocation.fromNamespaceAndPath("c", "milk")
+        Identifier.fromNamespaceAndPath("c", "milk")
     );
 
     private static final String TAG_MILK_DROPLETS = "MilkDroplets";
@@ -86,7 +90,7 @@ public class PaintMixerBlockEntity extends BlockEntity implements ExtendedScreen
         }
     };
 
-    private final InventoryStorage itemStorage = InventoryStorage.of(this.inventory, null);
+    private final ContainerStorage itemStorage = ContainerStorage.of(this.inventory, null);
     private final MilkFluidStorage milkFluidStorage = new MilkFluidStorage();
 
     private final ContainerData dataAccess = new ContainerData() {
@@ -129,7 +133,7 @@ public class PaintMixerBlockEntity extends BlockEntity implements ExtendedScreen
         return this.inventory;
     }
 
-    public InventoryStorage getItemStorage(@Nullable Direction side) {
+    public ContainerStorage getItemStorage(@Nullable Direction side) {
         return this.itemStorage;
     }
 
@@ -234,32 +238,30 @@ public class PaintMixerBlockEntity extends BlockEntity implements ExtendedScreen
 
     private void onMilkChanged() {
         setChanged();
-        if (this.level != null && !this.level.isClientSide) {
+        if (this.level != null && !this.level.isClientSide()) {
             BlockState state = getBlockState();
             this.level.sendBlockUpdated(this.worldPosition, state, state, Block.UPDATE_CLIENTS);
         }
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        ContainerHelper.saveAllItems(tag, this.inventory.getItems(), registries);
-        tag.putLong(TAG_MILK_DROPLETS, this.milkDroplets);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        ContainerHelper.saveAllItems(output, this.inventory.getItems());
+        output.putLong(TAG_MILK_DROPLETS, this.milkDroplets);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
         this.inventory.clearContent();
-        ContainerHelper.loadAllItems(tag, this.inventory.getItems(), registries);
-        this.milkDroplets = Math.clamp(tag.getLong(TAG_MILK_DROPLETS), 0L, MILK_CAPACITY_DROPLETS);
+        ContainerHelper.loadAllItems(input, this.inventory.getItems());
+        this.milkDroplets = Math.clamp(input.getLongOr(TAG_MILK_DROPLETS, 0L), 0L, MILK_CAPACITY_DROPLETS);
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        CompoundTag tag = super.getUpdateTag(registries);
-        tag.putLong(TAG_MILK_DROPLETS, this.milkDroplets);
-        return tag;
+        return saveWithoutMetadata(registries);
     }
 
     @Override

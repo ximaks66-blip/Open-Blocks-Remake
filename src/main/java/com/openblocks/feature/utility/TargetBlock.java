@@ -34,7 +34,7 @@ public class TargetBlock extends HorizontalDirectionalBlock {
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
 
     public TargetBlock() {
-        this(BlockBehaviour.Properties.of()
+        this(com.openblocks.core.registry.ModBlocks.blockProperties("target")
             .mapColor(MapColor.METAL)
             .strength(1.5F, 4.0F)
             .sound(SoundType.METAL));
@@ -65,7 +65,7 @@ public class TargetBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
-        if (level.isClientSide || !OpenBlocksConfig.isFeatureEnabled("target")) {
+        if (level.isClientSide() || !OpenBlocksConfig.isFeatureEnabled("target")) {
             return;
         }
         int power = computeAccuracyPower(hit);

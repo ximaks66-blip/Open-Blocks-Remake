@@ -1,5 +1,7 @@
 package com.openblocks.feature.xp;
 
+import com.openblocks.core.util.OpenBlocksInteractionResults;
+
 import com.mojang.serialization.MapCodec;
 import com.openblocks.OpenBlocksConfig;
 import com.openblocks.core.registry.ModBlockEntities;
@@ -14,7 +16,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
@@ -42,7 +44,7 @@ public class XpBottlerBlock extends HorizontalDirectionalBlock implements Entity
     public static final MapCodec<XpBottlerBlock> CODEC = simpleCodec(XpBottlerBlock::new);
 
     public XpBottlerBlock() {
-        this(BlockBehaviour.Properties.of()
+        this(com.openblocks.core.registry.ModBlocks.blockProperties("xp_bottler")
             .mapColor(MapColor.METAL)
             .strength(2.5F, 6.0F)
             .sound(SoundType.METAL));
@@ -70,7 +72,7 @@ public class XpBottlerBlock extends HorizontalDirectionalBlock implements Entity
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(
+    protected InteractionResult useItemOn(
         ItemStack stack,
         BlockState state,
         Level level,
@@ -80,10 +82,10 @@ public class XpBottlerBlock extends HorizontalDirectionalBlock implements Entity
         BlockHitResult hitResult
     ) {
         if (!OpenBlocksConfig.isFeatureEnabled("xp_bottler")) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         }
         if (stack.is(ModItems.LIQUID_XP_BUCKET) && level.getBlockEntity(pos) instanceof XpBottlerBlockEntity bottler) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 try (Transaction tx = Transaction.openOuter()) {
                     long inserted = bottler.getFluidStorage(hitResult.getDirection()).insert(
                         FluidVariant.of(ModFluids.LIQUID_XP_STILL),
@@ -94,13 +96,13 @@ public class XpBottlerBlock extends HorizontalDirectionalBlock implements Entity
                         tx.commit();
                         player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET)));
                         level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                        return ItemInteractionResult.sidedSuccess(false);
+                        return OpenBlocksInteractionResults.sidedSuccess(false);
                     }
                 }
             }
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            return OpenBlocksInteractionResults.sidedSuccess(level.isClientSide());
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.PASS;
     }
 
     @Override
@@ -114,7 +116,7 @@ public class XpBottlerBlock extends HorizontalDirectionalBlock implements Entity
         if (!OpenBlocksConfig.isFeatureEnabled("xp_bottler")) {
             return InteractionResult.PASS;
         }
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
         if (level.getBlockEntity(pos) instanceof XpBottlerBlockEntity bottler) {
@@ -124,11 +126,11 @@ public class XpBottlerBlock extends HorizontalDirectionalBlock implements Entity
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof XpBottlerBlockEntity bottler) {
+    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        if (level.getBlockEntity(pos) instanceof XpBottlerBlockEntity bottler) {
             bottler.dropContents(level, pos);
         }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
     @Nullable
@@ -144,7 +146,7 @@ public class XpBottlerBlock extends HorizontalDirectionalBlock implements Entity
         BlockState state,
         BlockEntityType<T> type
     ) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return null;
         }
         return type == ModBlockEntities.XP_BOTTLER

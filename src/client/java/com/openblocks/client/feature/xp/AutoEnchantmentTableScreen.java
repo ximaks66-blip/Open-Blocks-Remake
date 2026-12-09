@@ -4,7 +4,7 @@ import com.openblocks.feature.xp.AutoEnchantmentSelectPayload;
 import com.openblocks.feature.xp.AutoEnchantmentTableMenu;
 import com.openblocks.feature.xp.XpMachineMath;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -21,9 +21,7 @@ public class AutoEnchantmentTableScreen extends AbstractContainerScreen<AutoEnch
         Inventory playerInventory,
         Component title
     ) {
-        super(menu, playerInventory, title);
-        this.imageWidth = 176;
-        this.imageHeight = 166;
+        super(menu, playerInventory, title, 176, 166);
     }
 
     @Override
@@ -57,7 +55,7 @@ public class AutoEnchantmentTableScreen extends AbstractContainerScreen<AutoEnch
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         int x = this.leftPos;
         int y = this.topPos;
         guiGraphics.fill(x, y, x + this.imageWidth, y + this.imageHeight, 0xFFC6C6C6);
@@ -76,8 +74,7 @@ public class AutoEnchantmentTableScreen extends AbstractContainerScreen<AutoEnch
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-        renderTooltip(guiGraphics, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
     }
 }

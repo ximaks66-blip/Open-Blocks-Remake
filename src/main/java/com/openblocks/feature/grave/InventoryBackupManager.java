@@ -15,11 +15,12 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
+import com.mojang.serialization.Codec;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.nbt.Tag;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -46,7 +47,7 @@ public final class InventoryBackupManager {
     }
 
     public static Optional<Path> saveBackup(ServerPlayer player, List<ItemStack> items) {
-        MinecraftServer server = player.getServer();
+        MinecraftServer server = player.level().getServer();
         if (server == null) {
             return Optional.empty();
         }
@@ -75,24 +76,19 @@ public final class InventoryBackupManager {
             Path target = dir.resolve(fileName);
 
             CompoundTag root = new CompoundTag();
-            root.putString(TAG_PLAYER_NAME, player.getGameProfile().getName());
-            root.putUUID(TAG_PLAYER_UUID, player.getUUID());
+            root.putString(TAG_PLAYER_NAME, player.getGameProfile().name());
+            root.putString(TAG_PLAYER_UUID, player.getUUID().toString());
             root.putLong(TAG_TIMESTAMP, System.currentTimeMillis());
 
-            ListTag itemList = new ListTag();
             var registries = player.registryAccess();
-            for (ItemStack stack : snapshot) {
-                if (!stack.isEmpty()) {
-                    itemList.add(stack.saveOptional(registries));
-                }
-            }
-            root.put(TAG_ITEMS, itemList);
+            var registryOps = RegistryOps.create(NbtOps.INSTANCE, registries);
+            root.store(TAG_ITEMS, ItemStack.OPTIONAL_CODEC.listOf(), registryOps, List.copyOf(snapshot));
 
             NbtIo.writeCompressed(root, target);
             pruneOldBackups(dir, player.getUUID(), OpenBlocksConfig.getData().graveMaxBackupsPerPlayer);
             return Optional.of(target);
         } catch (IOException e) {
-            OpenBlocks.LOGGER.error("Failed to write inventory backup for {}", player.getGameProfile().getName(), e);
+            OpenBlocks.LOGGER.error("Failed to write inventory backup for {}", player.getGameProfile().name(), e);
             return Optional.empty();
         }
     }
@@ -119,7 +115,7 @@ public final class InventoryBackupManager {
     }
 
     public static int restoreBackup(ServerPlayer target, @Nullable String backupFileName) {
-        MinecraftServer server = target.getServer();
+        MinecraftServer server = target.level().getServer();
         if (server == null) {
             return -1;
         }
@@ -143,11 +139,11 @@ public final class InventoryBackupManager {
 
         try {
             CompoundTag root = NbtIo.readCompressed(selected, NbtAccounter.unlimitedHeap());
-            ListTag list = root.getList(TAG_ITEMS, Tag.TAG_COMPOUND);
             var registries = target.registryAccess();
+            var registryOps = RegistryOps.create(NbtOps.INSTANCE, registries);
+            List<ItemStack> stacks = root.read(TAG_ITEMS, ItemStack.OPTIONAL_CODEC.listOf(), registryOps).orElse(List.of());
             int restored = 0;
-            for (int i = 0; i < list.size(); i++) {
-                ItemStack stack = ItemStack.parseOptional(registries, list.getCompound(i));
+            for (ItemStack stack : stacks) {
                 if (!stack.isEmpty()) {
                     if (!target.getInventory().add(stack)) {
                         target.drop(stack, false);

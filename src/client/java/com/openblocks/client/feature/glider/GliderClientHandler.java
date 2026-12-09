@@ -5,9 +5,10 @@ import com.openblocks.feature.glider.GliderHandler;
 import com.openblocks.feature.glider.GliderSyncPayload;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Entity;
 
 /**
@@ -18,7 +19,7 @@ public final class GliderClientHandler {
     private GliderClientHandler() {}
 
     public static void init() {
-        EntityModelLayerRegistry.registerModelLayer(
+        ModelLayerRegistry.registerModelLayer(
             GliderFeatureRenderer.LAYER_LOCATION,
             GliderFeatureRenderer::createLayerDefinition
         );
@@ -41,9 +42,9 @@ public final class GliderClientHandler {
             }
         });
 
-        LivingEntityFeatureRendererRegistrationCallback.EVENT.register(
+        LivingEntityRenderLayerRegistrationCallback.EVENT.register(
             (entityType, entityRenderer, registrationHelper, context) -> {
-                if (entityRenderer instanceof PlayerRenderer playerRenderer) {
+                if (entityType == EntityType.PLAYER && entityRenderer instanceof AvatarRenderer<?> playerRenderer) {
                     registrationHelper.register(
                         new GliderFeatureRenderer(
                             playerRenderer,

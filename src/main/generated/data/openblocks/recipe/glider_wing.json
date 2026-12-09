@@ -8,12 +8,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "l": {
-      "item": "minecraft:leather"
-    },
-    "s": {
-      "tag": "c:rods/wooden"
-    }
+    "l": "minecraft:leather",
+    "s": "#c:rods/wooden"
   },
   "pattern": [
     " sl",
@@ -21,7 +17,6 @@
     "lll"
   ],
   "result": {
-    "count": 1,
     "id": "openblocks:glider_wing"
   }
 }

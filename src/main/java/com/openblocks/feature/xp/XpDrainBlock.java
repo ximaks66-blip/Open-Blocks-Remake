@@ -32,7 +32,7 @@ public class XpDrainBlock extends Block {
     private static final int MAX_PLAYER_XP_PER_TICK = 4;
 
     public XpDrainBlock() {
-        super(Properties.of()
+        super(com.openblocks.core.registry.ModBlocks.blockProperties("xp_drain")
             .mapColor(MapColor.METAL)
             .strength(1.5F)
             .sound(SoundType.METAL)
@@ -46,15 +46,15 @@ public class XpDrainBlock extends Block {
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (level.isClientSide || !OpenBlocksConfig.isFeatureEnabled("xp_drain")) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, net.minecraft.world.entity.InsideBlockEffectApplier effectApplier, boolean isInside) {
+        if (level.isClientSide() || !OpenBlocksConfig.isFeatureEnabled("xp_drain")) {
             return;
         }
         tryDrainEntity(level, pos, entity);
     }
 
     public static boolean tryDrainEntity(Level level, BlockPos pos, Entity entity) {
-        if (level.isClientSide || !OpenBlocksConfig.isFeatureEnabled("xp_drain")) {
+        if (level.isClientSide() || !OpenBlocksConfig.isFeatureEnabled("xp_drain")) {
             return false;
         }
         BlockPos belowPos = pos.below();
@@ -109,7 +109,7 @@ public class XpDrainBlock extends Block {
 
         XpUtils.addPlayerXp(player, -actualXp);
         if (level.getGameTime() % 4 == 0) {
-            float pitch = 0.5F * ((level.random.nextFloat() - level.random.nextFloat()) * 0.7F + 1.8F);
+            float pitch = 0.5F * ((level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.7F + 1.8F);
             level.playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.1F, pitch);
         }
         return true;

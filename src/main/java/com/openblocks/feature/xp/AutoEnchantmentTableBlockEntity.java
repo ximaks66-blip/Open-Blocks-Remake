@@ -1,14 +1,18 @@
 package com.openblocks.feature.xp;
 
+import net.minecraft.world.level.storage.ValueInput;
+
+import net.minecraft.world.level.storage.ValueOutput;
+
 import com.openblocks.OpenBlocksConfig;
 import com.openblocks.core.registry.ModBlockEntities;
 import com.openblocks.core.registry.ModTags;
 import com.openblocks.core.util.XpUtils;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.base.SingleFluidStorage;
-import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
@@ -43,7 +47,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Block entity for {@link AutoEnchantmentTableBlock} with Fabric {@link SingleFluidStorage} (droplets).
  */
-public class AutoEnchantmentTableBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory<BlockPos> {
+public class AutoEnchantmentTableBlockEntity extends BlockEntity implements ExtendedMenuProvider<BlockPos> {
     public static final int SLOT_INPUT = 0;
     public static final int SLOT_LAPIS = 1;
     public static final int SLOT_OUTPUT = 2;
@@ -59,7 +63,7 @@ public class AutoEnchantmentTableBlockEntity extends BlockEntity implements Exte
     private int enchantSeed;
 
     private final EnchantTableContainer inventory = new EnchantTableContainer();
-    private final InventoryStorage itemStorage = InventoryStorage.of(this.inventory, null);
+    private final ContainerStorage itemStorage = ContainerStorage.of(this.inventory, null);
 
     private final SingleFluidStorage tank = new SingleFluidStorage() {
         @Override
@@ -109,7 +113,7 @@ public class AutoEnchantmentTableBlockEntity extends BlockEntity implements Exte
         return this.inventory;
     }
 
-    public InventoryStorage getItemStorage(@Nullable Direction side) {
+    public ContainerStorage getItemStorage(@Nullable Direction side) {
         return this.itemStorage;
     }
 
@@ -157,7 +161,7 @@ public class AutoEnchantmentTableBlockEntity extends BlockEntity implements Exte
     }
 
     public boolean enchantSlot(int slotIndex) {
-        if (this.level == null || this.level.isClientSide
+        if (this.level == null || this.level.isClientSide()
             || !OpenBlocksConfig.isFeatureEnabled("auto_enchantment_table")) {
             return false;
         }
@@ -186,9 +190,9 @@ public class AutoEnchantmentTableBlockEntity extends BlockEntity implements Exte
         }
 
         var enchantments = this.level.registryAccess()
-            .registryOrThrow(Registries.ENCHANTMENT)
-            .getTag(EnchantmentTags.IN_ENCHANTING_TABLE);
-        if (enchantments.isEmpty()) {
+            .lookupOrThrow(Registries.ENCHANTMENT)
+            .get(EnchantmentTags.IN_ENCHANTING_TABLE);
+        if (enchantments.isEmpty() || enchantments.get().size() == 0) {
             return false;
         }
 
@@ -210,7 +214,7 @@ public class AutoEnchantmentTableBlockEntity extends BlockEntity implements Exte
         this.inventory.removeItem(SLOT_INPUT, 1);
         this.inventory.removeItem(SLOT_LAPIS, lapisNeeded);
         this.inventory.setItem(SLOT_OUTPUT, enchanted);
-        this.enchantSeed = this.level.random.nextInt();
+        this.enchantSeed = this.level.getRandom().nextInt();
         recomputeCosts();
         this.level.playSound(null, this.worldPosition, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 0.8F, 1.0F);
         setChanged();
@@ -222,26 +226,20 @@ public class AutoEnchantmentTableBlockEntity extends BlockEntity implements Exte
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        ContainerHelper.saveAllItems(tag, this.inventory.getItems(), registries);
-        CompoundTag tankTag = new CompoundTag();
-        this.tank.writeNbt(tankTag, registries);
-        tag.put(TAG_TANK, tankTag);
-        tag.putInt(TAG_SEED, this.enchantSeed);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        ContainerHelper.saveAllItems(output, this.inventory.getItems());
+        this.tank.writeValue(output.child(TAG_TANK));
+        output.putInt(TAG_SEED, this.enchantSeed);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
         this.inventory.clearContent();
-        ContainerHelper.loadAllItems(tag, this.inventory.getItems(), registries);
-        if (tag.contains(TAG_TANK)) {
-            this.tank.readNbt(tag.getCompound(TAG_TANK), registries);
-        }
-        if (tag.contains(TAG_SEED)) {
-            this.enchantSeed = tag.getInt(TAG_SEED);
-        }
+        ContainerHelper.loadAllItems(input, this.inventory.getItems());
+        input.child(TAG_TANK).ifPresent(this.tank::readValue);
+        this.enchantSeed = input.getIntOr(TAG_SEED, this.enchantSeed);
         recomputeCosts();
     }
 

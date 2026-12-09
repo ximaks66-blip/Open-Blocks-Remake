@@ -9,15 +9,10 @@
   "category": "misc",
   "group": "openblocks:elevator_redye",
   "ingredients": [
-    {
-      "tag": "openblocks:elevators"
-    },
-    {
-      "item": "minecraft:magenta_dye"
-    }
+    "#openblocks:elevators",
+    "minecraft:magenta_dye"
   ],
   "result": {
-    "count": 1,
     "id": "openblocks:magenta_elevator"
   }
 }

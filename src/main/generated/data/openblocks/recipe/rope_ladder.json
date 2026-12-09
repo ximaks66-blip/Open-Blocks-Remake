@@ -8,15 +8,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "l": {
-      "item": "minecraft:ladder"
-    },
-    "s": {
-      "item": "minecraft:string"
-    },
-    "t": {
-      "tag": "c:rods/wooden"
-    }
+    "l": "minecraft:ladder",
+    "s": "minecraft:string",
+    "t": "#c:rods/wooden"
   },
   "pattern": [
     "s s",

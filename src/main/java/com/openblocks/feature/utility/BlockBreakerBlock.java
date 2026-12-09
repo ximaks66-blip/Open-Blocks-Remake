@@ -35,7 +35,7 @@ public class BlockBreakerBlock extends DirectionalBlock {
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
     public BlockBreakerBlock() {
-        this(BlockBehaviour.Properties.of()
+        this(com.openblocks.core.registry.ModBlocks.blockProperties("block_breaker")
             .mapColor(MapColor.STONE)
             .strength(2.5F, 6.0F)
             .sound(SoundType.STONE));
@@ -72,7 +72,7 @@ public class BlockBreakerBlock extends DirectionalBlock {
         Level level,
         BlockPos pos,
         Block neighborBlock,
-        BlockPos neighborPos,
+        net.minecraft.world.level.redstone.Orientation orientation,
         boolean movedByPiston
     ) {
         if (!(level instanceof ServerLevel serverLevel)) {

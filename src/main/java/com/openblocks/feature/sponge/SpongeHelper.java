@@ -20,7 +20,7 @@ public final class SpongeHelper {
     public record DrainResult(int drainedCount, boolean hitLava) {}
 
     public static DrainResult drainFluids(Level level, BlockPos origin, int radius, boolean triggerBlockUpdates) {
-        if (level.isClientSide || Boolean.TRUE.equals(DRAINING.get())) {
+        if (level.isClientSide() || Boolean.TRUE.equals(DRAINING.get())) {
             return new DrainResult(0, false);
         }
 

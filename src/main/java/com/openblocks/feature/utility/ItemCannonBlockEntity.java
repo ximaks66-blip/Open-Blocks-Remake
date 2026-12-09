@@ -1,7 +1,11 @@
 package com.openblocks.feature.utility;
 
+import net.minecraft.world.level.storage.ValueInput;
+
+import net.minecraft.world.level.storage.ValueOutput;
+
 import com.openblocks.core.registry.ModBlockEntities;
-import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -33,7 +37,7 @@ public class ItemCannonBlockEntity extends BlockEntity {
         }
     };
 
-    private final InventoryStorage itemStorage = InventoryStorage.of(this.inventory, null);
+    private final ContainerStorage itemStorage = ContainerStorage.of(this.inventory, null);
 
     @Nullable
     private BlockPos targetPos;
@@ -46,7 +50,7 @@ public class ItemCannonBlockEntity extends BlockEntity {
         return this.inventory;
     }
 
-    public InventoryStorage getItemStorage(@Nullable Direction side) {
+    public ContainerStorage getItemStorage(@Nullable Direction side) {
         return this.itemStorage;
     }
 
@@ -61,7 +65,7 @@ public class ItemCannonBlockEntity extends BlockEntity {
     }
 
     public boolean fireOneItem() {
-        if (this.level == null || this.level.isClientSide) {
+        if (this.level == null || this.level.isClientSide()) {
             return false;
         }
         for (int i = 0; i < this.inventory.getContainerSize(); i++) {
@@ -92,19 +96,19 @@ public class ItemCannonBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        ContainerHelper.saveAllItems(tag, this.inventory.getItems(), registries);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        ContainerHelper.saveAllItems(output, this.inventory.getItems());
         if (this.targetPos != null) {
-            tag.putLong(TAG_TARGET_POS, this.targetPos.asLong());
+            output.putLong(TAG_TARGET_POS, this.targetPos.asLong());
         }
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
         this.inventory.clearContent();
-        ContainerHelper.loadAllItems(tag, this.inventory.getItems(), registries);
-        this.targetPos = tag.contains(TAG_TARGET_POS) ? BlockPos.of(tag.getLong(TAG_TARGET_POS)) : null;
+        ContainerHelper.loadAllItems(input, this.inventory.getItems());
+        this.targetPos = input.getLong(TAG_TARGET_POS).map(BlockPos::of).orElse(null);
     }
 }

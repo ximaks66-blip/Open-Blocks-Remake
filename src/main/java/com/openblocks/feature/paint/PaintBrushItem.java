@@ -1,5 +1,11 @@
 package com.openblocks.feature.paint;
 
+import java.util.function.Consumer;
+
+import net.minecraft.world.item.component.TooltipDisplay;
+
+import com.openblocks.core.util.OpenBlocksInteractionResults;
+
 import com.openblocks.OpenBlocksConfig;
 import com.openblocks.core.registry.ModDataComponents;
 import java.util.List;
@@ -10,7 +16,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -64,20 +70,20 @@ public class PaintBrushItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack brush = player.getItemInHand(hand);
         if (!OpenBlocksConfig.isFeatureEnabled("canvas")) {
-            return InteractionResultHolder.pass(brush);
+            return InteractionResult.PASS;
         }
         InteractionHand otherHand = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
         ItemStack other = player.getItemInHand(otherHand);
         if (other.getItem() instanceof PaintCanItem) {
-            if (!level.isClientSide && dipIntoCan(brush, other, player.getAbilities().instabuild)) {
+            if (!level.isClientSide() && dipIntoCan(brush, other, player.getAbilities().instabuild)) {
                 level.playSound(null, player.blockPosition(), SoundEvents.BUCKET_EMPTY, SoundSource.PLAYERS, 0.5F, 1.3F);
             }
-            return InteractionResultHolder.sidedSuccess(brush, level.isClientSide);
+            return InteractionResult.SUCCESS;
         }
-        return InteractionResultHolder.pass(brush);
+        return InteractionResult.PASS;
     }
 
     @Override
@@ -93,21 +99,21 @@ public class PaintBrushItem extends Item {
         }
 
         if (level.getBlockEntity(context.getClickedPos()) instanceof CanvasBlockEntity canvas) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 canvas.setFaceColor(context.getClickedFace(), data.color());
                 consumeCharge(brush, data, context.getPlayer());
                 level.playSound(null, context.getClickedPos(), SoundEvents.SLIME_SQUISH_SMALL, SoundSource.BLOCKS, 0.5F, 1.2F);
             }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return OpenBlocksInteractionResults.sidedSuccess(level.isClientSide());
         }
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return isVanillaPaintable(level.getBlockState(context.getClickedPos()).getBlock(), data.color())
-                ? InteractionResult.sidedSuccess(true) : InteractionResult.PASS;
+                ? OpenBlocksInteractionResults.sidedSuccess(true) : InteractionResult.PASS;
         }
         if (recolorVanillaBlock(level, context.getClickedPos(), data.color())) {
             consumeCharge(brush, data, context.getPlayer());
             level.playSound(null, context.getClickedPos(), SoundEvents.SLIME_SQUISH_SMALL, SoundSource.BLOCKS, 0.5F, 1.2F);
-            return InteractionResult.sidedSuccess(false);
+            return OpenBlocksInteractionResults.sidedSuccess(false);
         }
         return InteractionResult.PASS;
     }
@@ -175,13 +181,13 @@ public class PaintBrushItem extends Item {
     public void appendHoverText(
         ItemStack stack,
         TooltipContext context,
-        List<Component> tooltipComponents,
+        TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder,
         TooltipFlag tooltipFlag
     ) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipAdder, tooltipFlag);
         PaintBrushData data = getData(stack);
         if (data.charges() > 0) {
-            tooltipComponents.add(
+            tooltipAdder.accept(
                 Component.translatable(
                     "tooltip.openblocks.paint_brush",
                     String.format("#%06X", data.color() & 0xFFFFFF),

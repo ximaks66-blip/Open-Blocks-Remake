@@ -18,7 +18,7 @@ import com.openblocks.feature.glider.GliderHandler;
 import com.openblocks.feature.grave.GraveCommands;
 import com.openblocks.feature.sleepingbag.SleepingBagEvents;
 import net.fabricmc.api.ModInitializer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -56,9 +56,9 @@ public class OpenBlocks implements ModInitializer {
     }
 
     /**
-     * Builds a namespaced {@link ResourceLocation} under {@value #MOD_ID}.
+     * Builds a namespaced {@link Identifier} under {@value #MOD_ID}.
      */
-    public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 }

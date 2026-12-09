@@ -33,7 +33,9 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -93,7 +95,7 @@ public final class ModBlocks {
 
         LIQUID_XP = register(
             "liquid_xp",
-            new LiquidBlock(ModFluids.LIQUID_XP_STILL, BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).lightLevel(s -> 10))
+            new LiquidBlock(ModFluids.LIQUID_XP_STILL, blockProperties("liquid_xp", BlockBehaviour.Properties.ofFullCopy(Blocks.WATER)).lightLevel(s -> 10))
         );
         TANK = register("tank", new TankBlock());
         VACUUM_HOPPER = register("vacuum_hopper", new VacuumHopperBlock());
@@ -130,6 +132,15 @@ public final class ModBlocks {
 
     private static <T extends Block> T register(String name, T block) {
         return Registry.register(BuiltInRegistries.BLOCK, OpenBlocks.id(name), block);
+    }
+
+    /** Assigns the registry key before Block construction; Minecraft 26.1 requires it for drops and description IDs. */
+    public static BlockBehaviour.Properties blockProperties(String name) {
+        return blockProperties(name, BlockBehaviour.Properties.of());
+    }
+
+    public static BlockBehaviour.Properties blockProperties(String name, BlockBehaviour.Properties properties) {
+        return properties.setId(ResourceKey.create(Registries.BLOCK, OpenBlocks.id(name)));
     }
 
     public static void init() {}

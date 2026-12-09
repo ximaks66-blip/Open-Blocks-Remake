@@ -2,7 +2,7 @@ package com.openblocks.feature.sleepingbag;
 
 import com.openblocks.core.registry.ModAttachments;
 import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
-import net.minecraft.world.InteractionResult;
+import net.fabricmc.fabric.api.util.EventResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -16,7 +16,7 @@ public final class SleepingBagEvents {
 
     public static void init() {
         EntitySleepEvents.ALLOW_BED.register((entity, sleepingPos, state, vanillaResult) ->
-            isSleepingInBag(entity) ? InteractionResult.SUCCESS : InteractionResult.PASS
+            isSleepingInBag(entity) ? EventResult.ALLOW : EventResult.PASS
         );
 
         EntitySleepEvents.MODIFY_SLEEPING_DIRECTION.register((entity, sleepingPos, sleepingDirection) ->

@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:yellow_elevator_redye"
+        "recipes": "openblocks:yellow_elevator_redye"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

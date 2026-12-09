@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:cartographer"
+        "recipes": "openblocks:cartographer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

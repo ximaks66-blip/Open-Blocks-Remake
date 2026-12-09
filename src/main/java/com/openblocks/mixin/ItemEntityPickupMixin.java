@@ -21,7 +21,7 @@ public abstract class ItemEntityPickupMixin {
     @Inject(method = "playerTouch", at = @At("HEAD"), cancellable = true)
     private void openblocks$interceptPlayerTouch(Player player, CallbackInfo ci) {
         ItemEntity self = (ItemEntity) (Object) this;
-        if (!self.level().isClientSide
+        if (!self.level().isClientSide()
             && this.pickupDelay == 0
             && !self.isRemoved()
             && DevNullEventHandler.handlePickup(player, self)) {

@@ -1,5 +1,9 @@
 package com.openblocks.feature.gadgets;
 
+import java.util.function.Consumer;
+
+import net.minecraft.world.item.component.TooltipDisplay;
+
 import com.openblocks.OpenBlocksConfig;
 import com.openblocks.core.registry.ModDataComponents;
 import java.util.ArrayList;
@@ -10,7 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,13 +34,13 @@ public class CartographerItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!OpenBlocksConfig.isFeatureEnabled("height_map")) {
-            return InteractionResultHolder.pass(stack);
+            return InteractionResult.PASS;
         }
-        if (level.isClientSide) {
-            return InteractionResultHolder.success(stack);
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
         }
 
         int centerX = player.getBlockX();
@@ -51,7 +55,7 @@ public class CartographerItem extends Item {
                 int wx = centerX + dx;
                 int wz = centerZ + dz;
                 int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, wx, wz);
-                cursor.set(wx, Math.max(level.getMinBuildHeight(), y - 1), wz);
+                cursor.set(wx, Math.max(level.getMinY(), y - 1), wz);
                 MapColor mapColor = level.getBlockState(cursor).getMapColor(level, cursor);
                 heights.add(y);
                 colors.add(mapColor.col);
@@ -60,21 +64,21 @@ public class CartographerItem extends Item {
 
         stack.set(ModDataComponents.HEIGHT_MAP_DATA, new HeightMapData(centerX, centerZ, GRID_SIZE, heights, colors));
         level.playSound(null, player.blockPosition(), SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.PLAYERS, 0.8F, 1.0F);
-        player.displayClientMessage(Component.translatable("message.openblocks.cartographer.recorded"), true);
-        return InteractionResultHolder.consume(stack);
+        player.sendOverlayMessage(Component.translatable("message.openblocks.cartographer.recorded"));
+        return InteractionResult.CONSUME;
     }
 
     @Override
     public void appendHoverText(
         ItemStack stack,
         TooltipContext context,
-        List<Component> tooltipComponents,
+        TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder,
         TooltipFlag tooltipFlag
     ) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipAdder, tooltipFlag);
         HeightMapData data = stack.get(ModDataComponents.HEIGHT_MAP_DATA);
         if (data != null) {
-            tooltipComponents.add(
+            tooltipAdder.accept(
                 Component.translatable("tooltip.openblocks.cartographer.recorded", data.centerX(), data.centerZ())
                     .withStyle(ChatFormatting.GRAY)
             );

@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:magenta_elevator"
+        "recipes": "openblocks:magenta_elevator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

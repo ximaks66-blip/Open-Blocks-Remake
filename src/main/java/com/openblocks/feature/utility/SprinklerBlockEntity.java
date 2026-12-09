@@ -1,12 +1,16 @@
 package com.openblocks.feature.utility;
 
+import net.minecraft.world.level.storage.ValueInput;
+
+import net.minecraft.world.level.storage.ValueOutput;
+
 import com.openblocks.OpenBlocksConfig;
 import com.openblocks.core.registry.ModBlockEntities;
 import com.openblocks.core.util.XpUtils;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.base.SingleFluidStorage;
-import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
@@ -23,12 +27,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BonemealableBlock;
+import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Block entity for {@link SprinklerBlock} using {@link SingleFluidStorage} (81,000 droplets) and {@link InventoryStorage}.
+ * Block entity for {@link SprinklerBlock} using {@link SingleFluidStorage} (81,000 droplets) and {@link ContainerStorage}.
  */
 public class SprinklerBlockEntity extends BlockEntity {
     public static final long TANK_CAPACITY_DROPLETS = FluidConstants.BUCKET; // 81,000 droplets (1,000 mB)
@@ -50,7 +55,7 @@ public class SprinklerBlockEntity extends BlockEntity {
         }
     };
 
-    private final InventoryStorage itemStorage = InventoryStorage.of(this.inventory, null);
+    private final ContainerStorage itemStorage = ContainerStorage.of(this.inventory, null);
 
     private final SingleFluidStorage waterTank = new SingleFluidStorage() {
         @Override
@@ -78,7 +83,7 @@ public class SprinklerBlockEntity extends BlockEntity {
         return this.inventory;
     }
 
-    public InventoryStorage getItemStorage(@Nullable Direction side) {
+    public ContainerStorage getItemStorage(@Nullable Direction side) {
         return this.itemStorage;
     }
 
@@ -118,17 +123,17 @@ public class SprinklerBlockEntity extends BlockEntity {
             6, radius * 0.4, 0.2, radius * 0.4, 0.02
         );
 
-        int dx = serverLevel.random.nextInt(radius * 2 + 1) - radius;
-        int dz = serverLevel.random.nextInt(radius * 2 + 1) - radius;
+        int dx = serverLevel.getRandom().nextInt(radius * 2 + 1) - radius;
+        int dz = serverLevel.getRandom().nextInt(radius * 2 + 1) - radius;
         for (int dy = -1; dy <= 1; dy++) {
             BlockPos targetPos = this.worldPosition.offset(dx, dy, dz);
             BlockState targetState = serverLevel.getBlockState(targetPos);
             if (targetState.getBlock() instanceof BonemealableBlock bonemealable
-                && bonemealable.isValidBonemealTarget(serverLevel, targetPos, targetState)) {
-                if (hasBonemeal || serverLevel.random.nextFloat() < 0.25F) {
-                    if (bonemealable.isBonemealSuccess(serverLevel, serverLevel.random, targetPos, targetState)) {
-                        bonemealable.performBonemeal(serverLevel, serverLevel.random, targetPos, targetState);
-                        if (hasBonemeal && serverLevel.random.nextInt(4) == 0) {
+                && bonemealable.isValidBonemealTarget(serverLevel, targetPos, targetState, BonemealSource.MOB)) {
+                if (hasBonemeal || serverLevel.getRandom().nextFloat() < 0.25F) {
+                    if (bonemealable.isBonemealSuccess(serverLevel, serverLevel.getRandom(), targetPos, targetState, BonemealSource.MOB)) {
+                        bonemealable.performBonemeal(serverLevel, serverLevel.getRandom(), targetPos, targetState, BonemealSource.MOB);
+                        if (hasBonemeal && serverLevel.getRandom().nextInt(4) == 0) {
                             this.inventory.removeItem(0, 1);
                         }
                     }
@@ -144,21 +149,17 @@ public class SprinklerBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        ContainerHelper.saveAllItems(tag, this.inventory.getItems(), registries);
-        CompoundTag tankTag = new CompoundTag();
-        this.waterTank.writeNbt(tankTag, registries);
-        tag.put(TAG_TANK, tankTag);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        ContainerHelper.saveAllItems(output, this.inventory.getItems());
+        this.waterTank.writeValue(output.child(TAG_TANK));
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
         this.inventory.clearContent();
-        ContainerHelper.loadAllItems(tag, this.inventory.getItems(), registries);
-        if (tag.contains(TAG_TANK)) {
-            this.waterTank.readNbt(tag.getCompound(TAG_TANK), registries);
-        }
+        ContainerHelper.loadAllItems(input, this.inventory.getItems());
+        input.child(TAG_TANK).ifPresent(this.waterTank::readValue);
     }
 }

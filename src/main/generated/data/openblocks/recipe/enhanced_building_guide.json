@@ -6,17 +6,10 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
-    "e": {
-      "item": "minecraft:ender_eye"
-    },
-    "g": {
-      "item": "openblocks:building_guide"
-    },
-    "i": {
-      "tag": "c:ingots/iron"
-    }
+    "e": "minecraft:ender_eye",
+    "g": "openblocks:building_guide",
+    "i": "#c:ingots/iron"
   },
   "pattern": [
     " e ",
@@ -24,7 +17,6 @@
     " g "
   ],
   "result": {
-    "count": 1,
     "id": "openblocks:enhanced_building_guide"
   }
 }

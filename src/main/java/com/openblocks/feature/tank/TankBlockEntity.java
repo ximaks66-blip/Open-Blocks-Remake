@@ -1,5 +1,9 @@
 package com.openblocks.feature.tank;
 
+import net.minecraft.world.level.storage.ValueInput;
+
+import net.minecraft.world.level.storage.ValueOutput;
+
 import com.openblocks.OpenBlocksConfig;
 import com.openblocks.core.registry.ModBlockEntities;
 import com.openblocks.core.registry.ModDataComponents;
@@ -12,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -151,7 +156,7 @@ public class TankBlockEntity extends BlockEntity {
     }
 
     private void syncIfNeeded() {
-        if (this.level == null || this.level.isClientSide) {
+        if (this.level == null || this.level.isClientSide()) {
             return;
         }
         FluidVariant current = this.fluidStorage.getResource();
@@ -171,24 +176,22 @@ public class TankBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        this.fluidStorage.writeNbt(tag, registries);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        this.fluidStorage.writeValue(output);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        this.fluidStorage.readNbt(tag, registries);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.fluidStorage.readValue(input);
         this.lastSyncedVariant = this.fluidStorage.getResource();
         this.lastSyncedAmount = this.fluidStorage.getAmount();
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        CompoundTag tag = super.getUpdateTag(registries);
-        this.fluidStorage.writeNbt(tag, registries);
-        return tag;
+        return saveWithoutMetadata(registries);
     }
 
     @Override
@@ -207,7 +210,7 @@ public class TankBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentInput componentInput) {
+    protected void applyImplicitComponents(DataComponentGetter componentInput) {
         super.applyImplicitComponents(componentInput);
         TankData data = componentInput.get(ModDataComponents.TANK_DATA);
         if (data != null && !data.isEmpty()) {

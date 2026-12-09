@@ -4,7 +4,7 @@ import com.openblocks.OpenBlocksConfig;
 import com.openblocks.core.registry.ModDataComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -28,7 +28,7 @@ public class ProjectorBlock extends Block implements EntityBlock {
     private static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
 
     public ProjectorBlock() {
-        super(BlockBehaviour.Properties.of()
+        super(com.openblocks.core.registry.ModBlocks.blockProperties("projector")
             .mapColor(MapColor.METAL)
             .strength(2.0F, 6.0F)
             .sound(SoundType.METAL)
@@ -41,7 +41,7 @@ public class ProjectorBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(
+    protected InteractionResult useItemOn(
         ItemStack stack,
         BlockState state,
         Level level,
@@ -51,20 +51,20 @@ public class ProjectorBlock extends Block implements EntityBlock {
         BlockHitResult hitResult
     ) {
         if (!OpenBlocksConfig.isFeatureEnabled("height_map")) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         }
         HeightMapData data = stack.get(ModDataComponents.HEIGHT_MAP_DATA);
         if (data == null) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         }
-        if (level.isClientSide) {
-            return ItemInteractionResult.SUCCESS;
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
         }
         if (level.getBlockEntity(pos) instanceof ProjectorBlockEntity projector) {
             projector.setMapData(data);
-            return ItemInteractionResult.CONSUME;
+            return InteractionResult.CONSUME;
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.PASS;
     }
 
     @Nullable

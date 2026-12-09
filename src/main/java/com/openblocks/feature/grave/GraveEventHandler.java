@@ -15,7 +15,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -36,8 +36,8 @@ public final class GraveEventHandler {
         if (!OpenBlocksConfig.isFeatureEnabled("grave")) {
             return false;
         }
-        ServerLevel level = player.serverLevel();
-        if (level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) {
+        ServerLevel level = (ServerLevel) player.level();
+        if (level.getGameRules().get(GameRules.KEEP_INVENTORY)) {
             return false;
         }
 
@@ -82,7 +82,7 @@ public final class GraveEventHandler {
         if (level.getBlockEntity(gravePos) instanceof GraveBlockEntity grave) {
             grave.setDeathData(
                 toStore,
-                player.getGameProfile().getName(),
+                player.getGameProfile().name(),
                 player.getUUID(),
                 System.currentTimeMillis(),
                 player.getCombatTracker().getDeathMessage().getString()
@@ -104,8 +104,8 @@ public final class GraveEventHandler {
         if (!OpenBlocksConfig.isFeatureEnabled("grave")) {
             return Optional.empty();
         }
-        ServerLevel level = player.serverLevel();
-        if (level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) {
+        ServerLevel level = (ServerLevel) player.level();
+        if (level.getGameRules().get(GameRules.KEEP_INVENTORY)) {
             return Optional.empty();
         }
 
@@ -149,7 +149,7 @@ public final class GraveEventHandler {
         if (level.getBlockEntity(gravePos) instanceof GraveBlockEntity grave) {
             grave.setDeathData(
                 toStore,
-                player.getGameProfile().getName(),
+                player.getGameProfile().name(),
                 player.getUUID(),
                 System.currentTimeMillis(),
                 deathMessage != null ? deathMessage.getString() : ""
@@ -161,7 +161,7 @@ public final class GraveEventHandler {
     }
 
     public static Optional<BlockPos> findSafeGravePos(ServerLevel level, BlockPos deathPos, int radius) {
-        int clampedY = Math.clamp(deathPos.getY(), level.getMinBuildHeight() + 1, level.getMaxBuildHeight() - 1);
+        int clampedY = Math.clamp(deathPos.getY(), level.getMinY() + 1, level.getMaxY() - 1);
         BlockPos start = new BlockPos(deathPos.getX(), clampedY, deathPos.getZ());
 
         if (isSafeToReplace(level, start)) {

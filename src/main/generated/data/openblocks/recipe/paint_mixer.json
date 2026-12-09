@@ -8,18 +8,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "b": {
-      "item": "minecraft:bucket"
-    },
-    "g": {
-      "tag": "c:glass_panes"
-    },
-    "i": {
-      "tag": "c:ingots/iron"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    }
+    "b": "minecraft:bucket",
+    "g": "#c:glass_panes",
+    "i": "#c:ingots/iron",
+    "r": "minecraft:redstone"
   },
   "pattern": [
     "iri",
@@ -27,7 +19,6 @@
     "iii"
   ],
   "result": {
-    "count": 1,
     "id": "openblocks:paint_mixer"
   }
 }

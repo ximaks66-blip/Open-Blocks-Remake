@@ -1,12 +1,14 @@
 package com.openblocks.feature.sponge;
 
+import com.openblocks.core.util.OpenBlocksInteractionResults;
+
 import com.openblocks.OpenBlocksConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -29,17 +31,17 @@ public class SpongeOnAStickItem extends Item {
             return InteractionResult.PASS;
         }
         return soakUp(context.getLevel(), context.getClickedPos(), player, context.getHand(), context.getItemInHand())
-            ? InteractionResult.sidedSuccess(context.getLevel().isClientSide)
+            ? OpenBlocksInteractionResults.sidedSuccess(context.getLevel().isClientSide())
             : InteractionResult.PASS;
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         boolean success = soakUp(level, player.blockPosition(), player, hand, stack);
         return success
-            ? InteractionResultHolder.sidedSuccess(stack, level.isClientSide)
-            : InteractionResultHolder.pass(stack);
+            ? InteractionResult.SUCCESS
+            : InteractionResult.PASS;
     }
 
     private static boolean soakUp(
@@ -53,7 +55,7 @@ public class SpongeOnAStickItem extends Item {
             || !OpenBlocksConfig.isFeatureEnabled("sponge_on_a_stick")) {
             return false;
         }
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return true;
         }
 
@@ -74,7 +76,9 @@ public class SpongeOnAStickItem extends Item {
                 stack.shrink(1);
                 player.igniteForSeconds(4);
             } else {
-                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+                stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND
+                    ? net.minecraft.world.entity.EquipmentSlot.MAINHAND
+                    : net.minecraft.world.entity.EquipmentSlot.OFFHAND);
             }
         }
         return true;

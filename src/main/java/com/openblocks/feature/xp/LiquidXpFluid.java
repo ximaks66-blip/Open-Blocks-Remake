@@ -39,7 +39,7 @@ public abstract class LiquidXpFluid extends FlowingFluid {
     }
 
     @Override
-    protected boolean canConvertToSource(Level level) {
+    protected boolean canConvertToSource(net.minecraft.server.level.ServerLevel level) {
         return false;
     }
 

@@ -3,28 +3,32 @@ package com.openblocks.datagen;
 import com.openblocks.core.registry.ModBlocks;
 import com.openblocks.core.registry.ModTags;
 import java.util.concurrent.CompletableFuture;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.Block;
 
 /**
  * Generates block tags (vanilla mineable/boss-immune tags + {@code openblocks:elevators}).
  */
-public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
-    public ModBlockTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
+public class ModBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
+    public ModBlockTagProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
         super(output, registriesFuture);
     }
 
     @Override
     protected void addTags(HolderLookup.Provider wrapperLookup) {
-        FabricTagBuilder elevatorTag = getOrCreateTagBuilder(ModTags.Blocks.ELEVATORS);
+        RegistryTagAppender<Block> elevatorTag = blockTag(ModTags.Blocks.ELEVATORS);
         for (DyeColor color : DyeColor.values()) {
             elevatorTag.add(ModBlocks.ELEVATORS.get(color));
         }
 
-        getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_PICKAXE)
+        blockTag(BlockTags.MINEABLE_WITH_PICKAXE)
             .add(ModBlocks.FAN)
             .add(ModBlocks.BEAR_TRAP)
             .add(ModBlocks.VACUUM_HOPPER)
@@ -50,9 +54,13 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
             .add(ModBlocks.HEAL_BLOCK)
             .add(ModBlocks.PROJECTOR);
 
-        getOrCreateTagBuilder(BlockTags.CLIMBABLE).add(ModBlocks.ROPE_LADDER);
+        blockTag(BlockTags.CLIMBABLE).add(ModBlocks.ROPE_LADDER);
 
-        getOrCreateTagBuilder(BlockTags.WITHER_IMMUNE).add(ModBlocks.GRAVE);
-        getOrCreateTagBuilder(BlockTags.DRAGON_IMMUNE).add(ModBlocks.GRAVE);
+        blockTag(BlockTags.WITHER_IMMUNE).add(ModBlocks.GRAVE);
+        blockTag(BlockTags.DRAGON_IMMUNE).add(ModBlocks.GRAVE);
+    }
+
+    private RegistryTagAppender<Block> blockTag(TagKey<Block> tag) {
+        return new RegistryTagAppender<>(builder(tag), BuiltInRegistries.BLOCK);
     }
 }

@@ -21,6 +21,8 @@ import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.DyeColor;
@@ -90,36 +92,36 @@ public final class ModItems {
         ELEVATOR_ITEMS = Collections.unmodifiableMap(elevatorItems);
 
         SPONGE = registerBlockItem("sponge", ModBlocks.SPONGE);
-        SPONGE_ON_A_STICK = register("sponge_on_a_stick", new SpongeOnAStickItem(new Item.Properties().durability(256)));
+        SPONGE_ON_A_STICK = register("sponge_on_a_stick", new SpongeOnAStickItem(itemProperties("sponge_on_a_stick").durability(256)));
         FAN = registerBlockItem("fan", ModBlocks.FAN);
         BEAR_TRAP = registerBlockItem("bear_trap", ModBlocks.BEAR_TRAP);
 
         LIQUID_XP_BUCKET = register(
             "liquid_xp_bucket",
-            new BucketItem(ModFluids.LIQUID_XP_STILL, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1))
+            new BucketItem(ModFluids.LIQUID_XP_STILL, itemProperties("liquid_xp_bucket").craftRemainder(Items.BUCKET).stacksTo(1))
         );
-        TANK = register("tank", new TankBlockItem(ModBlocks.TANK, new Item.Properties()));
+        TANK = register("tank", new TankBlockItem(ModBlocks.TANK, itemProperties("tank")));
         VACUUM_HOPPER = registerBlockItem("vacuum_hopper", ModBlocks.VACUUM_HOPPER);
         XP_DRAIN = registerBlockItem("xp_drain", ModBlocks.XP_DRAIN);
         XP_SHOWER = registerBlockItem("xp_shower", ModBlocks.XP_SHOWER);
 
         GRAVE = registerBlockItem("grave", ModBlocks.GRAVE);
-        GLIDER_WING = register("glider_wing", new Item(new Item.Properties()));
-        HANG_GLIDER = register("hang_glider", new HangGliderItem(new Item.Properties().stacksTo(1)));
-        LUGGAGE = register("luggage", new LuggageItem(new Item.Properties().stacksTo(1)));
-        SLEEPING_BAG = register("sleeping_bag", new SleepingBagItem(new Item.Properties().stacksTo(1)));
-        DEV_NULL = register("dev_null", new DevNullItem(new Item.Properties().stacksTo(1)));
+        GLIDER_WING = register("glider_wing", new Item(itemProperties("glider_wing")));
+        HANG_GLIDER = register("hang_glider", new HangGliderItem(itemProperties("hang_glider").stacksTo(1)));
+        LUGGAGE = register("luggage", new LuggageItem(itemProperties("luggage").stacksTo(1)));
+        SLEEPING_BAG = register("sleeping_bag", new SleepingBagItem(itemProperties("sleeping_bag").stacksTo(1)));
+        DEV_NULL = register("dev_null", new DevNullItem(itemProperties("dev_null").stacksTo(1)));
 
         BUILDING_GUIDE = registerBlockItem("building_guide", ModBlocks.BUILDING_GUIDE);
         ENHANCED_BUILDING_GUIDE = registerBlockItem("enhanced_building_guide", ModBlocks.ENHANCED_BUILDING_GUIDE);
         CANVAS = registerBlockItem("canvas", ModBlocks.CANVAS);
         PAINT_MIXER = registerBlockItem("paint_mixer", ModBlocks.PAINT_MIXER);
-        PAINT_CAN = register("paint_can", new PaintCanItem(new Item.Properties().stacksTo(1)));
-        PAINT_BRUSH = register("paint_brush", new PaintBrushItem(new Item.Properties().stacksTo(1)));
-        SQUEEGEE = register("squeegee", new SqueegeeItem(new Item.Properties().stacksTo(1)));
+        PAINT_CAN = register("paint_can", new PaintCanItem(itemProperties("paint_can").stacksTo(1)));
+        PAINT_BRUSH = register("paint_brush", new PaintBrushItem(itemProperties("paint_brush").stacksTo(1)));
+        SQUEEGEE = register("squeegee", new SqueegeeItem(itemProperties("squeegee").stacksTo(1)));
         SKY_BLOCK = registerBlockItem("sky_block", ModBlocks.SKY_BLOCK);
         INVERTED_SKY_BLOCK = registerBlockItem("inverted_sky_block", ModBlocks.INVERTED_SKY_BLOCK);
-        TROPHY = register("trophy", new TrophyBlockItem(ModBlocks.TROPHY, new Item.Properties()));
+        TROPHY = register("trophy", new TrophyBlockItem(ModBlocks.TROPHY, itemProperties("trophy")));
 
         XP_BOTTLER = registerBlockItem("xp_bottler", ModBlocks.XP_BOTTLER);
         AUTO_ANVIL = registerBlockItem("auto_anvil", ModBlocks.AUTO_ANVIL);
@@ -128,24 +130,29 @@ public final class ModItems {
         BLOCK_BREAKER = registerBlockItem("block_breaker", ModBlocks.BLOCK_BREAKER);
         BLOCK_PLACER = registerBlockItem("block_placer", ModBlocks.BLOCK_PLACER);
         ITEM_CANNON = registerBlockItem("item_cannon", ModBlocks.ITEM_CANNON);
-        POINTER = register("pointer", new PointerItem(new Item.Properties().stacksTo(1)));
+        POINTER = register("pointer", new PointerItem(itemProperties("pointer").stacksTo(1)));
         BIG_BUTTON = registerBlockItem("big_button", ModBlocks.BIG_BUTTON);
         TARGET = registerBlockItem("target", ModBlocks.TARGET);
         PATH = registerBlockItem("path", ModBlocks.PATH);
         ROPE_LADDER = registerBlockItem("rope_ladder", ModBlocks.ROPE_LADDER);
         SLIMALIZER = registerBlockItem("slimalizer", ModBlocks.SLIMALIZER);
         HEAL_BLOCK = registerBlockItem("heal_block", ModBlocks.HEAL_BLOCK);
-        GOLDEN_EGG = register("golden_egg", new GoldenEggItem(new Item.Properties().stacksTo(16)));
-        CURSOR = register("cursor", new CursorItem(new Item.Properties().stacksTo(1)));
-        SONIC_GLASSES = register("sonic_glasses", new SonicGlassesItem(new Item.Properties().stacksTo(1)));
-        CARTOGRAPHER = register("cartographer", new CartographerItem(new Item.Properties().stacksTo(1)));
+        GOLDEN_EGG = register("golden_egg", new GoldenEggItem(itemProperties("golden_egg").stacksTo(16)));
+        CURSOR = register("cursor", new CursorItem(itemProperties("cursor").stacksTo(1)));
+        SONIC_GLASSES = register("sonic_glasses", new SonicGlassesItem(itemProperties("sonic_glasses").stacksTo(1)));
+        CARTOGRAPHER = register("cartographer", new CartographerItem(itemProperties("cartographer").stacksTo(1)));
         PROJECTOR = registerBlockItem("projector", ModBlocks.PROJECTOR);
     }
 
     private ModItems() {}
 
     private static BlockItem registerBlockItem(String name, Block block) {
-        return register(name, new BlockItem(block, new Item.Properties()));
+        return register(name, new BlockItem(block, itemProperties(name)));
+    }
+
+    /** Assigns the registry key before Item construction; Minecraft 26.1 requires it for description/model IDs. */
+    public static Item.Properties itemProperties(String name) {
+        return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, OpenBlocks.id(name)));
     }
 
     private static <T extends Item> T register(String name, T item) {

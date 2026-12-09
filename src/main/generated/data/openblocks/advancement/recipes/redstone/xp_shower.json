@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:xp_shower"
+        "recipes": "openblocks:xp_shower"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

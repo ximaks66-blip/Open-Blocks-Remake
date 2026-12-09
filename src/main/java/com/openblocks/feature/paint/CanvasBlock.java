@@ -15,7 +15,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class CanvasBlock extends Block implements EntityBlock {
     public CanvasBlock() {
-        super(BlockBehaviour.Properties.of()
+        super(com.openblocks.core.registry.ModBlocks.blockProperties("canvas")
             .mapColor(MapColor.WOOL)
             .strength(0.5F)
             .sound(SoundType.WOOL));

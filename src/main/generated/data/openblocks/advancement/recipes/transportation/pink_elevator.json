@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:pink_elevator"
+        "recipes": "openblocks:pink_elevator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

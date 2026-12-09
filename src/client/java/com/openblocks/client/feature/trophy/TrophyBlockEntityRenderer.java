@@ -7,28 +7,36 @@ import com.openblocks.feature.trophy.TrophyBlock;
 import com.openblocks.feature.trophy.TrophyBlockEntity;
 import java.util.HashMap;
 import java.util.Map;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Renders miniature cached entities on top of {@link TrophyBlockEntity} pedestals, isolated with try/catch.
- */
-public class TrophyBlockEntityRenderer implements BlockEntityRenderer<TrophyBlockEntity> {
-    private static final Map<ResourceLocation, Entity> ENTITY_CACHE = new HashMap<>();
+/** Extracts a miniature entity state and submits it with the regular entity renderer. */
+public final class TrophyBlockEntityRenderer implements BlockEntityRenderer<TrophyBlockEntity, TrophyBlockEntityRenderer.State> {
+    private static final Map<Identifier, Entity> ENTITY_CACHE = new HashMap<>();
 
-    private final EntityRenderDispatcher entityRenderDispatcher;
+    public static final class State extends BlockEntityRenderState {
+        private EntityRenderState entityState;
+        private float yaw;
+        private float scale;
+    }
+
+    private final EntityRenderDispatcher dispatcher;
 
     public TrophyBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
-        this.entityRenderDispatcher = context.getEntityRenderer();
+        this.dispatcher = context.entityRenderer();
     }
 
     public static void clearCache() {
@@ -36,80 +44,77 @@ public class TrophyBlockEntityRenderer implements BlockEntityRenderer<TrophyBloc
     }
 
     @Override
-    public void render(
-        TrophyBlockEntity blockEntity,
-        float partialTick,
-        PoseStack poseStack,
-        MultiBufferSource bufferSource,
-        int packedLight,
-        int packedOverlay
-    ) {
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void extractRenderState(TrophyBlockEntity blockEntity, State state, float partialTick, Vec3 cameraPos,
+                                  net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverlay overlay) {
+        BlockEntityRenderState.extractBase(blockEntity, state, overlay);
         Level level = blockEntity.getLevel();
         if (level == null) {
+            state.entityState = null;
             return;
         }
-
-        ResourceLocation entityId = blockEntity.getEntityTypeId();
-        Entity cachedEntity = getOrCreateEntity(entityId, level);
-        if (cachedEntity == null) {
+        Identifier id = blockEntity.getEntityTypeId();
+        Entity entity = getOrCreateEntity(id, level);
+        if (entity == null) {
+            state.entityState = null;
             return;
         }
+        try {
+            state.entityState = this.dispatcher.extractEntity(entity, partialTick);
+            state.entityState.shadowRadius = 0;
+            Direction facing = blockEntity.getBlockState().hasProperty(TrophyBlock.FACING)
+                ? blockEntity.getBlockState().getValue(TrophyBlock.FACING) : Direction.NORTH;
+            state.yaw = switch (facing) {
+                case SOUTH -> 0.0F;
+                case WEST -> 90.0F;
+                case NORTH -> 180.0F;
+                case EAST -> 270.0F;
+                default -> 180.0F;
+            };
+            state.scale = getEntityScale(id);
+        } catch (Throwable throwable) {
+            state.entityState = null;
+            OpenBlocks.LOGGER.debug("Failed to extract trophy entity {}: {}", id, throwable.getMessage());
+        }
+    }
 
-        Direction facing = blockEntity.getBlockState().hasProperty(TrophyBlock.FACING)
-            ? blockEntity.getBlockState().getValue(TrophyBlock.FACING)
-            : Direction.NORTH;
-        float yaw = switch (facing) {
-            case SOUTH -> 0.0F;
-            case WEST -> 90.0F;
-            case NORTH -> 180.0F;
-            case EAST -> 270.0F;
-            default -> 180.0F;
-        };
-
-        float scale = getEntityScale(entityId);
+    @Override
+    public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState cameraState) {
+        if (state.entityState == null) return;
         poseStack.pushPose();
         poseStack.translate(0.5, 0.25, 0.5);
-        poseStack.mulPose(Axis.YP.rotationDegrees(yaw));
-        poseStack.scale(scale, scale, scale);
-
+        poseStack.rotateDegrees(Axis.YP, state.yaw);
+        poseStack.scale(state.scale, state.scale, state.scale);
         try {
-            this.entityRenderDispatcher.setRenderShadow(false);
-            this.entityRenderDispatcher.render(cachedEntity, 0.0, 0.0, 0.0, 0.0F, 0.0F, poseStack, bufferSource, packedLight);
+            this.dispatcher.submit(state.entityState, cameraState, 0, 0, 0, poseStack, collector);
         } catch (Throwable throwable) {
-            OpenBlocks.LOGGER.debug("Failed to render trophy entity {}: {}", entityId, throwable.getMessage());
+            OpenBlocks.LOGGER.debug("Failed to submit trophy entity: {}", throwable.getMessage());
         } finally {
-            this.entityRenderDispatcher.setRenderShadow(true);
             poseStack.popPose();
         }
     }
 
     @Nullable
-    private static Entity getOrCreateEntity(ResourceLocation entityId, Level level) {
-        if (ENTITY_CACHE.containsKey(entityId)) {
-            Entity existing = ENTITY_CACHE.get(entityId);
-            if (existing != null && existing.level() == level) {
-                return existing;
-            }
-            if (existing == null) {
-                return null;
-            }
-        }
-
+    private static Entity getOrCreateEntity(Identifier id, Level level) {
+        Entity existing = ENTITY_CACHE.get(id);
+        if (existing != null && existing.level() == level) return existing;
         Entity created = null;
         try {
-            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(entityId).orElse(null);
-            if (type != null) {
-                created = type.create(level);
-            }
+            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
+            if (type != null) created = type.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         } catch (Throwable throwable) {
-            OpenBlocks.LOGGER.warn("Failed to instantiate trophy entity {}: {}", entityId, throwable.getMessage());
+            OpenBlocks.LOGGER.warn("Failed to instantiate trophy entity {}: {}", id, throwable.getMessage());
         }
-        ENTITY_CACHE.put(entityId, created);
+        ENTITY_CACHE.put(id, created);
         return created;
     }
 
-    private static float getEntityScale(ResourceLocation entityId) {
-        return switch (entityId.getPath()) {
+    private static float getEntityScale(Identifier id) {
+        return switch (id.getPath()) {
             case "ghast" -> 0.12F;
             case "elder_guardian" -> 0.2F;
             case "enderman", "iron_golem", "wither_skeleton" -> 0.3F;

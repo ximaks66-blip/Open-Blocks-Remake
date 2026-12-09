@@ -1,6 +1,5 @@
 package com.openblocks.feature.utility;
 
-import com.mojang.serialization.MapCodec;
 import com.openblocks.OpenBlocksConfig;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
@@ -8,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -32,11 +31,10 @@ import org.jetbrains.annotations.Nullable;
  * Block Placer triggered strictly on the rising redstone edge ({@code POWERED: false -> true}).
  */
 public class BlockPlacerBlock extends DirectionalBlock implements EntityBlock {
-    public static final MapCodec<BlockPlacerBlock> CODEC = simpleCodec(BlockPlacerBlock::new);
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
     public BlockPlacerBlock() {
-        this(BlockBehaviour.Properties.of()
+        this(com.openblocks.core.registry.ModBlocks.blockProperties("block_placer")
             .mapColor(MapColor.STONE)
             .strength(2.5F, 6.0F)
             .sound(SoundType.STONE));
@@ -47,11 +45,6 @@ public class BlockPlacerBlock extends DirectionalBlock implements EntityBlock {
         registerDefaultState(stateDefinition.any()
             .setValue(FACING, Direction.NORTH)
             .setValue(POWERED, Boolean.FALSE));
-    }
-
-    @Override
-    protected MapCodec<? extends DirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -68,7 +61,7 @@ public class BlockPlacerBlock extends DirectionalBlock implements EntityBlock {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(
+    protected InteractionResult useItemOn(
         ItemStack stack,
         BlockState state,
         Level level,
@@ -78,10 +71,10 @@ public class BlockPlacerBlock extends DirectionalBlock implements EntityBlock {
         BlockHitResult hitResult
     ) {
         if (!OpenBlocksConfig.isFeatureEnabled("block_placer")) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         }
-        if (level.isClientSide) {
-            return ItemInteractionResult.SUCCESS;
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
         }
         if (stack.getItem() instanceof BlockItem && level.getBlockEntity(pos) instanceof BlockPlacerBlockEntity placer) {
             try (Transaction tx = Transaction.openOuter()) {
@@ -92,11 +85,11 @@ public class BlockPlacerBlock extends DirectionalBlock implements EntityBlock {
                     if (!player.getAbilities().instabuild) {
                         stack.shrink((int) inserted);
                     }
-                    return ItemInteractionResult.CONSUME;
+                    return InteractionResult.CONSUME;
                 }
             }
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.PASS;
     }
 
     @Override
@@ -105,7 +98,7 @@ public class BlockPlacerBlock extends DirectionalBlock implements EntityBlock {
         Level level,
         BlockPos pos,
         Block neighborBlock,
-        BlockPos neighborPos,
+        net.minecraft.world.level.redstone.Orientation orientation,
         boolean movedByPiston
     ) {
         if (!(level instanceof ServerLevel)) {
@@ -123,11 +116,11 @@ public class BlockPlacerBlock extends DirectionalBlock implements EntityBlock {
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof BlockPlacerBlockEntity placer) {
+    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        if (level.getBlockEntity(pos) instanceof BlockPlacerBlockEntity placer) {
             placer.dropContents(level, pos);
         }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
     @Nullable

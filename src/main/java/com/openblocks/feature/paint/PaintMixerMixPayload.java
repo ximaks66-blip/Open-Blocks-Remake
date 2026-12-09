@@ -38,11 +38,11 @@ public record PaintMixerMixPayload(BlockPos pos, int targetColor) implements Cus
             ServerPlayer player = context.player();
             if (!(player.containerMenu instanceof PaintMixerMenu menu)
                 || !menu.getBlockPos().equals(payload.pos())
-                || !player.serverLevel().isLoaded(payload.pos())
+                || !player.level().isLoaded(payload.pos())
                 || player.distanceToSqr(Vec3.atCenterOf(payload.pos())) > 64.0) {
                 return;
             }
-            if (player.serverLevel().getBlockEntity(payload.pos()) instanceof PaintMixerBlockEntity mixer) {
+            if (player.level().getBlockEntity(payload.pos()) instanceof PaintMixerBlockEntity mixer) {
                 mixer.mixPaint(payload.targetColor());
             }
         });

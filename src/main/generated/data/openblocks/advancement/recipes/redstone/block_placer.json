@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:block_placer"
+        "recipes": "openblocks:block_placer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

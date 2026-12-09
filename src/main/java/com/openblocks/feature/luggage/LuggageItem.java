@@ -1,5 +1,9 @@
 package com.openblocks.feature.luggage;
 
+import java.util.function.Consumer;
+
+import net.minecraft.world.item.component.TooltipDisplay;
+
 import com.openblocks.OpenBlocksConfig;
 import com.openblocks.core.registry.ModDataComponents;
 import com.openblocks.core.registry.ModEntities;
@@ -11,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -42,13 +47,15 @@ public class LuggageItem extends Item {
             ? clicked
             : clicked.relative(face);
 
-        LuggageEntity luggage = ModEntities.LUGGAGE.create(serverLevel);
+        LuggageEntity luggage = ModEntities.LUGGAGE.create(serverLevel, EntitySpawnReason.SPAWN_ITEM_USE);
         if (luggage == null) {
             return InteractionResult.FAIL;
         }
 
         Vec3 center = Vec3.atBottomCenterOf(spawnPos);
-        luggage.moveTo(center.x, center.y, center.z, context.getRotation(), 0.0F);
+        luggage.setPos(center.x, center.y, center.z);
+        luggage.setYRot(context.getRotation());
+        luggage.setXRot(0.0F);
         Player player = context.getPlayer();
         if (player != null) {
             luggage.setOwnerUuid(player.getUUID());
@@ -71,13 +78,13 @@ public class LuggageItem extends Item {
     public void appendHoverText(
         ItemStack stack,
         TooltipContext context,
-        List<Component> tooltipComponents,
+        TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder,
         TooltipFlag tooltipFlag
     ) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipAdder, tooltipFlag);
         LuggageData data = stack.get(ModDataComponents.LUGGAGE_DATA);
         if (data != null && data.special()) {
-            tooltipComponents.add(
+            tooltipAdder.accept(
                 Component.translatable("tooltip.openblocks.luggage.special").withStyle(ChatFormatting.GOLD)
             );
         }

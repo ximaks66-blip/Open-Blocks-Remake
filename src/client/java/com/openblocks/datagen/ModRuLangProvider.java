@@ -5,7 +5,7 @@ import com.openblocks.core.registry.ModEntities;
 import com.openblocks.core.registry.ModItems;
 import com.openblocks.core.registry.ModTags;
 import java.util.concurrent.CompletableFuture;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.DyeColor;
@@ -14,13 +14,16 @@ import net.minecraft.world.item.DyeColor;
  * Generates Russian ({@code ru_ru}) localization strings.
  */
 public class ModRuLangProvider extends FabricLanguageProvider {
-    public ModRuLangProvider(FabricDataOutput dataOutput, CompletableFuture<HolderLookup.Provider> registryLookup) {
+    public ModRuLangProvider(FabricPackOutput dataOutput, CompletableFuture<HolderLookup.Provider> registryLookup) {
         super(dataOutput, "ru_ru", registryLookup);
     }
 
     @Override
     public void generateTranslations(HolderLookup.Provider registryLookup, TranslationBuilder builder) {
         builder.add("itemGroup.openblocks.main", "OpenBlocks Modern");
+        builder.add("tag.item.c.buckets", "Ведра");
+        builder.add("tag.item.trinkets.chest.back", "Предметы для слота на спине");
+        builder.add("tag.item.trinkets.head.hat", "Головные уборы");
 
         // Stage 1
         for (DyeColor color : DyeColor.values()) {

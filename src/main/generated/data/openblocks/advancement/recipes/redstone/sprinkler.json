@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:sprinkler"
+        "recipes": "openblocks:sprinkler"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

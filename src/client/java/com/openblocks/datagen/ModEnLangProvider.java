@@ -5,7 +5,7 @@ import com.openblocks.core.registry.ModEntities;
 import com.openblocks.core.registry.ModItems;
 import com.openblocks.core.registry.ModTags;
 import java.util.concurrent.CompletableFuture;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.DyeColor;
@@ -14,13 +14,16 @@ import net.minecraft.world.item.DyeColor;
  * Generates English ({@code en_us}) localization strings.
  */
 public class ModEnLangProvider extends FabricLanguageProvider {
-    public ModEnLangProvider(FabricDataOutput dataOutput, CompletableFuture<HolderLookup.Provider> registryLookup) {
+    public ModEnLangProvider(FabricPackOutput dataOutput, CompletableFuture<HolderLookup.Provider> registryLookup) {
         super(dataOutput, "en_us", registryLookup);
     }
 
     @Override
     public void generateTranslations(HolderLookup.Provider registryLookup, TranslationBuilder builder) {
         builder.add("itemGroup.openblocks.main", "OpenBlocks Modern");
+        builder.add("tag.item.c.buckets", "Buckets");
+        builder.add("tag.item.trinkets.chest.back", "Back Slot Items");
+        builder.add("tag.item.trinkets.head.hat", "Headwear");
 
         // Stage 1
         for (DyeColor color : DyeColor.values()) {

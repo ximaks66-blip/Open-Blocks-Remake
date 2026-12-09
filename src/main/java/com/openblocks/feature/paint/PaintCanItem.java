@@ -1,5 +1,9 @@
 package com.openblocks.feature.paint;
 
+import java.util.function.Consumer;
+
+import net.minecraft.world.item.component.TooltipDisplay;
+
 import com.openblocks.core.registry.ModDataComponents;
 import com.openblocks.core.registry.ModItems;
 import com.openblocks.OpenBlocksConfig;
@@ -36,13 +40,13 @@ public class PaintCanItem extends Item {
     public void appendHoverText(
         ItemStack stack,
         TooltipContext context,
-        List<Component> tooltipComponents,
+        TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder,
         TooltipFlag tooltipFlag
     ) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipAdder, tooltipFlag);
         PaintCanData data = getData(stack);
         if (data.amount() > 0) {
-            tooltipComponents.add(
+            tooltipAdder.accept(
                 Component.translatable(
                     "tooltip.openblocks.paint_can",
                     String.format("#%06X", data.color() & 0xFFFFFF),

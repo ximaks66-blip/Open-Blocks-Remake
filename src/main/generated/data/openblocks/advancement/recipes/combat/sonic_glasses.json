@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:sonic_glasses"
+        "recipes": "openblocks:sonic_glasses"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

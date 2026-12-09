@@ -60,10 +60,10 @@ public record GuideConfigPayload(
             }
             ServerPlayer player = context.player();
             if (player.distanceToSqr(Vec3.atCenterOf(payload.pos())) > 64.0
-                || !player.serverLevel().isLoaded(payload.pos())) {
+                || !player.level().isLoaded(payload.pos())) {
                 return;
             }
-            if (player.serverLevel().getBlockEntity(payload.pos()) instanceof GuideBlockEntity guide) {
+            if (player.level().getBlockEntity(payload.pos()) instanceof GuideBlockEntity guide) {
                 GuideShape[] shapes = GuideShape.values();
                 GuideShape shape = shapes[Math.floorMod(payload.shapeOrdinal(), shapes.length)];
                 guide.applyValidatedConfig(

@@ -11,7 +11,7 @@ public class ElevatorBlock extends Block {
     private final DyeColor color;
 
     public ElevatorBlock(DyeColor color) {
-        super(Properties.of()
+        super(com.openblocks.core.registry.ModBlocks.blockProperties(color.getName() + "_elevator")
             .mapColor(color)
             .strength(0.8F)
             .sound(SoundType.WOOL));

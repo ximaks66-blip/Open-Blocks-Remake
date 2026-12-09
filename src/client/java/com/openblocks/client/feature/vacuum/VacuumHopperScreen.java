@@ -3,8 +3,9 @@ package com.openblocks.client.feature.vacuum;
 import com.openblocks.feature.vacuum.VacuumHopperMenu;
 import com.openblocks.feature.vacuum.VacuumHopperSidePayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -31,19 +32,16 @@ public class VacuumHopperScreen extends AbstractContainerScreen<VacuumHopperMenu
     };
 
     public VacuumHopperScreen(VacuumHopperMenu menu, Inventory playerInventory, Component title) {
-        super(menu, playerInventory, title);
-        this.imageWidth = 176;
-        this.imageHeight = 176;
+        super(menu, playerInventory, title, 176, 176);
         this.inventoryLabelY = this.imageHeight - 94;
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-        renderTooltip(guiGraphics, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
 
         if (isHovering(GAUGE_X, GAUGE_Y, GAUGE_W, GAUGE_H, mouseX, mouseY)) {
-            guiGraphics.renderTooltip(
+            guiGraphics.setTooltipForNextFrame(
                 this.font,
                 Component.translatable("tooltip.openblocks.vacuum_hopper.xp", this.menu.getXpAmountMb(), this.menu.getXpCapacityMb()),
                 mouseX,
@@ -53,12 +51,12 @@ public class VacuumHopperScreen extends AbstractContainerScreen<VacuumHopperMenu
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         int x = this.leftPos;
         int y = this.topPos;
 
         guiGraphics.fill(x, y, x + this.imageWidth, y + this.imageHeight, 0xFFC6C6C6);
-        guiGraphics.renderOutline(x, y, this.imageWidth, this.imageHeight, 0xFF373737);
+        com.openblocks.client.OpenBlocksGui.drawOutline(guiGraphics,x, y, this.imageWidth, this.imageHeight, 0xFF373737);
 
         // 9 hopper slots (3x3)
         for (int row = 0; row < 3; row++) {
@@ -79,7 +77,7 @@ public class VacuumHopperScreen extends AbstractContainerScreen<VacuumHopperMenu
 
         // Liquid XP vertical bar
         guiGraphics.fill(x + GAUGE_X, y + GAUGE_Y, x + GAUGE_X + GAUGE_W, y + GAUGE_Y + GAUGE_H, 0xFF2B2B2B);
-        guiGraphics.renderOutline(x + GAUGE_X, y + GAUGE_Y, GAUGE_W, GAUGE_H, 0xFF555555);
+        com.openblocks.client.OpenBlocksGui.drawOutline(guiGraphics,x + GAUGE_X, y + GAUGE_Y, GAUGE_W, GAUGE_H, 0xFF555555);
         int amount = this.menu.getXpAmountMb();
         int cap = this.menu.getXpCapacityMb();
         if (amount > 0 && cap > 0) {
@@ -98,13 +96,13 @@ public class VacuumHopperScreen extends AbstractContainerScreen<VacuumHopperMenu
     }
 
     @Override
-    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        super.renderLabels(guiGraphics, mouseX, mouseY);
-        guiGraphics.drawString(this.font, "I", GRID_X - 8, ITEM_GRID_Y + 6, 0x404040, false);
-        guiGraphics.drawString(this.font, "X", GRID_X - 8, FLUID_GRID_Y + 6, 0x404040, false);
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+        super.extractLabels(guiGraphics, mouseX, mouseY);
+        guiGraphics.text(this.font, "I", GRID_X - 8, ITEM_GRID_Y + 6, 0x404040, false);
+        guiGraphics.text(this.font, "X", GRID_X - 8, FLUID_GRID_Y + 6, 0x404040, false);
     }
 
-    private void drawSideGrid(GuiGraphics guiGraphics, int startX, int startY, boolean isFluid) {
+    private void drawSideGrid(GuiGraphicsExtractor guiGraphics, int startX, int startY, boolean isFluid) {
         for (int i = 0; i < BUTTON_ORDER.length; i++) {
             Direction dir = BUTTON_ORDER[i];
             int col = i % 3;
@@ -114,21 +112,21 @@ public class VacuumHopperScreen extends AbstractContainerScreen<VacuumHopperMenu
             boolean active = isFluid ? this.menu.isFluidOutputEnabled(dir) : this.menu.isItemOutputEnabled(dir);
             int bg = active ? (isFluid ? 0xFF3CB371 : 0xFF4A90E2) : 0xFF8B8B8B;
             guiGraphics.fill(bx, by, bx + BTN_SIZE, by + BTN_SIZE, bg);
-            guiGraphics.renderOutline(bx, by, BTN_SIZE, BTN_SIZE, 0xFF202020);
+            com.openblocks.client.OpenBlocksGui.drawOutline(guiGraphics,bx, by, BTN_SIZE, BTN_SIZE, 0xFF202020);
             String label = dir.getName().substring(0, 1).toUpperCase();
-            guiGraphics.drawString(this.font, label, bx + 2, by + 1, 0xFFFFFF, false);
+            guiGraphics.text(this.font, label, bx + 2, by + 1, 0xFFFFFF, false);
         }
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0) {
-            if (handleGridClick(mouseX, mouseY, ITEM_GRID_Y, false)
-                || handleGridClick(mouseX, mouseY, FLUID_GRID_Y, true)) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 0) {
+            if (handleGridClick(event.x(), event.y(), ITEM_GRID_Y, false)
+                || handleGridClick(event.x(), event.y(), FLUID_GRID_Y, true)) {
                 return true;
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     private boolean handleGridClick(double mouseX, double mouseY, int gridRelY, boolean isFluid) {
@@ -147,7 +145,7 @@ public class VacuumHopperScreen extends AbstractContainerScreen<VacuumHopperMenu
         return false;
     }
 
-    private static void drawSlot(GuiGraphics guiGraphics, int x, int y) {
+    private static void drawSlot(GuiGraphicsExtractor guiGraphics, int x, int y) {
         guiGraphics.fill(x, y, x + 18, y + 18, 0xFF8B8B8B);
         guiGraphics.fill(x, y, x + 17, y + 1, 0xFF373737);
         guiGraphics.fill(x, y, x + 1, y + 17, 0xFF373737);

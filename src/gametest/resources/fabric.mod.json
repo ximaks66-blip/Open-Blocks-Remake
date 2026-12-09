@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "openblocks-test",
+  "version": "1.0.0",
+  "name": "OpenBlocks Game Tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "com.openblocks.gametest.FoundationGameTests",
+      "com.openblocks.gametest.Stage1GameTests",
+      "com.openblocks.gametest.Stage2GameTests",
+      "com.openblocks.gametest.Stage3GameTests",
+      "com.openblocks.gametest.Stage4GameTests",
+      "com.openblocks.gametest.Stage5GameTests",
+      "com.openblocks.gametest.AcceptanceGameTests"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "openblocks": "*"
+  }
+}

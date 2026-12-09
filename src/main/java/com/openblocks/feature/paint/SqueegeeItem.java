@@ -1,5 +1,7 @@
 package com.openblocks.feature.paint;
 
+import com.openblocks.core.util.OpenBlocksInteractionResults;
+
 import com.openblocks.OpenBlocksConfig;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -24,7 +26,7 @@ public class SqueegeeItem extends Item {
         }
         Level level = context.getLevel();
         if (level.getBlockEntity(context.getClickedPos()) instanceof CanvasBlockEntity canvas) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 Player player = context.getPlayer();
                 if (player != null && player.isShiftKeyDown()) {
                     canvas.clearAll();
@@ -33,7 +35,7 @@ public class SqueegeeItem extends Item {
                 }
                 level.playSound(null, context.getClickedPos(), SoundEvents.SPONGE_ABSORB, SoundSource.BLOCKS, 0.7F, 1.4F);
             }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return OpenBlocksInteractionResults.sidedSuccess(level.isClientSide());
         }
         return InteractionResult.PASS;
     }

@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:item_cannon"
+        "recipes": "openblocks:item_cannon"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

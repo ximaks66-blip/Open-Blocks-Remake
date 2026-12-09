@@ -1,17 +1,21 @@
 package com.openblocks.feature.vacuum;
 
+import net.minecraft.world.level.storage.ValueInput;
+
+import net.minecraft.world.level.storage.ValueOutput;
+
 import com.openblocks.OpenBlocksConfig;
 import com.openblocks.core.registry.ModBlockEntities;
 import com.openblocks.core.registry.ModFluids;
 import com.openblocks.core.util.XpUtils;
 import java.util.EnumSet;
 import java.util.List;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.base.SingleFluidStorage;
-import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
@@ -44,7 +48,7 @@ import net.minecraft.world.phys.Vec3;
  * Vacuum Hopper block entity holding 9 item slots, a Liquid XP {@link SingleFluidStorage} (droplets),
  * and independent per-side item/fluid auto-export modes.
  */
-public class VacuumHopperBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory<BlockPos> {
+public class VacuumHopperBlockEntity extends BlockEntity implements ExtendedMenuProvider<BlockPos> {
     public static final int SLOT_COUNT = 9;
     public static final long XP_TANK_CAPACITY_DROPLETS = XpUtils.xpToDroplets(XpUtils.getXpForLevel(5)); // 55 XP = 89,100 droplets
 
@@ -67,7 +71,7 @@ public class VacuumHopperBlockEntity extends BlockEntity implements ExtendedScre
             VacuumHopperBlockEntity.this.setChanged();
         }
     };
-    private final InventoryStorage itemStorage = InventoryStorage.of(this.inventory, null);
+    private final ContainerStorage itemStorage = ContainerStorage.of(this.inventory, null);
 
     private final SingleFluidStorage xpTank = SingleFluidStorage.withFixedCapacity(
         XP_TANK_CAPACITY_DROPLETS,
@@ -108,7 +112,7 @@ public class VacuumHopperBlockEntity extends BlockEntity implements ExtendedScre
         return this.inventory;
     }
 
-    public InventoryStorage getItemStorage() {
+    public ContainerStorage getItemStorage() {
         return this.itemStorage;
     }
 
@@ -198,7 +202,7 @@ public class VacuumHopperBlockEntity extends BlockEntity implements ExtendedScre
             } else {
                 Vec3 dir = center.subtract(entity.position()).normalize();
                 entity.setDeltaMovement(entity.getDeltaMovement().scale(0.85).add(dir.scale(PULL_STRENGTH)));
-                entity.hurtMarked = true;
+                entity.syncVelocity = true;
             }
         }
     }
@@ -271,31 +275,21 @@ public class VacuumHopperBlockEntity extends BlockEntity implements ExtendedScre
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        CompoundTag invTag = new CompoundTag();
-        ContainerHelper.saveAllItems(invTag, this.inventory.getItems(), registries);
-        tag.put(TAG_INVENTORY, invTag);
-
-        CompoundTag tankTag = new CompoundTag();
-        this.xpTank.writeNbt(tankTag, registries);
-        tag.put(TAG_XP_TANK, tankTag);
-
-        tag.putInt(TAG_ITEM_OUTPUTS, encodeDirectionMask(this.itemOutputs));
-        tag.putInt(TAG_FLUID_OUTPUTS, encodeDirectionMask(this.fluidOutputs));
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        ContainerHelper.saveAllItems(output.child(TAG_INVENTORY), this.inventory.getItems());
+        this.xpTank.writeValue(output.child(TAG_XP_TANK));
+        output.putInt(TAG_ITEM_OUTPUTS, encodeDirectionMask(this.itemOutputs));
+        output.putInt(TAG_FLUID_OUTPUTS, encodeDirectionMask(this.fluidOutputs));
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        if (tag.contains(TAG_INVENTORY)) {
-            ContainerHelper.loadAllItems(tag.getCompound(TAG_INVENTORY), this.inventory.getItems(), registries);
-        }
-        if (tag.contains(TAG_XP_TANK)) {
-            this.xpTank.readNbt(tag.getCompound(TAG_XP_TANK), registries);
-        }
-        decodeDirectionMask(tag.getInt(TAG_ITEM_OUTPUTS), this.itemOutputs);
-        decodeDirectionMask(tag.getInt(TAG_FLUID_OUTPUTS), this.fluidOutputs);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        input.child(TAG_INVENTORY).ifPresent(child -> ContainerHelper.loadAllItems(child, this.inventory.getItems()));
+        input.child(TAG_XP_TANK).ifPresent(this.xpTank::readValue);
+        decodeDirectionMask(input.getIntOr(TAG_ITEM_OUTPUTS, 0), this.itemOutputs);
+        decodeDirectionMask(input.getIntOr(TAG_FLUID_OUTPUTS, 0), this.fluidOutputs);
     }
 
     public static int encodeDirectionMask(EnumSet<Direction> dirs) {

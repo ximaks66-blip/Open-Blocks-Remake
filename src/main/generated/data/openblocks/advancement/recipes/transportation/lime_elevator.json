@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:lime_elevator"
+        "recipes": "openblocks:lime_elevator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

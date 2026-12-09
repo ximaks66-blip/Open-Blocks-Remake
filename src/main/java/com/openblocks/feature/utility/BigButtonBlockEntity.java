@@ -1,5 +1,9 @@
 package com.openblocks.feature.utility;
 
+import net.minecraft.world.level.storage.ValueInput;
+
+import net.minecraft.world.level.storage.ValueOutput;
+
 import com.openblocks.core.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -38,16 +42,14 @@ public class BigButtonBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.putInt(TAG_PULSE_TICKS, this.pulseTicks);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putInt(TAG_PULSE_TICKS, this.pulseTicks);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        if (tag.contains(TAG_PULSE_TICKS)) {
-            this.pulseTicks = Math.clamp(tag.getInt(TAG_PULSE_TICKS), 10, 400);
-        }
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.pulseTicks = Math.clamp(input.getIntOr(TAG_PULSE_TICKS, PULSE_PRESETS[0]), 10, 400);
     }
 }

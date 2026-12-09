@@ -1,8 +1,11 @@
 package com.openblocks.feature.paint;
 
+import net.minecraft.world.level.storage.ValueInput;
+
+import net.minecraft.world.level.storage.ValueOutput;
+
 import com.openblocks.core.registry.ModBlockEntities;
 import java.util.Arrays;
-import net.fabricmc.fabric.api.blockview.v2.RenderDataBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -16,9 +19,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Stores 6 per-face RGB colors for {@link CanvasBlock} and exposes them via Fabric {@link RenderDataBlockEntity}.
+ * Stores 6 per-face RGB colors for {@link CanvasBlock}.
  */
-public class CanvasBlockEntity extends BlockEntity implements RenderDataBlockEntity {
+public class CanvasBlockEntity extends BlockEntity {
     public static final int DEFAULT_COLOR = 0xFFFFFF;
     private static final String TAG_FACE_COLORS = "FaceColors";
 
@@ -67,23 +70,27 @@ public class CanvasBlockEntity extends BlockEntity implements RenderDataBlockEnt
         }
     }
 
-    @Override
-    public Object getRenderData() {
+    public int[] getFaceColorsCopy() {
         return Arrays.copyOf(this.faceColors, this.faceColors.length);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.putIntArray(TAG_FACE_COLORS, this.faceColors);
+    public Object getRenderData() {
+        return getFaceColorsCopy();
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putIntArray(TAG_FACE_COLORS, this.faceColors);
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
         boolean changed = false;
-        if (tag.contains(TAG_FACE_COLORS)) {
-            int[] loaded = tag.getIntArray(TAG_FACE_COLORS);
+        if (input.getIntArray(TAG_FACE_COLORS).isPresent()) {
+            int[] loaded = input.getIntArray(TAG_FACE_COLORS).orElseGet(() -> new int[0]);
             for (int i = 0; i < Math.min(this.faceColors.length, loaded.length); i++) {
                 int clean = loaded[i] & 0xFFFFFF;
                 if (this.faceColors[i] != clean) {
@@ -92,7 +99,7 @@ public class CanvasBlockEntity extends BlockEntity implements RenderDataBlockEnt
                 }
             }
         }
-        if (changed && this.level != null && this.level.isClientSide) {
+        if (changed && this.level != null && this.level.isClientSide()) {
             BlockState state = getBlockState();
             this.level.sendBlockUpdated(this.worldPosition, state, state, Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
         }

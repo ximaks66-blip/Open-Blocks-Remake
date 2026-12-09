@@ -69,7 +69,7 @@ public class FanBlockEntity extends BlockEntity {
                 motion.y,
                 motion.z + facing.getStepZ() * force
             );
-            entity.hurtMarked = true;
+            entity.syncVelocity = true;
         }
     }
 

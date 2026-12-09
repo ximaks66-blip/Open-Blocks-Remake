@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:hang_glider"
+        "recipes": "openblocks:hang_glider"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

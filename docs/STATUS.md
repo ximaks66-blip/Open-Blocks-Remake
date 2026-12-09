@@ -1,9 +1,36 @@
-# Project Status — OpenBlocks Modern (MC 1.21.1 / Fabric)
+# Project Status — OpenBlocks Modern (Minecraft 26.3 / Fabric)
 
-> Legend: `Not Started` | `In Progress` | `In Review` | `Done`
-> Reference baseline: NeoForge 1.21.1 `v0.1.0-beta.1`
+> **Active target: Minecraft 26.3 / Fabric / Java 25.** Work is isolated on branch `codex/mc-26.3-fabric`; the accepted NeoForge 26.3 and Fabric 26.1.2 worktrees remain unchanged.
 
-## Stage Tracker
+## Minecraft 26.3 Port Tracker
+
+| Area | Status | Notes |
+| --- | --- | --- |
+| Isolated worktree and branch | Done | Based on the completed Fabric port; prior worktrees remain untouched |
+| Java 25 / Gradle 9.8.2 / Loom 1.19.7 / Loader 0.20.1 / Fabric API 0.169.0+26.3 | Done | Verified with JDK 25.0.5.1 and the resolved Gradle runtime |
+| Common, client, and GameTest source sets | Done | `compileJava`, `compileClientJava`, and `compileGametestJava` pass |
+| JUnit | Done | 32 tests, 0 failures, 0 errors |
+| DataGen and asset audit | Done | `runDatagen` exit 0; 373 files generated; all 69 mod texture references resolve; 0 missing PNGs |
+| Fabric GameTests | Done | All 36 tests pass on the 26.3 test server |
+| Dedicated server smoke-test | Done | Starts with no optional integrations, reaches `Done (1.787s)!`, accepts `stop`, exits 0 |
+| Dist Safety and source audit | Done | 0 client imports in common source; 0 TODO/FIXME/XXX/HACK markers; 0 `.ogg`; 0 OpenGL stencil or VBO references |
+| Final jar | Done | `build/libs/openblocks-fabric-0.3.0-beta.1+fabric.26.3.jar` — 760,873 bytes |
+
+> The stage table below records feature parity from the earlier Fabric baseline. This branch ports those feature packages and validates the target with 32 unit tests and 36 GameTests.
+
+## Minecraft 26.3 Acceptance Notes
+
+- **API changes fixed:** registry-key tag appenders, recipe bootstrap contexts, integer loot providers, color collections, client screen access, pose rotation and ordered model submission, dynamic entity lookups, and the new sleeping-bed arguments.
+- **Optional integrations:** Trinkets Updated, JEI, and Jade are compile-only integrations; the GameTest and dedicated-server runs omitted them.
+- **Runtime data:** server startup loaded the mod and vanilla recipes/tags without error; the server stopped cleanly. `run/eula.txt` is local and ignored by Git.
+- **Build gate:** `compileJava`, `compileClientJava`, `test`, `runDatagen`, `compileGametestJava`, `runGameTest`, dedicated `runServer --args="--nogui"`, and `build` all exit 0. The dedicated server reached `Done (1.787s)!` and stopped cleanly.
+- **Artifact:** `build/libs/openblocks-fabric-0.3.0-beta.1+fabric.26.3.jar` (760,873 bytes); the sources JAR is `openblocks-fabric-0.3.0-beta.1+fabric.26.3-sources.jar` (487,923 bytes).
+
+## Historical Fabric 26.1.2 Port
+
+The prior Fabric 26.1.2 implementation is preserved in `codex/mc-26.1.2-fabric`; its separate acceptance record is retained in ADR-014..016 and the 26.1.2 changelog.
+
+## Stage Tracker — Feature Coverage from the 1.21.1 Baseline
 
 | Фича | Этап | Статус | DataGen | Tests/GameTest | Примечания |
 | --- | --- | --- | --- | --- | --- |

@@ -1,6 +1,5 @@
 package com.openblocks.feature.utility;
 
-import com.mojang.serialization.MapCodec;
 import com.openblocks.OpenBlocksConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,11 +29,10 @@ import org.jetbrains.annotations.Nullable;
  * Redstone Target outputting signal strength 1–15 proportional to projectile hit accuracy.
  */
 public class TargetBlock extends HorizontalDirectionalBlock {
-    public static final MapCodec<TargetBlock> CODEC = simpleCodec(TargetBlock::new);
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
 
     public TargetBlock() {
-        this(BlockBehaviour.Properties.of()
+        this(com.openblocks.core.registry.ModBlocks.blockProperties("target")
             .mapColor(MapColor.METAL)
             .strength(1.5F, 4.0F)
             .sound(SoundType.METAL));
@@ -45,11 +43,6 @@ public class TargetBlock extends HorizontalDirectionalBlock {
         registerDefaultState(stateDefinition.any()
             .setValue(FACING, Direction.NORTH)
             .setValue(POWER, 0));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -65,7 +58,7 @@ public class TargetBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
-        if (level.isClientSide || !OpenBlocksConfig.isFeatureEnabled("target")) {
+        if (level.isClientSide() || !OpenBlocksConfig.isFeatureEnabled("target")) {
             return;
         }
         int power = computeAccuracyPower(hit);

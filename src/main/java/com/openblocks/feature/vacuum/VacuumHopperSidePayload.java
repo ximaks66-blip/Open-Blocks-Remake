@@ -41,7 +41,7 @@ public record VacuumHopperSidePayload(BlockPos pos, Direction side, boolean isFl
                 || !menu.getBlockPos().equals(payload.pos())) {
                 return;
             }
-            processToggle(player.serverLevel(), player, payload);
+            processToggle((ServerLevel) player.level(), player, payload);
         });
     }
 

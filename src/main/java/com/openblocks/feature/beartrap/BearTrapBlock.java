@@ -1,5 +1,7 @@
 package com.openblocks.feature.beartrap;
 
+import com.openblocks.core.util.OpenBlocksInteractionResults;
+
 import com.openblocks.OpenBlocksConfig;
 import com.openblocks.core.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -23,7 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -35,14 +37,14 @@ import org.jetbrains.annotations.Nullable;
  * Bear Trap block that snaps shut on living entities, holds them in place, and opens via right-click or redstone.
  */
 public class BearTrapBlock extends Block implements EntityBlock {
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
 
     public static final VoxelShape OPEN_SHAPE = Block.box(1.6, 0.0, 1.6, 14.4, 3.0, 14.4);
     public static final VoxelShape CLOSED_SHAPE = Block.box(1.6, 0.0, 1.6, 14.4, 6.4, 14.4);
 
     public BearTrapBlock() {
-        super(Properties.of()
+        super(com.openblocks.core.registry.ModBlocks.blockProperties("bear_trap")
             .mapColor(MapColor.METAL)
             .strength(2.0F)
             .sound(SoundType.METAL)
@@ -86,8 +88,8 @@ public class BearTrapBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (level.isClientSide || !OpenBlocksConfig.isFeatureEnabled("bear_trap")) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, net.minecraft.world.entity.InsideBlockEffectApplier effectApplier, boolean isInside) {
+        if (level.isClientSide() || !OpenBlocksConfig.isFeatureEnabled("bear_trap")) {
             return;
         }
         if (!state.getValue(OPEN) || level.getBestNeighborSignal(pos) > 0) {
@@ -115,10 +117,10 @@ public class BearTrapBlock extends Block implements EntityBlock {
         if (state.getValue(OPEN)) {
             return InteractionResult.PASS;
         }
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof BearTrapBlockEntity trap) {
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof BearTrapBlockEntity trap) {
             trap.openTrap();
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return OpenBlocksInteractionResults.sidedSuccess(level.isClientSide());
     }
 
     @Override
@@ -127,11 +129,11 @@ public class BearTrapBlock extends Block implements EntityBlock {
         Level level,
         BlockPos pos,
         Block neighborBlock,
-        BlockPos neighborPos,
+        net.minecraft.world.level.redstone.Orientation orientation,
         boolean movedByPiston
     ) {
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
-        if (!level.isClientSide
+        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
+        if (!level.isClientSide()
             && level.getBestNeighborSignal(pos) > 0
             && !state.getValue(OPEN)
             && level.getBlockEntity(pos) instanceof BearTrapBlockEntity trap) {
@@ -140,11 +142,11 @@ public class BearTrapBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof BearTrapBlockEntity trap) {
+    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        if (level.getBlockEntity(pos) instanceof BearTrapBlockEntity trap) {
             trap.releaseTrappedEntity();
         }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
     @Override
@@ -153,7 +155,7 @@ public class BearTrapBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, net.minecraft.core.Direction direction) {
         if (level.getBlockEntity(pos) instanceof BearTrapBlockEntity trap && trap.hasTrappedEntity()) {
             return 15;
         }
@@ -171,7 +173,7 @@ public class BearTrapBlock extends Block implements EntityBlock {
         BlockState state,
         BlockEntityType<T> type
     ) {
-        if (level.isClientSide || type != ModBlockEntities.BEAR_TRAP) {
+        if (level.isClientSide() || type != ModBlockEntities.BEAR_TRAP) {
             return null;
         }
         return (lvl, pos, st, be) -> BearTrapBlockEntity.serverTick(lvl, pos, st, (BearTrapBlockEntity) be);

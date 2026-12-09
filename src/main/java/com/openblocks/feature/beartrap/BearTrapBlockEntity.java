@@ -1,5 +1,9 @@
 package com.openblocks.feature.beartrap;
 
+import net.minecraft.world.level.storage.ValueInput;
+
+import net.minecraft.world.level.storage.ValueOutput;
+
 import com.openblocks.OpenBlocksConfig;
 import com.openblocks.core.registry.ModBlockEntities;
 import java.util.UUID;
@@ -38,7 +42,7 @@ public class BearTrapBlockEntity extends BlockEntity {
     }
 
     public void trapEntity(LivingEntity entity) {
-        if (this.level == null || this.level.isClientSide) {
+        if (this.level == null || this.level.isClientSide()) {
             return;
         }
         BlockState state = getBlockState();
@@ -59,7 +63,7 @@ public class BearTrapBlockEntity extends BlockEntity {
     }
 
     public void openTrap() {
-        if (this.level == null || this.level.isClientSide) {
+        if (this.level == null || this.level.isClientSide()) {
             return;
         }
         releaseTrappedEntity();
@@ -75,7 +79,7 @@ public class BearTrapBlockEntity extends BlockEntity {
         if (this.trappedEntityUuid != null) {
             this.trappedEntityUuid = null;
             setChanged();
-            if (this.level != null && !this.level.isClientSide) {
+            if (this.level != null && !this.level.isClientSide()) {
                 this.level.updateNeighbourForOutputSignal(this.worldPosition, getBlockState().getBlock());
             }
         }
@@ -106,7 +110,7 @@ public class BearTrapBlockEntity extends BlockEntity {
         double pullZ = Math.clamp(centerZ - entity.getZ(), -0.25, 0.25) * 0.5;
         Vec3 currentMotion = entity.getDeltaMovement();
         entity.setDeltaMovement(pullX, Math.min(0.0, currentMotion.y), pullZ);
-        entity.hurtMarked = true;
+        entity.syncVelocity = true;
 
         if (entity instanceof Mob mob) {
             mob.getNavigation().stop();
@@ -114,16 +118,24 @@ public class BearTrapBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
         if (this.trappedEntityUuid != null) {
-            tag.putUUID(TAG_TRAPPED_ENTITY, this.trappedEntityUuid);
+            output.putString(TAG_TRAPPED_ENTITY, this.trappedEntityUuid.toString());
         }
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        this.trappedEntityUuid = tag.hasUUID(TAG_TRAPPED_ENTITY) ? tag.getUUID(TAG_TRAPPED_ENTITY) : null;
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.trappedEntityUuid = input.getString(TAG_TRAPPED_ENTITY).flatMap(BearTrapBlockEntity::parseUuid).orElse(null);
+    }
+
+    private static java.util.Optional<UUID> parseUuid(String value) {
+        try {
+            return java.util.Optional.of(UUID.fromString(value));
+        } catch (IllegalArgumentException ignored) {
+            return java.util.Optional.empty();
+        }
     }
 }

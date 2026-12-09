@@ -22,12 +22,10 @@ import com.openblocks.core.registry.ModBlockEntities;
 import com.openblocks.core.registry.ModEntities;
 import com.openblocks.core.registry.ModMenus;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 
 /**
  * Client-only entrypoint for OpenBlocks Modern (Fabric 1.21.1).
@@ -43,10 +41,9 @@ public class OpenBlocksClient implements ClientModInitializer {
         TrophyClientHandler.init();
         GadgetsClientHandler.init();
 
-        BlockEntityRenderers.register(ModBlockEntities.TANK, TankBlockEntityRenderer::new);
-        BlockEntityRenderers.register(ModBlockEntities.SKY_BLOCK, SkyBlockEntityRenderer::new);
-        BlockRenderLayerMap.INSTANCE.putBlock(com.openblocks.core.registry.ModBlocks.ROPE_LADDER, RenderType.cutout());
-        EntityModelLayerRegistry.registerModelLayer(LuggageModel.LAYER_LOCATION, LuggageModel::createLayerDefinition);
+        BlockEntityRendererRegistry.register(ModBlockEntities.TANK, TankBlockEntityRenderer::new);
+        BlockEntityRendererRegistry.register(ModBlockEntities.SKY_BLOCK, SkyBlockEntityRenderer::new);
+        ModelLayerRegistry.registerModelLayer(LuggageModel.LAYER_LOCATION, LuggageModel::createLayerDefinition);
         EntityRendererRegistry.register(ModEntities.LUGGAGE, LuggageRenderer::new);
 
         MenuScreens.register(ModMenus.VACUUM_HOPPER, VacuumHopperScreen::new);

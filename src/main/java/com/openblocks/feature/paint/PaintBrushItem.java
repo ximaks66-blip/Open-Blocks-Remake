@@ -1,5 +1,11 @@
 package com.openblocks.feature.paint;
 
+import java.util.function.Consumer;
+
+import net.minecraft.world.item.component.TooltipDisplay;
+
+import com.openblocks.core.util.OpenBlocksInteractionResults;
+
 import com.openblocks.OpenBlocksConfig;
 import com.openblocks.core.registry.ModDataComponents;
 import java.util.List;
@@ -10,7 +16,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -20,6 +26,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ColorCollection;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -27,12 +34,16 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class PaintBrushItem extends Item {
     private static final Block[][] VANILLA_PAINTABLE_FAMILIES = {
-        {Blocks.WHITE_WOOL, Blocks.ORANGE_WOOL, Blocks.MAGENTA_WOOL, Blocks.LIGHT_BLUE_WOOL, Blocks.YELLOW_WOOL, Blocks.LIME_WOOL, Blocks.PINK_WOOL, Blocks.GRAY_WOOL, Blocks.LIGHT_GRAY_WOOL, Blocks.CYAN_WOOL, Blocks.PURPLE_WOOL, Blocks.BLUE_WOOL, Blocks.BROWN_WOOL, Blocks.GREEN_WOOL, Blocks.RED_WOOL, Blocks.BLACK_WOOL},
-        {Blocks.WHITE_CONCRETE, Blocks.ORANGE_CONCRETE, Blocks.MAGENTA_CONCRETE, Blocks.LIGHT_BLUE_CONCRETE, Blocks.YELLOW_CONCRETE, Blocks.LIME_CONCRETE, Blocks.PINK_CONCRETE, Blocks.GRAY_CONCRETE, Blocks.LIGHT_GRAY_CONCRETE, Blocks.CYAN_CONCRETE, Blocks.PURPLE_CONCRETE, Blocks.BLUE_CONCRETE, Blocks.BROWN_CONCRETE, Blocks.GREEN_CONCRETE, Blocks.RED_CONCRETE, Blocks.BLACK_CONCRETE},
-        {Blocks.WHITE_TERRACOTTA, Blocks.ORANGE_TERRACOTTA, Blocks.MAGENTA_TERRACOTTA, Blocks.LIGHT_BLUE_TERRACOTTA, Blocks.YELLOW_TERRACOTTA, Blocks.LIME_TERRACOTTA, Blocks.PINK_TERRACOTTA, Blocks.GRAY_TERRACOTTA, Blocks.LIGHT_GRAY_TERRACOTTA, Blocks.CYAN_TERRACOTTA, Blocks.PURPLE_TERRACOTTA, Blocks.BLUE_TERRACOTTA, Blocks.BROWN_TERRACOTTA, Blocks.GREEN_TERRACOTTA, Blocks.RED_TERRACOTTA, Blocks.BLACK_TERRACOTTA},
-        {Blocks.WHITE_STAINED_GLASS, Blocks.ORANGE_STAINED_GLASS, Blocks.MAGENTA_STAINED_GLASS, Blocks.LIGHT_BLUE_STAINED_GLASS, Blocks.YELLOW_STAINED_GLASS, Blocks.LIME_STAINED_GLASS, Blocks.PINK_STAINED_GLASS, Blocks.GRAY_STAINED_GLASS, Blocks.LIGHT_GRAY_STAINED_GLASS, Blocks.CYAN_STAINED_GLASS, Blocks.PURPLE_STAINED_GLASS, Blocks.BLUE_STAINED_GLASS, Blocks.BROWN_STAINED_GLASS, Blocks.GREEN_STAINED_GLASS, Blocks.RED_STAINED_GLASS, Blocks.BLACK_STAINED_GLASS},
-        {Blocks.WHITE_CARPET, Blocks.ORANGE_CARPET, Blocks.MAGENTA_CARPET, Blocks.LIGHT_BLUE_CARPET, Blocks.YELLOW_CARPET, Blocks.LIME_CARPET, Blocks.PINK_CARPET, Blocks.GRAY_CARPET, Blocks.LIGHT_GRAY_CARPET, Blocks.CYAN_CARPET, Blocks.PURPLE_CARPET, Blocks.BLUE_CARPET, Blocks.BROWN_CARPET, Blocks.GREEN_CARPET, Blocks.RED_CARPET, Blocks.BLACK_CARPET}
+        colorFamily(Blocks.WOOL),
+        colorFamily(Blocks.CONCRETE),
+        colorFamily(Blocks.DYED_TERRACOTTA),
+        colorFamily(Blocks.STAINED_GLASS),
+        colorFamily(Blocks.CARPET)
     };
+
+    private static Block[] colorFamily(ColorCollection<Block> blocks) {
+        return blocks.asList().toArray(Block[]::new);
+    }
 
     public PaintBrushItem(Properties properties) {
         super(properties);
@@ -64,20 +75,20 @@ public class PaintBrushItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack brush = player.getItemInHand(hand);
         if (!OpenBlocksConfig.isFeatureEnabled("canvas")) {
-            return InteractionResultHolder.pass(brush);
+            return InteractionResult.PASS;
         }
         InteractionHand otherHand = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
         ItemStack other = player.getItemInHand(otherHand);
         if (other.getItem() instanceof PaintCanItem) {
-            if (!level.isClientSide && dipIntoCan(brush, other, player.getAbilities().instabuild)) {
+            if (!level.isClientSide() && dipIntoCan(brush, other, player.getAbilities().instabuild)) {
                 level.playSound(null, player.blockPosition(), SoundEvents.BUCKET_EMPTY, SoundSource.PLAYERS, 0.5F, 1.3F);
             }
-            return InteractionResultHolder.sidedSuccess(brush, level.isClientSide);
+            return InteractionResult.SUCCESS;
         }
-        return InteractionResultHolder.pass(brush);
+        return InteractionResult.PASS;
     }
 
     @Override
@@ -93,21 +104,21 @@ public class PaintBrushItem extends Item {
         }
 
         if (level.getBlockEntity(context.getClickedPos()) instanceof CanvasBlockEntity canvas) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 canvas.setFaceColor(context.getClickedFace(), data.color());
                 consumeCharge(brush, data, context.getPlayer());
                 level.playSound(null, context.getClickedPos(), SoundEvents.SLIME_SQUISH_SMALL, SoundSource.BLOCKS, 0.5F, 1.2F);
             }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return OpenBlocksInteractionResults.sidedSuccess(level.isClientSide());
         }
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return isVanillaPaintable(level.getBlockState(context.getClickedPos()).getBlock(), data.color())
-                ? InteractionResult.sidedSuccess(true) : InteractionResult.PASS;
+                ? OpenBlocksInteractionResults.sidedSuccess(true) : InteractionResult.PASS;
         }
         if (recolorVanillaBlock(level, context.getClickedPos(), data.color())) {
             consumeCharge(brush, data, context.getPlayer());
             level.playSound(null, context.getClickedPos(), SoundEvents.SLIME_SQUISH_SMALL, SoundSource.BLOCKS, 0.5F, 1.2F);
-            return InteractionResult.sidedSuccess(false);
+            return OpenBlocksInteractionResults.sidedSuccess(false);
         }
         return InteractionResult.PASS;
     }
@@ -175,13 +186,13 @@ public class PaintBrushItem extends Item {
     public void appendHoverText(
         ItemStack stack,
         TooltipContext context,
-        List<Component> tooltipComponents,
+        TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder,
         TooltipFlag tooltipFlag
     ) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipAdder, tooltipFlag);
         PaintBrushData data = getData(stack);
         if (data.charges() > 0) {
-            tooltipComponents.add(
+            tooltipAdder.accept(
                 Component.translatable(
                     "tooltip.openblocks.paint_brush",
                     String.format("#%06X", data.color() & 0xFFFFFF),

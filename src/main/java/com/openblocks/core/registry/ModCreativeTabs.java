@@ -3,7 +3,7 @@ package com.openblocks.core.registry;
 import com.openblocks.OpenBlocks;
 import com.openblocks.OpenBlocksConfig;
 import com.openblocks.feature.trophy.TrophyBlockItem;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -23,7 +23,7 @@ public final class ModCreativeTabs {
     public static final CreativeModeTab MAIN = Registry.register(
         BuiltInRegistries.CREATIVE_MODE_TAB,
         MAIN_TAB_KEY,
-        FabricItemGroup.builder()
+        FabricCreativeModeTab.builder()
             .title(Component.translatable("itemGroup.openblocks.main"))
             .icon(() -> new ItemStack(ModItems.ELEVATOR_ITEMS.get(DyeColor.WHITE)))
             .displayItems((parameters, output) -> {

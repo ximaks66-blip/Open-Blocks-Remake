@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:sponge"
+        "recipes": "openblocks:sponge"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

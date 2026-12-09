@@ -1,14 +1,18 @@
 package com.openblocks.feature.xp;
 
+import net.minecraft.world.level.storage.ValueInput;
+
+import net.minecraft.world.level.storage.ValueOutput;
+
 import com.openblocks.OpenBlocksConfig;
 import com.openblocks.core.registry.ModBlockEntities;
 import com.openblocks.core.registry.ModTags;
 import com.openblocks.core.util.XpUtils;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.base.SingleFluidStorage;
-import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
@@ -37,9 +41,9 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Block entity for {@link XpBottlerBlock} storing Liquid XP in droplets via {@link SingleFluidStorage}
- * and automating bottle slots via {@link InventoryStorage}.
+ * and automating bottle slots via {@link ContainerStorage}.
  */
-public class XpBottlerBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory<BlockPos> {
+public class XpBottlerBlockEntity extends BlockEntity implements ExtendedMenuProvider<BlockPos> {
     public static final int SLOT_INPUT = 0;
     public static final int SLOT_OUTPUT = 1;
     public static final int SLOT_COUNT = 2;
@@ -53,7 +57,7 @@ public class XpBottlerBlockEntity extends BlockEntity implements ExtendedScreenH
     private int progress;
 
     private final BottlerContainer inventory = new BottlerContainer();
-    private final InventoryStorage itemStorage = InventoryStorage.of(this.inventory, null);
+    private final ContainerStorage itemStorage = ContainerStorage.of(this.inventory, null);
 
     private final SingleFluidStorage tank = new SingleFluidStorage() {
         @Override
@@ -102,7 +106,7 @@ public class XpBottlerBlockEntity extends BlockEntity implements ExtendedScreenH
         return this.inventory;
     }
 
-    public InventoryStorage getItemStorage(@Nullable Direction side) {
+    public ContainerStorage getItemStorage(@Nullable Direction side) {
         return this.itemStorage;
     }
 
@@ -123,7 +127,7 @@ public class XpBottlerBlockEntity extends BlockEntity implements ExtendedScreenH
     }
 
     public void tickServer() {
-        if (this.level == null || this.level.isClientSide || !OpenBlocksConfig.isFeatureEnabled("xp_bottler")) {
+        if (this.level == null || this.level.isClientSide() || !OpenBlocksConfig.isFeatureEnabled("xp_bottler")) {
             return;
         }
 
@@ -179,24 +183,20 @@ public class XpBottlerBlockEntity extends BlockEntity implements ExtendedScreenH
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        ContainerHelper.saveAllItems(tag, this.inventory.getItems(), registries);
-        CompoundTag tankTag = new CompoundTag();
-        this.tank.writeNbt(tankTag, registries);
-        tag.put(TAG_TANK, tankTag);
-        tag.putInt(TAG_PROGRESS, this.progress);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        ContainerHelper.saveAllItems(output, this.inventory.getItems());
+        this.tank.writeValue(output.child(TAG_TANK));
+        output.putInt(TAG_PROGRESS, this.progress);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
         this.inventory.clearContent();
-        ContainerHelper.loadAllItems(tag, this.inventory.getItems(), registries);
-        if (tag.contains(TAG_TANK)) {
-            this.tank.readNbt(tag.getCompound(TAG_TANK), registries);
-        }
-        this.progress = tag.getInt(TAG_PROGRESS);
+        ContainerHelper.loadAllItems(input, this.inventory.getItems());
+        input.child(TAG_TANK).ifPresent(this.tank::readValue);
+        this.progress = input.getIntOr(TAG_PROGRESS, 0);
     }
 
     @Override

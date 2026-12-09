@@ -32,7 +32,7 @@ public record ElevatorTeleportPayload(boolean up) implements CustomPacketPayload
 
     public static void handleOnServer(ElevatorTeleportPayload payload, ServerPlayNetworking.Context context) {
         context.server().execute(() ->
-            processTeleportRequest(context.player().serverLevel(), context.player(), payload)
+            processTeleportRequest((ServerLevel) context.player().level(), context.player(), payload)
         );
     }
 

@@ -93,7 +93,7 @@ public final class ElevatorHandler {
         double destZ = cfg.elevatorCenterOnBlock ? targetPos.getZ() + 0.5 : player.getZ();
 
         if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.teleportTo(level, destX, destY, destZ, serverPlayer.getYRot(), serverPlayer.getXRot());
+            serverPlayer.teleportTo(destX, destY, destZ);
         } else {
             player.setPos(destX, destY, destZ);
         }
@@ -101,7 +101,7 @@ public final class ElevatorHandler {
         player.fallDistance = 0.0F;
         Vec3 motion = player.getDeltaMovement();
         player.setDeltaMovement(motion.x, 0.0, motion.z);
-        player.hurtMarked = true;
+        player.syncVelocity = true;
 
         level.playSound(null, destX, destY, destZ, SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 1.0F, 1.0F);
         LAST_TELEPORT_TICK.put(player.getUUID(), gameTime);

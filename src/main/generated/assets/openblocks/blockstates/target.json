@@ -65,68 +65,52 @@
       "y": 90
     },
     "facing=north,power=0": {
-      "model": "openblocks:block/target",
-      "y": 0
+      "model": "openblocks:block/target"
     },
     "facing=north,power=1": {
-      "model": "openblocks:block/target",
-      "y": 0
+      "model": "openblocks:block/target"
     },
     "facing=north,power=10": {
-      "model": "openblocks:block/target",
-      "y": 0
+      "model": "openblocks:block/target"
     },
     "facing=north,power=11": {
-      "model": "openblocks:block/target",
-      "y": 0
+      "model": "openblocks:block/target"
     },
     "facing=north,power=12": {
-      "model": "openblocks:block/target",
-      "y": 0
+      "model": "openblocks:block/target"
     },
     "facing=north,power=13": {
-      "model": "openblocks:block/target",
-      "y": 0
+      "model": "openblocks:block/target"
     },
     "facing=north,power=14": {
-      "model": "openblocks:block/target",
-      "y": 0
+      "model": "openblocks:block/target"
     },
     "facing=north,power=15": {
-      "model": "openblocks:block/target",
-      "y": 0
+      "model": "openblocks:block/target"
     },
     "facing=north,power=2": {
-      "model": "openblocks:block/target",
-      "y": 0
+      "model": "openblocks:block/target"
     },
     "facing=north,power=3": {
-      "model": "openblocks:block/target",
-      "y": 0
+      "model": "openblocks:block/target"
     },
     "facing=north,power=4": {
-      "model": "openblocks:block/target",
-      "y": 0
+      "model": "openblocks:block/target"
     },
     "facing=north,power=5": {
-      "model": "openblocks:block/target",
-      "y": 0
+      "model": "openblocks:block/target"
     },
     "facing=north,power=6": {
-      "model": "openblocks:block/target",
-      "y": 0
+      "model": "openblocks:block/target"
     },
     "facing=north,power=7": {
-      "model": "openblocks:block/target",
-      "y": 0
+      "model": "openblocks:block/target"
     },
     "facing=north,power=8": {
-      "model": "openblocks:block/target",
-      "y": 0
+      "model": "openblocks:block/target"
     },
     "facing=north,power=9": {
-      "model": "openblocks:block/target",
-      "y": 0
+      "model": "openblocks:block/target"
     },
     "facing=south,power=0": {
       "model": "openblocks:block/target",

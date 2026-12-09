@@ -3,21 +3,23 @@ package com.openblocks.datagen;
 import com.openblocks.core.registry.ModBlocks;
 import com.openblocks.core.registry.ModDataComponents;
 import java.util.concurrent.CompletableFuture;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootSubProvider;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Holder;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 /**
  * Generates block loot tables for Stages 1–3 (empty loot table for {@link ModBlocks#GRAVE}).
  */
-public class ModLootTableProvider extends FabricBlockLootTableProvider {
-    public ModLootTableProvider(FabricDataOutput dataOutput, CompletableFuture<HolderLookup.Provider> registryLookup) {
+public class ModLootTableProvider extends FabricBlockLootSubProvider {
+    public ModLootTableProvider(FabricPackOutput dataOutput, CompletableFuture<HolderLookup.Provider> registryLookup) {
         super(dataOutput, registryLookup);
     }
 
@@ -36,11 +38,11 @@ public class ModLootTableProvider extends FabricBlockLootTableProvider {
                 applyExplosionCondition(
                     ModBlocks.TANK,
                     LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1.0F))
+                        .setRolls(Holder.direct(new ConstantValue(1)))
                         .add(
                             LootItem.lootTableItem(ModBlocks.TANK)
                                 .apply(
-                                    CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                    CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                                         .include(ModDataComponents.TANK_DATA)
                                 )
                         )
@@ -65,11 +67,11 @@ public class ModLootTableProvider extends FabricBlockLootTableProvider {
                 applyExplosionCondition(
                     ModBlocks.TROPHY,
                     LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1.0F))
+                        .setRolls(Holder.direct(new ConstantValue(1)))
                         .add(
                             LootItem.lootTableItem(ModBlocks.TROPHY)
                                 .apply(
-                                    CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                    CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                                         .include(ModDataComponents.TROPHY_DATA)
                                 )
                         )

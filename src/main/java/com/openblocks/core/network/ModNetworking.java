@@ -16,21 +16,21 @@ public final class ModNetworking {
     private ModNetworking() {}
 
     public static void init() {
-        PayloadTypeRegistry.playC2S().register(ElevatorTeleportPayload.TYPE, ElevatorTeleportPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(ElevatorTeleportPayload.TYPE, ElevatorTeleportPayload.STREAM_CODEC);
         ServerPlayNetworking.registerGlobalReceiver(ElevatorTeleportPayload.TYPE, ElevatorTeleportPayload::handleOnServer);
 
-        PayloadTypeRegistry.playC2S().register(VacuumHopperSidePayload.TYPE, VacuumHopperSidePayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(VacuumHopperSidePayload.TYPE, VacuumHopperSidePayload.STREAM_CODEC);
         ServerPlayNetworking.registerGlobalReceiver(VacuumHopperSidePayload.TYPE, VacuumHopperSidePayload::handleOnServer);
 
-        PayloadTypeRegistry.playS2C().register(GliderSyncPayload.TYPE, GliderSyncPayload.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(GliderSyncPayload.TYPE, GliderSyncPayload.STREAM_CODEC);
 
-        PayloadTypeRegistry.playC2S().register(GuideConfigPayload.TYPE, GuideConfigPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(GuideConfigPayload.TYPE, GuideConfigPayload.STREAM_CODEC);
         ServerPlayNetworking.registerGlobalReceiver(GuideConfigPayload.TYPE, GuideConfigPayload::handleOnServer);
 
-        PayloadTypeRegistry.playC2S().register(PaintMixerMixPayload.TYPE, PaintMixerMixPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(PaintMixerMixPayload.TYPE, PaintMixerMixPayload.STREAM_CODEC);
         ServerPlayNetworking.registerGlobalReceiver(PaintMixerMixPayload.TYPE, PaintMixerMixPayload::handleOnServer);
 
-        PayloadTypeRegistry.playC2S().register(AutoEnchantmentSelectPayload.TYPE, AutoEnchantmentSelectPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(AutoEnchantmentSelectPayload.TYPE, AutoEnchantmentSelectPayload.STREAM_CODEC);
         ServerPlayNetworking.registerGlobalReceiver(AutoEnchantmentSelectPayload.TYPE, AutoEnchantmentSelectPayload::handleOnServer);
     }
 }

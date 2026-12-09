@@ -1,6 +1,5 @@
 package com.openblocks.feature.utility;
 
-import com.mojang.serialization.MapCodec;
 import com.openblocks.OpenBlocksConfig;
 import java.util.List;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
@@ -31,11 +30,10 @@ import org.jetbrains.annotations.Nullable;
  * exporting drops into a rear {@link ItemStorage#SIDED}.
  */
 public class BlockBreakerBlock extends DirectionalBlock {
-    public static final MapCodec<BlockBreakerBlock> CODEC = simpleCodec(BlockBreakerBlock::new);
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
     public BlockBreakerBlock() {
-        this(BlockBehaviour.Properties.of()
+        this(com.openblocks.core.registry.ModBlocks.blockProperties("block_breaker")
             .mapColor(MapColor.STONE)
             .strength(2.5F, 6.0F)
             .sound(SoundType.STONE));
@@ -46,11 +44,6 @@ public class BlockBreakerBlock extends DirectionalBlock {
         registerDefaultState(stateDefinition.any()
             .setValue(FACING, Direction.NORTH)
             .setValue(POWERED, Boolean.FALSE));
-    }
-
-    @Override
-    protected MapCodec<? extends DirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -72,7 +65,7 @@ public class BlockBreakerBlock extends DirectionalBlock {
         Level level,
         BlockPos pos,
         Block neighborBlock,
-        BlockPos neighborPos,
+        net.minecraft.world.level.redstone.Orientation orientation,
         boolean movedByPiston
     ) {
         if (!(level instanceof ServerLevel serverLevel)) {

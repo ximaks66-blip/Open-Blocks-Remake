@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:auto_enchantment_table"
+        "recipes": "openblocks:auto_enchantment_table"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

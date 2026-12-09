@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "openblocks:sky_block"
+        "recipes": "openblocks:sky_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

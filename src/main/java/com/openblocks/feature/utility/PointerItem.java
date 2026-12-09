@@ -1,5 +1,9 @@
 package com.openblocks.feature.utility;
 
+import java.util.function.Consumer;
+
+import net.minecraft.world.item.component.TooltipDisplay;
+
 import com.openblocks.OpenBlocksConfig;
 import com.openblocks.core.registry.ModDataComponents;
 import java.util.List;
@@ -28,7 +32,7 @@ public class PointerItem extends Item {
         }
         Level level = context.getLevel();
         BlockPos clickedPos = context.getClickedPos();
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
 
@@ -38,13 +42,11 @@ public class PointerItem extends Item {
             if (target != null && target.dimension().equals(level.dimension())) {
                 cannon.setTargetPos(target.targetPos());
                 if (context.getPlayer() != null) {
-                    context.getPlayer().displayClientMessage(
+                    context.getPlayer().sendOverlayMessage(
                         Component.translatable(
                             "message.openblocks.pointer.linked",
                             target.targetPos().getX(), target.targetPos().getY(), target.targetPos().getZ()
-                        ),
-                        true
-                    );
+                        ));
                 }
                 return InteractionResult.CONSUME;
             }
@@ -52,13 +54,11 @@ public class PointerItem extends Item {
 
         stack.set(ModDataComponents.CANNON_TARGET_DATA, new CannonTargetData(clickedPos.above(), level.dimension()));
         if (context.getPlayer() != null) {
-            context.getPlayer().displayClientMessage(
+            context.getPlayer().sendOverlayMessage(
                 Component.translatable(
                     "message.openblocks.pointer.saved",
                     clickedPos.getX(), clickedPos.getY() + 1, clickedPos.getZ()
-                ),
-                true
-            );
+                ));
         }
         return InteractionResult.CONSUME;
     }
@@ -67,13 +67,13 @@ public class PointerItem extends Item {
     public void appendHoverText(
         ItemStack stack,
         TooltipContext context,
-        List<Component> tooltipComponents,
+        TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder,
         TooltipFlag tooltipFlag
     ) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipAdder, tooltipFlag);
         CannonTargetData data = stack.get(ModDataComponents.CANNON_TARGET_DATA);
         if (data != null) {
-            tooltipComponents.add(
+            tooltipAdder.accept(
                 Component.translatable(
                     "tooltip.openblocks.pointer.target",
                     data.targetPos().getX(), data.targetPos().getY(), data.targetPos().getZ()

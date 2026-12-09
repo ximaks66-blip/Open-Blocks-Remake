@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
     id 'maven-publish'
 }
 
@@ -14,10 +14,6 @@ repositories {
     maven {
         name = 'Fabric'
         url = 'https://maven.fabricmc.net/'
-    }
-    maven {
-        name = 'ParchmentMC'
-        url = 'https://maven.parchmentmc.org'
     }
     mavenCentral()
 
@@ -34,21 +30,25 @@ repositories {
 
 loom {
     splitEnvironmentSourceSets()
+}
 
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "openblocks-test"
+        enableGameTests = true
+        eula = true
+    }
+}
+
+loom {
     mods {
         "openblocks" {
             sourceSet sourceSets.main
             sourceSet sourceSets.client
         }
-    }
-
-    runs {
-        gametest {
-            inherit server
-            name "Game Test"
-            vmArg "-Dfabric-api.gametest"
-            vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.get().asFile}/gametest-report.xml"
-            runDir "build/gametest"
+        "openblocks-test" {
+            sourceSet sourceSets.gametest
         }
     }
 }
@@ -61,17 +61,13 @@ fabricApi {
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings loom.layered() {
-        officialMojangMappings()
-        parchment("org.parchmentmc.data:parchment-${project.minecraft_version}:${project.parchment_version}@zip")
-    }
 
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-    modCompileOnly "dev.emi:trinkets:3.10.0"
-    modCompileOnly "mezz.jei:jei-1.21.1-fabric-api:19.27.0.350"
-    modCompileOnly "maven.modrinth:jade:15.10.6+fabric"
+    compileOnly "maven.modrinth:trinkets-updated:4.2.1+26.3"
+    compileOnly "mezz.jei:jei-26.3-fabric-api:31.25.0.136"
+    compileOnly "maven.modrinth:jade:26.3.5+fabric"
 
     testImplementation platform("org.junit:junit-bom:5.11.4")
     testImplementation "org.junit.jupiter:junit-jupiter"
@@ -80,13 +76,13 @@ dependencies {
 
 java {
     withSourcesJar()
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = "UTF-8"
-    options.release = 21
+    options.release = 25
 }
 
 test {
@@ -113,4 +109,9 @@ jar {
     from("LICENSE") {
         rename { "${it}_${inputs.properties.archivesName}" }
     }
+}
+
+// The sources JAR includes src/main/generated, so make its producer explicit for Gradle task validation.
+tasks.named("sourcesJar") {
+    dependsOn tasks.named("runDatagen")
 }

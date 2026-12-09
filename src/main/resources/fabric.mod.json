@@ -2,13 +2,15 @@
   "schemaVersion": 1,
   "id": "openblocks",
   "version": "${version}",
-  "name": "OpenBlocks Modern",
+  "name": "Open Blocks Remake",
   "description": "Clean-room modern rewrite of OpenBlocks for Minecraft 1.21.1 (Fabric)",
   "authors": [
     "OpenBlocks Modern Contributors"
   ],
   "contact": {
-    "sources": "https://github.com/openblocks/openblocks-modern"
+    "homepage": "https://github.com/ximaks66-blip/Open-Blocks-Remake",
+    "sources": "https://github.com/ximaks66-blip/Open-Blocks-Remake",
+    "issues": "https://github.com/ximaks66-blip/Open-Blocks-Remake/issues"
   },
   "license": "MIT",
   "environment": "*",

@@ -1,4 +1,4 @@
-# Open Blocks Modern — Fabric (`v0.1.0-beta.1+fabric.1.21.1`)
+# Open Blocks Remake — Fabric (`v0.1.0-beta.1+fabric.1.21.1`)
 
 Clean-room port of **OpenBlocks** for **Minecraft 1.21.1** on **Fabric** (Java 21, Fabric Loom `splitEnvironmentSourceSets()`, Fabric Transfer API).
 

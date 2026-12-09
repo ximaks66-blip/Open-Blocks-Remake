@@ -1,4 +1,4 @@
-# OpenBlocks Modern (`v0.3.0-beta.1+neoforge.26.3`)
+# Open Blocks Remake (`v0.3.0-beta.1+neoforge.26.3`)
 
 Clean-room port of **OpenBlocks Modern** for **Minecraft 26.3** on **NeoForge** (Java 25).
 

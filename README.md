@@ -2,6 +2,17 @@
 
 Clean-room rewrite of **OpenBlocks** for **Minecraft 1.21.1** on **NeoForge** (Java 21).
 
+## Supported Versions & Branches
+| Minecraft | Loader | Branch | Latest Release |
+| :--- | :--- | :--- | :--- |
+| `1.21.1` | NeoForge | `main` | `v0.1.0-beta.1` |
+| `1.21.1` | Fabric | `fabric/1.21.1` | `v0.1.0-beta.1+fabric.1.21.1` |
+| `26.1.2` | Fabric | `fabric/26.1.2` | `v0.2.0-beta.1+fabric.26.1.2` |
+| `26.3` | NeoForge | `mc/26.3` | `v0.3.0-beta.1+neoforge.26.3` |
+| `26.3` | Fabric | `fabric/26.3` | `v0.3.0-beta.1+fabric.26.3` |
+
+Pre-built JAR artifacts are available on the [Releases page](https://github.com/ximaks66-blip/Open-Blocks-Remake/releases).
+
 ## Key Features
 - **Movement & World:** 16 colored Elevators (`openblocks:elevators`), Rope Ladder, Path, Sponge & Sponge on a Stick, Fan, Bear Trap, Big Button, Target, Slimalizer, Heal Block (Creative).
 - **Liquid XP & Machines:** Liquid XP (`c:experience`, `1 XP = 20 mB`), Tank (connected equalization + BER), Vacuum Hopper, XP Drain, XP Shower, XP Bottler, Auto Anvil, Auto Enchantment Table.
